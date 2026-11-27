@@ -10,6 +10,11 @@ from PySide6.QtCore import QPointF, QRectF, QTimer, Qt
 from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QWidget
 
+from src.config import (
+    GAME_OVERLAY_SHOP_PRICE_SIZE_LARGE,
+    GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM,
+    GAME_OVERLAY_SHOP_PRICE_SIZE_SMALL,
+)
 from src.define import (
     LIVE_EXPLORATION_MODE_1,
     LIVE_EXPLORATION_MODE_2,
@@ -43,6 +48,12 @@ OVERLAY_RECTS = {
     },
 }
 
+SHOP_PRICE_SIZE_SCALES = {
+    GAME_OVERLAY_SHOP_PRICE_SIZE_SMALL: 0.6,
+    GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM: 0.8,
+    GAME_OVERLAY_SHOP_PRICE_SIZE_LARGE: 1.0,
+}
+
 
 def scaled_rect(rect, game_bbox):
     """FullHD基準のxywhをゲームクライアントのデスクトップ座標へ変換する。"""
@@ -61,6 +72,33 @@ def scaled_rect(rect, game_bbox):
 def overlay_rect(live_mode, item):
     mode = normalize_live_exploration_mode(live_mode)
     return OVERLAY_RECTS[mode][item]
+
+
+def shop_price_overlay_rect(live_mode, size):
+    """価格候補の右上を固定したまま、指定サイズの矩形を返す。"""
+    x, y, width, height = overlay_rect(live_mode, "shop_price")
+    scale = SHOP_PRICE_SIZE_SCALES.get(
+        size,
+        SHOP_PRICE_SIZE_SCALES[GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM],
+    )
+    scaled_width = max(1, round(width * scale))
+    scaled_height = max(1, round(height * scale))
+    return (x + width - scaled_width, y, scaled_width, scaled_height)
+
+
+def scaled_right_anchored_rect(rect, game_bbox):
+    """右端を基準にしてFullHD矩形をデスクトップ座標へ変換する。"""
+    scaled_x, scaled_y, _scaled_width, scaled_height = scaled_rect(rect, game_bbox)
+    x, _y, width, _height = rect
+    left, _top, right, _bottom = game_bbox
+    scale_x = (right - left) / 1920
+    scaled_right = round(left + (x + width) * scale_x)
+    return (
+        scaled_x,
+        scaled_y,
+        max(1, scaled_right - scaled_x),
+        scaled_height,
+    )
 
 
 class OverlayWindow(QWidget):
@@ -249,13 +287,13 @@ class ShopPriceOverlayWindow(OverlayWindow):
         painter.setBrush(QColor(0, 0, 18, 185))
         painter.drawRoundedRect(QRectF(0, 0, self.width(), self.height()), 7, 7)
 
-        margin = max(6, round(self.width() * 0.02))
-        header_height = max(38, round(self.height() * 0.2))
+        margin = max(4, round(self.width() * 0.02))
+        header_height = max(28, round(self.height() * 0.2))
         price = self.data.get("price")
         price_text = f"{price:,}G" if isinstance(price, int) else "--"
-        price_width = max(80, round(self.width() * 0.25))
+        price_width = max(48, round(self.width() * 0.25))
 
-        painter.setFont(QFont("Meiryo", max(10, round(header_height * 0.3)), QFont.Bold))
+        painter.setFont(QFont("Meiryo", max(8, round(header_height * 0.3)), QFont.Bold))
         painter.setPen(QColor("#ffffff"))
         item_rect = QRectF(margin, 2, self.width() - price_width - margin * 2, header_height * 0.58)
         painter.drawText(item_rect, Qt.AlignLeft | Qt.AlignVCenter, self._elide(painter, self.data.get("item_text", ""), item_rect.width()))
@@ -265,7 +303,7 @@ class ShopPriceOverlayWindow(OverlayWindow):
             Qt.AlignRight | Qt.AlignVCenter,
             price_text,
         )
-        painter.setFont(QFont("Meiryo", max(8, round(header_height * 0.2)), QFont.Bold))
+        painter.setFont(QFont("Meiryo", max(7, round(header_height * 0.2)), QFont.Bold))
         painter.setPen(QColor(220, 220, 220))
         meta = f'{self.data.get("category_label", "")} / {self.data.get("price_label", "")}'
         painter.drawText(
@@ -275,14 +313,14 @@ class ShopPriceOverlayWindow(OverlayWindow):
         )
 
         candidates = self.data.get("candidates", [])
-        columns = 2 if self.width() >= 360 else 1
-        gap = max(5, round(self.width() * 0.012))
+        columns = 2
+        gap = max(3, round(self.width() * 0.012))
         card_width = (self.width() - margin * 2 - gap * (columns - 1)) / columns
         rows = max(1, (min(len(candidates), 10) + columns - 1) // columns)
         available_height = self.height() - header_height - margin
         card_height = min(
-            max(28, (available_height - gap * (rows - 1)) / rows),
-            max(40, self.height() * 0.18),
+            max(20, (available_height - gap * (rows - 1)) / rows),
+            max(28, self.height() * 0.18),
         )
 
         for index, candidate in enumerate(candidates[: columns * rows]):
@@ -295,7 +333,7 @@ class ShopPriceOverlayWindow(OverlayWindow):
             painter.drawRoundedRect(rect, 5, 5)
             painter.setBrush(QColor("#69db7c"))
             painter.drawRoundedRect(QRectF(x, y, max(4, card_width * 0.025), card_height), 2, 2)
-            painter.setFont(QFont("Meiryo", max(9, round(card_height * 0.28)), QFont.Bold))
+            painter.setFont(QFont("Meiryo", max(7, round(card_height * 0.28)), QFont.Bold))
             painter.setPen(QColor("#ffffff"))
             text_rect = rect.adjusted(10, 2, -5, -2)
             name = candidate.get("label") or candidate.get("name", "")
@@ -494,7 +532,11 @@ class GameOverlay:
             if self.shop_window is None:
                 self.shop_window = ShopPriceOverlayWindow()
             self.shop_window.set_data(shop_data)
-            self.shop_window.present(scaled_rect(overlay_rect(mode, "shop_price"), bbox))
+            shop_rect = shop_price_overlay_rect(
+                mode,
+                self.config.game_overlay_shop_price_size,
+            )
+            self.shop_window.present(scaled_right_anchored_rect(shop_rect, bbox))
         elif self.shop_window is not None:
             self.shop_window.hide()
 

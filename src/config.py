@@ -46,6 +46,14 @@ AUTO_CAPTURE_FLOOR_INTERVALS = (
 ALERT_OUTPUT_SOUND = "sound"
 ALERT_OUTPUT_VOICEVOX = "voicevox"
 ALERT_OUTPUTS = (ALERT_OUTPUT_SOUND, ALERT_OUTPUT_VOICEVOX)
+GAME_OVERLAY_SHOP_PRICE_SIZE_SMALL = "small"
+GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM = "medium"
+GAME_OVERLAY_SHOP_PRICE_SIZE_LARGE = "large"
+GAME_OVERLAY_SHOP_PRICE_SIZES = (
+    GAME_OVERLAY_SHOP_PRICE_SIZE_SMALL,
+    GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM,
+    GAME_OVERLAY_SHOP_PRICE_SIZE_LARGE,
+)
 
 
 def clamp_int(value, default, minimum, maximum):
@@ -87,6 +95,7 @@ class Config:
         self.game_overlay_enabled = False
         self.game_overlay_monsters_enabled = True
         self.game_overlay_shop_price_enabled = True
+        self.game_overlay_shop_price_size = GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM
         self.game_overlay_alerts_enabled = True
 
         # OBS自動制御
@@ -165,6 +174,13 @@ class Config:
                     self.game_overlay_shop_price_enabled,
                 )
             )
+            game_overlay_shop_price_size = config_data.get(
+                "game_overlay_shop_price_size",
+                self.game_overlay_shop_price_size,
+            )
+            if game_overlay_shop_price_size not in GAME_OVERLAY_SHOP_PRICE_SIZES:
+                game_overlay_shop_price_size = GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM
+            self.game_overlay_shop_price_size = game_overlay_shop_price_size
             self.game_overlay_alerts_enabled = bool(
                 config_data.get(
                     "game_overlay_alerts_enabled",
@@ -344,6 +360,8 @@ class Config:
         self.auto_capture_on_adventure_result = bool(self.auto_capture_on_adventure_result)
         if self.alert_output not in ALERT_OUTPUTS:
             self.alert_output = ALERT_OUTPUT_SOUND
+        if self.game_overlay_shop_price_size not in GAME_OVERLAY_SHOP_PRICE_SIZES:
+            self.game_overlay_shop_price_size = GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM
         self.obs_enabled = self.capture_mode == CAPTURE_MODE_OBS
         config_data = {
             "obs_enabled": self.obs_enabled,
@@ -356,6 +374,7 @@ class Config:
             "game_overlay_enabled": self.game_overlay_enabled,
             "game_overlay_monsters_enabled": self.game_overlay_monsters_enabled,
             "game_overlay_shop_price_enabled": self.game_overlay_shop_price_enabled,
+            "game_overlay_shop_price_size": self.game_overlay_shop_price_size,
             "game_overlay_alerts_enabled": self.game_overlay_alerts_enabled,
             "main_window_geometry": self.main_window_geometry,
             "main_font_size": self.main_font_size,

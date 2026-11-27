@@ -123,6 +123,10 @@ class UIText:
         enable = 'Enable game window overlay'
         monsters = 'Monsters for two floors'
         shop_price = 'Price-identification candidates'
+        shop_price_size = 'Display size:'
+        size_small = 'Small'
+        size_medium = 'Medium'
+        size_large = 'Large'
         alerts = 'Dosukoi and Throwing alert banners'
         help = 'Displays click-through panels over the game window. Part selections are preserved while the overlay is disabled, and saved settings apply immediately.'
 

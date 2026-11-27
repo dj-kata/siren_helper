@@ -123,6 +123,10 @@ class UIText:
         enable = 'ゲーム画面へのオーバーレイを有効にする'
         monsters = '2フロア分のモンスター一覧'
         shop_price = '価格識別候補'
+        shop_price_size = '表示サイズ:'
+        size_small = '小'
+        size_medium = '中'
+        size_large = '大'
         alerts = 'ドスコイ・遠投時の警告帯'
         help = 'ゲームウィンドウ上にクリック透過の小型表示を重ねます。全体を無効にしても各パーツの選択は保持され、設定保存後すぐに反映されます。'
 

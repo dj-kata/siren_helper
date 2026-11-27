@@ -8,7 +8,12 @@ from unittest.mock import patch
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QTabWidget
 
-from src.config import Config
+from src.config import (
+    Config,
+    GAME_OVERLAY_SHOP_PRICE_SIZE_LARGE,
+    GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM,
+    GAME_OVERLAY_SHOP_PRICE_SIZE_SMALL,
+)
 from src.define import (
     LIVE_EXPLORATION_MODE_1,
     LIVE_EXPLORATION_MODE_2,
@@ -23,6 +28,8 @@ from src.game_overlay import (
     WarningOverlayWindow,
     overlay_rect,
     scaled_rect,
+    scaled_right_anchored_rect,
+    shop_price_overlay_rect,
 )
 
 
@@ -69,14 +76,23 @@ class GameOverlayTest(unittest.TestCase):
         self.assertFalse(self.config.game_overlay_enabled)
         self.assertTrue(self.config.game_overlay_monsters_enabled)
         self.assertTrue(self.config.game_overlay_shop_price_enabled)
+        self.assertEqual(
+            self.config.game_overlay_shop_price_size,
+            GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM,
+        )
         self.assertTrue(self.config.game_overlay_alerts_enabled)
         self.config.game_overlay_enabled = True
         self.config.game_overlay_shop_price_enabled = False
+        self.config.game_overlay_shop_price_size = GAME_OVERLAY_SHOP_PRICE_SIZE_SMALL
         self.config.save_config()
         loaded = Config(self.config.config_file)
         self.assertTrue(loaded.game_overlay_enabled)
         self.assertTrue(loaded.game_overlay_monsters_enabled)
         self.assertFalse(loaded.game_overlay_shop_price_enabled)
+        self.assertEqual(
+            loaded.game_overlay_shop_price_size,
+            GAME_OVERLAY_SHOP_PRICE_SIZE_SMALL,
+        )
         self.assertTrue(loaded.game_overlay_alerts_enabled)
 
         from src.config_dialog import ConfigDialog
@@ -89,6 +105,14 @@ class GameOverlayTest(unittest.TestCase):
         self.assertTrue(dialog.game_overlay_items_group.isEnabled())
         self.assertTrue(dialog.game_overlay_item_checks["monsters"].isChecked())
         self.assertFalse(dialog.game_overlay_item_checks["shop_price"].isChecked())
+        self.assertFalse(dialog.game_overlay_shop_price_size_widget.isEnabled())
+        self.assertTrue(
+            next(
+                button
+                for button, value in dialog.game_overlay_shop_price_size_buttons
+                if value == GAME_OVERLAY_SHOP_PRICE_SIZE_SMALL
+            ).isChecked()
+        )
         self.assertTrue(dialog.game_overlay_item_checks["alerts"].isChecked())
         dialog.game_overlay_enabled_check.setChecked(False)
         self.assertFalse(dialog.game_overlay_items_group.isEnabled())
@@ -127,6 +151,40 @@ class GameOverlayTest(unittest.TestCase):
             (-1213, -587, 267, 200),
         )
 
+    def test_shop_price_sizes_keep_the_same_top_and_right_edges(self):
+        sizes = (
+            GAME_OVERLAY_SHOP_PRICE_SIZE_LARGE,
+            GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM,
+            GAME_OVERLAY_SHOP_PRICE_SIZE_SMALL,
+        )
+        large, medium, small = (
+            shop_price_overlay_rect(LIVE_EXPLORATION_MODE_1, size)
+            for size in sizes
+        )
+        self.assertEqual(large, (861, 181, 565, 313))
+        self.assertEqual(medium, (974, 181, 452, 250))
+        self.assertEqual(small, (1087, 181, 339, 188))
+        resized_bbox = (-311, 27, 1296, 931)
+        for mode in (
+            LIVE_EXPLORATION_MODE_NONE,
+            LIVE_EXPLORATION_MODE_1,
+            LIVE_EXPLORATION_MODE_2,
+            LIVE_EXPLORATION_MODE_3,
+        ):
+            rects = [shop_price_overlay_rect(mode, size) for size in sizes]
+            desktop_rects = [
+                scaled_right_anchored_rect(rect, resized_bbox) for rect in rects
+            ]
+            expected_top = rects[0][1]
+            expected_right = rects[0][0] + rects[0][2]
+            desktop_top = desktop_rects[0][1]
+            desktop_right = desktop_rects[0][0] + desktop_rects[0][2]
+            for rect, desktop_rect in zip(rects, desktop_rects):
+                self.assertEqual(rect[1], expected_top)
+                self.assertEqual(rect[0] + rect[2], expected_right)
+                self.assertEqual(desktop_rect[1], desktop_top)
+                self.assertEqual(desktop_rect[0] + desktop_rect[2], desktop_right)
+
     def test_windows_are_click_through_and_draw(self):
         monster = MonsterOverlayWindow()
         shop = ShopPriceOverlayWindow()
@@ -159,6 +217,7 @@ class GameOverlayTest(unittest.TestCase):
 
     def test_manager_shows_monsters_and_only_visible_shop_candidates(self):
         self.config.game_overlay_enabled = True
+        self.config.game_overlay_shop_price_size = GAME_OVERLAY_SHOP_PRICE_SIZE_LARGE
         overlay = GameOverlay(self.config)
         self.addCleanup(overlay.close)
         with patch.object(

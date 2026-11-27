@@ -42,6 +42,9 @@ from src.config import (
     AUTO_CAPTURE_FLOOR_INTERVAL_5,
     AUTO_CAPTURE_FLOOR_INTERVAL_ALL,
     Config,
+    GAME_OVERLAY_SHOP_PRICE_SIZE_LARGE,
+    GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM,
+    GAME_OVERLAY_SHOP_PRICE_SIZE_SMALL,
     IMAGE_SAVE_FORMAT_JPG,
     IMAGE_SAVE_FORMAT_PNG,
 )
@@ -250,6 +253,27 @@ class ConfigDialog(QDialog):
             check = QCheckBox(getattr(self.ui.overlay, key))
             self.game_overlay_item_checks[key] = check
             items_layout.addWidget(check)
+            if key == "shop_price":
+                self.game_overlay_shop_price_size_widget = QWidget()
+                size_layout = QHBoxLayout(self.game_overlay_shop_price_size_widget)
+                size_layout.setContentsMargins(24, 0, 0, 0)
+                size_layout.addWidget(QLabel(self.ui.overlay.shop_price_size))
+                self.game_overlay_shop_price_size_group = QButtonGroup(self)
+                self.game_overlay_shop_price_size_buttons = []
+                for label, value in (
+                    (self.ui.overlay.size_small, GAME_OVERLAY_SHOP_PRICE_SIZE_SMALL),
+                    (self.ui.overlay.size_medium, GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM),
+                    (self.ui.overlay.size_large, GAME_OVERLAY_SHOP_PRICE_SIZE_LARGE),
+                ):
+                    button = QRadioButton(label)
+                    self.game_overlay_shop_price_size_group.addButton(button)
+                    self.game_overlay_shop_price_size_buttons.append((button, value))
+                    size_layout.addWidget(button)
+                size_layout.addStretch()
+                items_layout.addWidget(self.game_overlay_shop_price_size_widget)
+                check.toggled.connect(
+                    self.game_overlay_shop_price_size_widget.setEnabled
+                )
         layout.addWidget(self.game_overlay_items_group)
 
         help_label = QLabel(self.ui.overlay.help)
@@ -421,6 +445,19 @@ class ConfigDialog(QDialog):
             check.setChecked(
                 bool(getattr(self.config, f"game_overlay_{key}_enabled"))
             )
+        shop_price_size = self.config.game_overlay_shop_price_size
+        for button, value in self.game_overlay_shop_price_size_buttons:
+            if value == shop_price_size:
+                button.setChecked(True)
+                break
+        else:
+            for button, value in self.game_overlay_shop_price_size_buttons:
+                if value == GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM:
+                    button.setChecked(True)
+                    break
+        self.game_overlay_shop_price_size_widget.setEnabled(
+            self.game_overlay_item_checks["shop_price"].isChecked()
+        )
         self.game_overlay_items_group.setEnabled(
             self.game_overlay_enabled_check.isChecked()
         )
@@ -506,6 +543,11 @@ class ConfigDialog(QDialog):
                 f"game_overlay_{key}_enabled",
                 check.isChecked(),
             )
+        self.config.game_overlay_shop_price_size = GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM
+        for button, value in self.game_overlay_shop_price_size_buttons:
+            if button.isChecked():
+                self.config.game_overlay_shop_price_size = value
+                break
         self.config.debug_mode = self.debug_mode_check.isChecked()
         set_debug_logging_enabled(self.config.debug_mode)
         self.config.dungeon_ocr_enabled = self.dungeon_ocr_enabled_check.isChecked()
