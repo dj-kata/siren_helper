@@ -163,7 +163,7 @@ class ReceiverTests(unittest.TestCase):
         self.assertIn(unittest.mock.call(RETRY_INTERVAL), wait.call_args_list)
         self.assertEqual(capture.current_status()[0], "connected")
 
-    def test_connected_without_new_frames_times_out(self):
+    def test_connected_without_new_frame_flag_uses_fallback_frame(self):
         capture = SpoutCapture()
         capture._sender_name = "Filter"
         capture._surface = Mock()
@@ -183,6 +183,42 @@ class ReceiverTests(unittest.TestCase):
         receiver.isFrameNew.return_value = False
         now = 0.0
 
+        receiver.waitFrameSync.side_effect = lambda *_args: capture._stop_event.set()
+        gui = SimpleNamespace(QOpenGLContext=Mock(return_value=context))
+        spout = SimpleNamespace(SpoutReceiver=Mock(return_value=receiver))
+        with patch.dict(
+            "sys.modules", {"SpoutGL": spout, "PySide6.QtGui": gui}
+        ), patch("ctypes.WinDLL", return_value=gl, create=True), patch(
+            "src.spout_capture.time.monotonic", side_effect=lambda: now
+        ):
+            capture._receive()
+
+        self.assertIsNotNone(capture.get_latest_frame())
+        self.assertLess(now, FRAME_TIMEOUT)
+        receiver.__exit__.assert_called_once()
+        gl.glDeleteTextures.assert_called_once()
+        context.doneCurrent.assert_called_once()
+
+    def test_receive_texture_failure_times_out_with_diagnostics(self):
+        capture = SpoutCapture()
+        capture._sender_name = "Filter"
+        capture._surface = Mock()
+        context = Mock()
+        gl = Mock()
+        gl.glGenTextures.side_effect = lambda _count, pointer: setattr(
+            pointer._obj, "value", 1
+        )
+        receiver = Mock()
+        receiver.__enter__ = Mock(return_value=receiver)
+        receiver.__exit__ = Mock(return_value=False)
+        receiver.receiveTexture.return_value = False
+        receiver.isConnected.return_value = True
+        receiver.getSenderWidth.return_value = 1920
+        receiver.getSenderHeight.return_value = 1080
+        receiver.isUpdated.return_value = False
+        receiver.isFrameNew.return_value = False
+        now = 0.0
+
         def advance(*_args):
             nonlocal now
             now += 1.0
@@ -194,7 +230,10 @@ class ReceiverTests(unittest.TestCase):
             "sys.modules", {"SpoutGL": spout, "PySide6.QtGui": gui}
         ), patch("ctypes.WinDLL", return_value=gl, create=True), patch(
             "src.spout_capture.time.monotonic", side_effect=lambda: now
-        ), self.assertRaises(TimeoutError):
+        ), self.assertRaisesRegex(
+            TimeoutError,
+            r"receiveTexture=False, isFrameNew=False, isUpdated=False, size=1920x1080",
+        ):
             capture._receive()
 
         self.assertGreaterEqual(now, FRAME_TIMEOUT)
