@@ -4,6 +4,7 @@ OBS連携でゲーム画面を自動取得しながら識別情報を管理す�
 """
 
 import asyncio
+import ctypes
 import datetime
 import faulthandler
 import json
@@ -142,6 +143,35 @@ logger = get_logger("new_siren6_helper")
 startup_trace("created logger")
 
 SPOUT_VOICE_ERROR_DELAY_SECONDS = 5.0
+WINDOWS_APP_USER_MODEL_ID = "dj-kata.Siren6Helper"
+
+
+def set_windows_app_user_model_id():
+    """Windowsがタスクバー上で本アプリを一意に識別できるようにする。"""
+    if sys.platform != "win32":
+        return
+    try:
+        set_app_id = ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID
+        set_app_id.argtypes = (ctypes.c_wchar_p,)
+        set_app_id.restype = ctypes.c_long
+        result = set_app_id(WINDOWS_APP_USER_MODEL_ID)
+        if result != 0:
+            raise OSError(f"HRESULT 0x{result & 0xFFFFFFFF:08X}")
+    except Exception:
+        logger.warning("Windows AppUserModelIDを設定できませんでした", exc_info=True)
+
+
+def application_icon_path():
+    """開発実行とcx_Freeze版の両方で利用できるアイコンを返す。"""
+    if getattr(sys, "frozen", False):
+        base_dir = Path(sys.executable).resolve().parent
+    else:
+        base_dir = Path(__file__).resolve().parent
+    for relative_path in (Path("src/icon.ico"), Path("icon.ico")):
+        icon_path = base_dir / relative_path
+        if icon_path.is_file():
+            return icon_path
+    return None
 
 
 def write_fatal_error(exc):
@@ -3728,15 +3758,26 @@ class MainWindow(MainWindowUI):
 
 
 def main():
+    set_windows_app_user_model_id()
+    startup_trace("set Windows AppUserModelID")
     app = QApplication(sys.argv)
     startup_trace("created QApplication")
+    app.setApplicationName("Siren 6 Helper")
+    app.setOrganizationName("dj-kata")
+    icon_path = application_icon_path()
+    if icon_path is not None:
+        app.setWindowIcon(QIcon(str(icon_path)))
+        startup_trace(f"set application icon: {icon_path}")
+    else:
+        logger.warning("アプリケーションアイコンが見つかりませんでした")
     app.setStyle("Fusion")
     startup_trace("set app style")
 
     window = MainWindow()
     startup_trace("created MainWindow")
-    window.setWindowIcon(QIcon("src/icon.ico"))
-    startup_trace("set window icon")
+    if not app.windowIcon().isNull():
+        window.setWindowIcon(app.windowIcon())
+        startup_trace("set window icon")
     window.show()
     startup_trace("showed MainWindow")
     start_auto_update_check(window, SWVER)

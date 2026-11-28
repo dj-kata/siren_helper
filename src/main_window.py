@@ -145,8 +145,16 @@ class MainWindowUI(QMainWindow):
             receiver = getattr(self, "spout_capture", None)
             status = receiver.current_status() if receiver else None
             ready = receiver is not None and receiver.get_latest_frame() is not None
-            color = "green" if ready else "red" if status and status[0] == "error" else "gray"
-            text = self.ui.obs.connected if ready else self.ui.obs.not_connected
+            connected = receiver is not None and receiver.is_connected
+            if ready:
+                color = "green"
+                text = self.ui.obs.connected
+            elif connected:
+                color = "#b26a00"
+                text = self.ui.obs.spout_waiting_for_frame
+            else:
+                color = "red" if status and status[0] == "error" else "gray"
+                text = self.ui.obs.not_connected
             self.obs_status_label.setText(f"Spout: {text} ({self.config.spout_sender_name})")
             self.obs_status_label.setToolTip(status[1] if status else "")
         elif self.config.capture_mode == CAPTURE_MODE_DIRECT:

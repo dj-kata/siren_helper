@@ -34,6 +34,12 @@ class DebugModeRotatingFileHandler(RotatingFileHandler):
         super().emit(record)
 
 
+class AlwaysRotatingFileHandler(RotatingFileHandler):
+    def emit(self, record):
+        os.makedirs(LOG_DIR, exist_ok=True)
+        super().emit(record)
+
+
 class DebugModeStreamHandler(logging.StreamHandler):
     def emit(self, record):
         if not is_debug_logging_enabled():
@@ -43,13 +49,14 @@ class DebugModeStreamHandler(logging.StreamHandler):
 
 set_debug_logging_enabled(_read_debug_mode_from_config())
 
-def get_logger(name=None):
+def get_logger(name=None, always_write=False):
     '''
     モジュール名に基づいてloggerを取得
     
     Args:
         name: モジュール名（通常は __name__ を渡す）
               Noneの場合はメインスクリプト名を使用
+        always_write: デバッグモードにかかわらずファイルへ記録する
     
     Returns:
         logging.Logger: 指定されたモジュール用のlogger
@@ -88,7 +95,10 @@ def get_logger(name=None):
         )
 
         # ファイル出力設定 (2MB制限, 3世代までバックアップ)
-        file_handler = DebugModeRotatingFileHandler(
+        file_handler_class = (
+            AlwaysRotatingFileHandler if always_write else DebugModeRotatingFileHandler
+        )
+        file_handler = file_handler_class(
             log_file, maxBytes=2 * 1024 * 1024, backupCount=3, encoding='utf-8', delay=True
         )
         file_handler.setFormatter(formatter)

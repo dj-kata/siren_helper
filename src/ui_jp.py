@@ -281,6 +281,7 @@ class UIText:
         not_connected  = "未接続"
         no_source = "監視対象ソース未設定"
         connected = '接続中'
+        spout_waiting_for_frame = '接続中・映像待ち'
         disabled = 'OBS連携OFF'
 
         # 制御設定ダイアログ関連

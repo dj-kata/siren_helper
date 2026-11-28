@@ -281,6 +281,7 @@ class UIText:
         not_connected  = "Not connected"
         no_source = "Target source is not set"
         connected = 'Connected'
+        spout_waiting_for_frame = 'Connected; waiting for video'
         disabled = 'OBS integration OFF'
 
         # 制御設定ダイアログ関連

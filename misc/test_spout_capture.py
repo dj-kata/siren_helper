@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 
 from src.config import CAPTURE_MODE_SPOUT, Config, DEFAULT_SPOUT_SENDER_NAME, OCR_CAPTURE_SIZE
-from src.spout_capture import SpoutCapture
+from src.spout_capture import FRAME_TIMEOUT, RETRY_INTERVAL, SpoutCapture
 
 
 class ConfigTests(unittest.TestCase):
@@ -35,6 +35,11 @@ class ConfigTests(unittest.TestCase):
 
 
 class ReceiverTests(unittest.TestCase):
+    def setUp(self):
+        logger_patcher = patch("src.spout_capture.logger")
+        logger_patcher.start()
+        self.addCleanup(logger_patcher.stop)
+
     def test_missing_dependency_reports_error(self):
         capture = SpoutCapture()
         with patch.object(capture, "dependency_error", return_value="missing SpoutGL"):
@@ -124,11 +129,78 @@ class ReceiverTests(unittest.TestCase):
     def test_receiver_error_discards_old_frame(self):
         capture = SpoutCapture()
         capture._latest_frame = np.zeros((1, 1, 3), dtype=np.uint8)
-        with patch.dict("sys.modules", {"SpoutGL": None}):
+        with patch.dict("sys.modules", {"SpoutGL": None}), patch.object(
+            capture._stop_event, "wait", return_value=True
+        ):
             capture._run()
         self.assertIsNone(capture.get_latest_frame())
         self.assertFalse(capture.is_connected)
         self.assertEqual(capture.current_status()[0], "error")
+        self.assertIn("再試行", capture.current_status()[1])
+
+    def test_transient_receiver_error_retries(self):
+        capture = SpoutCapture()
+        attempts = 0
+
+        def receive():
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                raise RuntimeError("temporary")
+            capture._emit_status("connected", "Spout接続: Filter")
+            capture._stop_event.set()
+
+        with patch.object(
+            capture, "_receive", side_effect=receive
+        ) as receive, patch.object(
+            capture._stop_event,
+            "wait",
+            side_effect=lambda seconds: capture._stop_event.is_set(),
+        ) as wait:
+            capture._run()
+
+        self.assertEqual(receive.call_count, 2)
+        self.assertIn(unittest.mock.call(RETRY_INTERVAL), wait.call_args_list)
+        self.assertEqual(capture.current_status()[0], "connected")
+
+    def test_connected_without_new_frames_times_out(self):
+        capture = SpoutCapture()
+        capture._sender_name = "Filter"
+        capture._surface = Mock()
+        context = Mock()
+        gl = Mock()
+        gl.glGenTextures.side_effect = lambda _count, pointer: setattr(
+            pointer._obj, "value", 1
+        )
+        receiver = Mock()
+        receiver.__enter__ = Mock(return_value=receiver)
+        receiver.__exit__ = Mock(return_value=False)
+        receiver.receiveTexture.return_value = True
+        receiver.isConnected.return_value = True
+        receiver.getSenderWidth.return_value = 1920
+        receiver.getSenderHeight.return_value = 1080
+        receiver.isUpdated.return_value = False
+        receiver.isFrameNew.return_value = False
+        now = 0.0
+
+        def advance(*_args):
+            nonlocal now
+            now += 1.0
+
+        receiver.waitFrameSync.side_effect = advance
+        gui = SimpleNamespace(QOpenGLContext=Mock(return_value=context))
+        spout = SimpleNamespace(SpoutReceiver=Mock(return_value=receiver))
+        with patch.dict(
+            "sys.modules", {"SpoutGL": spout, "PySide6.QtGui": gui}
+        ), patch("ctypes.WinDLL", return_value=gl, create=True), patch(
+            "src.spout_capture.time.monotonic", side_effect=lambda: now
+        ), self.assertRaises(TimeoutError):
+            capture._receive()
+
+        self.assertGreaterEqual(now, FRAME_TIMEOUT)
+        receiver.__exit__.assert_called_once()
+        gl.glDeleteTextures.assert_called_once()
+        context.doneCurrent.assert_called_once()
 
 
 if __name__ == "__main__":
