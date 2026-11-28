@@ -23,6 +23,40 @@ DUNGEONS = {
     "D066": ("inishie_cave", "いにしえの洞窟"),
     "D067": ("furai_kaido", "風来街道"),
     "D074": ("floral_garden", "フローラルガーデン"),
+    # 以下は Dungeon Report Viewer に収録されている残りのダンジョン（番号順）。
+    # とぐろ島の神髄(D022)・超・神髄(D065)は fetch_siren6_dungeons.py 側で管理しているため含めない。
+    "D001": ("toguro_island", "とぐろ島"),
+    "D002": ("shinobi_michi", "忍び道"),
+    "D003": ("yurei_sen", "幽霊船"),
+    "D004": ("ougon_kaido", "黄金街道"),
+    "D005": ("batsu_sakyu", "魃の砂丘"),
+    "D006": ("suiryu_cave", "水龍の洞窟"),
+    "D007": ("yamakagashi_touge", "ヤマカガシ峠"),
+    "D008": ("onigi_island", "鬼木島"),
+    "D009": ("suisoku_shugendo", "推測の修験道"),
+    "D010": ("momoman_dungeon", "桃まんダンジョン"),
+    "D011": ("dosukoi_dungeon", "ドスコイダンジョン"),
+    "D012": ("kakaru_shini", "カカ・ルーの神意"),
+    "D013": ("wanashi_nukemichi", "罠師の抜け道"),
+    "D014": ("shikake_shugendo", "仕掛けの修験道"),
+    "D015": ("kaimono_shugendo", "買い物上手の修験道"),
+    "D016": ("dekkai_rush", "デッ怪ラッシュ"),
+    "D017": ("jingi_kairou", "神器の海廊"),
+    "D018": ("tue_makimono_ryoiki", "杖と巻物の領域"),
+    "D019": ("suisoku_shugendo_ura", "推測の修験道 裏"),
+    "D020": ("musou_island", "無双の島"),
+    "D051": ("mononoke_dojo", "もののけ道場"),
+    "D052": ("negai_yokoana", "願いの横穴"),
+    "D068": ("gyoshuku_dangai", "凝縮の断崖"),
+    "D070": ("shuryo_rensenjo", "首領の連戦場"),
+    "D071": ("kunekune_tani", "くねくね谷"),
+    "D072": ("ichigeki_shugendo", "一撃の修験道"),
+    "D073": ("yarikuri_mori", "やりくり上手の森"),
+    "D076": ("wakuwaku_mononoke", "ワクワクもののけ道"),
+    "D077": ("yarisugoshi_shugendo", "やりすごしの修験道"),
+    "D078": ("buki_tate_kosenjo", "武器と盾の古戦場"),
+    "D079": ("wana_momoman_ryoiki", "罠と桃まんの領域"),
+    "D081": ("gogo_dungeon", "ＧｏＧｏダンジョン"),
 }
 # Table types are positions in each floor's item_tables, not table IDs.
 TABLE_TYPES = {
@@ -107,9 +141,17 @@ def convert_items(report: dict, dictionaries: dict, localization: dict, categori
 
     items = {}
 
-    def add_item(item_id: int) -> dict:
+    skipped_unnamed: set[int] = set()
+
+    def add_item(item_id: int) -> dict | None:
         name = localized(localization, "item_name", item_id)
         if not name:
+            # 願いの横穴などに含まれる、名前も値段も無い内部用の道具は表に出さない。
+            # 値段がある道具で名前が取れない時は、データの読み違いなので止める。
+            item_data = dictionaries["item_data"].get(str(item_id), {})
+            if item_data.get("buy_price", 0) == 0 and item_data.get("sell_price", 0) == 0:
+                skipped_unnamed.add(item_id)
+                return None
             raise ValueError(f"Unknown item: {item_id}")
         if name not in items:
             items[name] = {
@@ -134,6 +176,8 @@ def convert_items(report: dict, dictionaries: dict, localization: dict, categori
             if entry["weight"] <= 0 or weights.get(category_id, 0) <= 0:
                 continue
             item = add_item(entry["item_id"])
+            if item is None:
+                continue
             if table_id not in item["table_ids"]:
                 item["table_ids"].append(table_id)
             for table_type in types:
@@ -144,7 +188,9 @@ def convert_items(report: dict, dictionaries: dict, localization: dict, categori
 
     for fixed in report["dungeon"]["item_attach"]["attach_info"].values():
         if fixed["floors"]:
-            add_item(fixed["item_id"])["other_methods"] = "確定出現"
+            item = add_item(fixed["item_id"])
+            if item is not None:
+                item["other_methods"] = "確定出現"
 
     for item in items.values():
         # An item is shop-only if every active source table is a shop table.
@@ -154,6 +200,8 @@ def convert_items(report: dict, dictionaries: dict, localization: dict, categori
         for method in AVAILABILITY_KEYS:
             ids = [t for t in item["table_ids"] if any(method in TABLE_TYPES[k] for k in table_types[t])]
             item["raw_available"][method] = ", ".join(f"Table #{t}" for t in ids)
+    if skipped_unnamed:
+        print(f"  skipped unnamed internal items: {len(skipped_unnamed)}")
     return {"columns": list(AVAILABILITY_KEYS), "table_count": len(table_types), "items": sorted(items.values(), key=lambda i: (i["category"], i["name"]))}
 
 

@@ -235,10 +235,23 @@ SHOP_CATEGORY_HINTS = {
     "盾": "tate",
 }
 DISABLED_DUNGEON_KEYS = set()
-MONSTER_FLOOR_DUNGEON_KEYS = {
+# ダンジョンを絞らず、全アイテムを候補にする選択肢。データファイルは持たない。
+GENERIC_DUNGEON_KEY = "generic"
+GENERIC_DUNGEON_NAME = "汎用（全アイテム）"
+# コンボボックスの並び順。ここに無いダンジョンは末尾に名前順で並ぶ。
+DUNGEON_DISPLAY_ORDER = [
     "toguro_shinzui", "chinmoku_shinzui", "cho_shinzui",
     "chihen_gakusha", "inishie_cave", "furai_kaido", "floral_garden",
-}
+    # 以下は Dungeon Report Viewer の番号順
+    "toguro_island", "shinobi_michi", "yurei_sen", "ougon_kaido",
+    "batsu_sakyu", "suiryu_cave", "yamakagashi_touge", "onigi_island",
+    "suisoku_shugendo", "momoman_dungeon", "dosukoi_dungeon", "kakaru_shini",
+    "wanashi_nukemichi", "shikake_shugendo", "kaimono_shugendo", "dekkai_rush",
+    "jingi_kairou", "tue_makimono_ryoiki", "suisoku_shugendo_ura", "musou_island",
+    "mononoke_dojo", "negai_yokoana", "gyoshuku_dangai", "shuryo_rensenjo",
+    "kunekune_tani", "ichigeki_shugendo", "yarikuri_mori", "wakuwaku_mononoke",
+    "yarisugoshi_shugendo", "buki_tate_kosenjo", "wana_momoman_ryoiki", "gogo_dungeon",
+]
 INVALID_ICON_FILENAME_CHARS = re.compile(r'[\\/:*?"<>|]+')
 ICON_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".gif"]
 CAPTURE_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}
@@ -781,6 +794,9 @@ class MainWindow(MainWindowUI):
                     "floor_count": len(dungeon.get("monster_floors", [])),
                 }
                 for dungeon in self.dungeons
+            ] + [
+                # 汎用も選べる項目として返す。選択中に一覧から外れて表示が古いまま残らないようにするため。
+                {"key": GENERIC_DUNGEON_KEY, "name": GENERIC_DUNGEON_NAME, "floor_count": 0},
             ],
         }
 
@@ -1135,10 +1151,7 @@ class MainWindow(MainWindowUI):
         if not dungeon_dir.exists():
             return []
 
-        preferred_order = [
-            "toguro_shinzui", "chinmoku_shinzui", "cho_shinzui",
-            "chihen_gakusha", "inishie_cave", "furai_kaido", "floral_garden",
-        ]
+        preferred_order = DUNGEON_DISPLAY_ORDER
         reverse_categories = {
             json_key: category
             for category, json_key in ItemList.category_json_keys.items()
@@ -1191,7 +1204,7 @@ class MainWindow(MainWindowUI):
 
     def default_dungeon_key(self):
         saved_key = self.siren_settings.params.get("selected_dungeon", "")
-        available_keys = {dungeon["key"] for dungeon in self.dungeons}
+        available_keys = {dungeon["key"] for dungeon in self.dungeons} | {GENERIC_DUNGEON_KEY}
         if saved_key in available_keys:
             return saved_key
         return self.dungeons[0]["key"] if self.dungeons else ""
@@ -1201,6 +1214,8 @@ class MainWindow(MainWindowUI):
         self.dungeon_combo.clear()
         for dungeon in self.dungeons:
             self.dungeon_combo.addItem(dungeon["name"], dungeon["key"])
+        # 汎用はダンジョンデータを持たないため current_dungeon() が None になり、全アイテムが候補になる。
+        self.dungeon_combo.addItem(GENERIC_DUNGEON_NAME, GENERIC_DUNGEON_KEY)
 
         current_index = self.dungeon_combo.findData(self.selected_dungeon_key)
         if current_index < 0 and self.dungeon_combo.count() > 0:
@@ -2623,7 +2638,11 @@ class MainWindow(MainWindowUI):
     def apply_detected_dungeon_floor(self, dungeon_key, floor, screen=None):
         first_floor_recognition = self.last_recognized_dungeon_floor is None
         self.last_recognized_dungeon_floor = floor
-        if dungeon_key not in MONSTER_FLOOR_DUNGEON_KEYS:
+        has_monster_floors = any(
+            dungeon.get("key") == dungeon_key and dungeon.get("monster_floors")
+            for dungeon in self.dungeon_ocr_targets
+        )
+        if not has_monster_floors:
             dungeon_name = next(
                 (
                     dungeon.get("name", "")
@@ -2652,7 +2671,9 @@ class MainWindow(MainWindowUI):
             self.reset_identification()
 
         changed = False
-        dungeon_changed = self.dungeon_combo.currentData() != dungeon_key
+        # 汎用を選んでいる間は、画面から読んだダンジョンへ切り替えない（階層の追従と自動リセットは続ける）。
+        keep_generic = self.dungeon_combo.currentData() == GENERIC_DUNGEON_KEY
+        dungeon_changed = not keep_generic and self.dungeon_combo.currentData() != dungeon_key
         if dungeon_changed:
             self.dungeon_combo.setCurrentIndex(dungeon_index)
             changed = True

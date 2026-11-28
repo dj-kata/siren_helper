@@ -1,0 +1,6559 @@
+{
+  "name": "願いの横穴",
+  "key": "negai_yokoana",
+  "url": "https://tsuemaki-daisuki.vercel.app/?dungeon=D052&lang=ja",
+  "title": "Report Viewer - 願いの横穴",
+  "generated_at": "",
+  "fetched_at": "2026-11-28T12:53:33.660216+00:00",
+  "source_notes": [],
+  "floor_counts": {
+    "normal": 27,
+    "extended": 27
+  },
+  "monster_table": {
+    "table_id": "D052",
+    "columns": [
+      "階",
+      "視界",
+      "出現モンスター",
+      "デッ怪",
+      "マゼ種"
+    ],
+    "floors": [
+      {
+        "floor": 1,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 2,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 3,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 4,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 5,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 6,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 7,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 8,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 9,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 10,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 11,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 12,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 13,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 14,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 15,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 16,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 17,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 18,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 19,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 20,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 21,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 22,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 23,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 24,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 25,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 26,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [
+          "[hero]"
+        ],
+        "monster_cells": [
+          {
+            "name": "[hero]",
+            "background": "",
+            "foreground": ""
+          }
+        ],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      },
+      {
+        "floor": 27,
+        "visibility": "明",
+        "visibility_background": "",
+        "visibility_foreground": "",
+        "monsters": [],
+        "monster_cells": [],
+        "dekkai": false,
+        "dekkai_monsters": [],
+        "dekkai_cells": [],
+        "maze_monsters": [],
+        "maze_cells": []
+      }
+    ]
+  },
+  "items": {
+    "columns": [
+      "floor",
+      "shop",
+      "wish",
+      "enemy_drop",
+      "wall_pillar",
+      "todoroki_drop",
+      "floating_island",
+      "change_pot",
+      "beaker_pot",
+      "fever",
+      "dekkai",
+      "sun",
+      "rain"
+    ],
+    "table_count": 54,
+    "items": [
+      {
+        "name": "ギタン",
+        "source_name": "",
+        "category": "",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          19,
+          119
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #19",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #19",
+          "wall_pillar": "Table #119",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "つるはし",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          24,
+          124
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #24",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #24",
+          "wall_pillar": "Table #124",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "どうたぬき",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "カタナ",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ドラゴンキラー",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ドレインバスター",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ミノタウロスの斧",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "一ツ目殺し",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "三日月刀",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "剛剣マンジカブラ",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "原始の斧",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "妖刀かまいたち",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "巨大ハリセン",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "成仏のカマ",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "斬鉄剣",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "木づち",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          25,
+          125
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1, Table #25",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1, Table #25",
+          "wall_pillar": "Table #125",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "木刀",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          50,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": true,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "Table #50",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "水斬りの剣",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "空の刃",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "罠探りの棒",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          25,
+          125
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1, Table #25",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1, Table #25",
+          "wall_pillar": "Table #125",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "連撃刀",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "金の剣",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "青銅の太刀",
+        "source_name": "",
+        "category": "buki",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          1,
+          101
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #1",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #1",
+          "wall_pillar": "Table #101",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "しあわせ草",
+        "source_name": "",
+        "category": "kusa_tane",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          21,
+          121
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #21",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #21",
+          "wall_pillar": "Table #121",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ちからの草",
+        "source_name": "",
+        "category": "kusa_tane",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          22,
+          122
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #22",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #22",
+          "wall_pillar": "Table #122",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "めぐすり草",
+        "source_name": "",
+        "category": "kusa_tane",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          25,
+          125
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #25",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #25",
+          "wall_pillar": "Table #125",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "天使の種",
+        "source_name": "",
+        "category": "kusa_tane",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          21,
+          121
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #21",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #21",
+          "wall_pillar": "Table #121",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "弟切草",
+        "source_name": "",
+        "category": "kusa_tane",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          50
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": false,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": false,
+          "wall_pillar": false,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": true,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "",
+          "wall_pillar": "",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "Table #50",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "復活の草",
+        "source_name": "",
+        "category": "kusa_tane",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          111
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": false,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": false,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "",
+          "wall_pillar": "Table #111",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "あかりの巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          112
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12",
+          "wall_pillar": "Table #112",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "おにぎりの巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          112
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12",
+          "wall_pillar": "Table #112",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "おはらいの巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          112
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12",
+          "wall_pillar": "Table #112",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ゾワゾワの巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          112
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12",
+          "wall_pillar": "Table #112",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "バクスイの巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          112
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12",
+          "wall_pillar": "Table #112",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "メッキの巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          20,
+          120
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #20",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #20",
+          "wall_pillar": "Table #120",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "印増大の巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          20,
+          112,
+          120
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12, Table #20",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12, Table #20",
+          "wall_pillar": "Table #112, Table #120",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "印消しの巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          20,
+          112,
+          120
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12, Table #20",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12, Table #20",
+          "wall_pillar": "Table #112, Table #120",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "吸い出しの巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          112
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12",
+          "wall_pillar": "Table #112",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "困った時の巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          113
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": false,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": false,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "",
+          "wall_pillar": "Table #113",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "地の恵みの巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          20,
+          120
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #20",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #20",
+          "wall_pillar": "Table #120",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "壺増大の巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          112
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12",
+          "wall_pillar": "Table #112",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "天の恵みの巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          20,
+          120
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #20",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #20",
+          "wall_pillar": "Table #120",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "水がれの巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          112
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12",
+          "wall_pillar": "Table #112",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "混乱の巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          50,
+          112
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": true,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12",
+          "wall_pillar": "Table #112",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "Table #50",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "白紙の巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          114
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": false,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": false,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "",
+          "wall_pillar": "Table #114",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "真空斬りの巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          112
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12",
+          "wall_pillar": "Table #112",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "罠消しの巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          25,
+          112,
+          125
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12, Table #25",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12, Table #25",
+          "wall_pillar": "Table #112, Table #125",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "識別の巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          23,
+          123
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #23",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #23",
+          "wall_pillar": "Table #123",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "迷子の巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          112
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12",
+          "wall_pillar": "Table #112",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "銀はがしの巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          20,
+          112,
+          120
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12, Table #20",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12, Table #20",
+          "wall_pillar": "Table #112, Table #120",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "魔物部屋の巻物",
+        "source_name": "",
+        "category": "makimono",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          12,
+          112
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #12",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #12",
+          "wall_pillar": "Table #112",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "守りのお香",
+        "source_name": "",
+        "category": "okou",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          16,
+          116
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #16",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #16",
+          "wall_pillar": "Table #116",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "山彦のお香",
+        "source_name": "",
+        "category": "okou",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          16,
+          116
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #16",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #16",
+          "wall_pillar": "Table #116",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "攻めのお香",
+        "source_name": "",
+        "category": "okou",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          16,
+          116
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #16",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #16",
+          "wall_pillar": "Table #116",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "無欲のお香",
+        "source_name": "",
+        "category": "okou",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          16,
+          116
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #16",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #16",
+          "wall_pillar": "Table #116",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "目配りのお香",
+        "source_name": "",
+        "category": "okou",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          16,
+          116
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #16",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #16",
+          "wall_pillar": "Table #116",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "耐炎耐爆のお香",
+        "source_name": "",
+        "category": "okou",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          16,
+          116
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #16",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #16",
+          "wall_pillar": "Table #116",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "視界不良のお香",
+        "source_name": "",
+        "category": "okou",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          16,
+          116
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #16",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #16",
+          "wall_pillar": "Table #116",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "身かわしのお香",
+        "source_name": "",
+        "category": "okou",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          16,
+          116
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #16",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #16",
+          "wall_pillar": "Table #116",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "重力のお香",
+        "source_name": "",
+        "category": "okou",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          16,
+          116
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #16",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #16",
+          "wall_pillar": "Table #116",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "おにぎり",
+        "source_name": "",
+        "category": "shokuryo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          10,
+          110
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #10",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #10",
+          "wall_pillar": "Table #110",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ちゃんこおにぎり",
+        "source_name": "",
+        "category": "shokuryo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          10,
+          110
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #10",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #10",
+          "wall_pillar": "Table #110",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ヤキイモ",
+        "source_name": "",
+        "category": "shokuryo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          10,
+          110
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #10",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #10",
+          "wall_pillar": "Table #110",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ヤキトリ",
+        "source_name": "",
+        "category": "shokuryo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          10,
+          110
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #10",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #10",
+          "wall_pillar": "Table #110",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "大きいおにぎり",
+        "source_name": "",
+        "category": "shokuryo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          10,
+          50,
+          110
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": true,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #10",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #10",
+          "wall_pillar": "Table #110",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "Table #50",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "巨大なおにぎり",
+        "source_name": "",
+        "category": "shokuryo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          10,
+          110
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #10",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #10",
+          "wall_pillar": "Table #110",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "焼きおにぎり",
+        "source_name": "",
+        "category": "shokuryo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          10,
+          110
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #10",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #10",
+          "wall_pillar": "Table #110",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "特製おにぎり",
+        "source_name": "",
+        "category": "shokuryo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          10,
+          110
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #10",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #10",
+          "wall_pillar": "Table #110",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "いたずらよけの盾",
+        "source_name": "",
+        "category": "tate",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          2,
+          102
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #2",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #2",
+          "wall_pillar": "Table #102",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "おにおおかみ",
+        "source_name": "",
+        "category": "tate",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          2,
+          102
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #2",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #2",
+          "wall_pillar": "Table #102",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ガマラよけの盾",
+        "source_name": "",
+        "category": "tate",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          2,
+          102
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #2",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #2",
+          "wall_pillar": "Table #102",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "トドよけの盾",
+        "source_name": "",
+        "category": "tate",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          2,
+          102
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #2",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #2",
+          "wall_pillar": "Table #102",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ドラゴンシールド",
+        "source_name": "",
+        "category": "tate",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          2,
+          102
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #2",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #2",
+          "wall_pillar": "Table #102",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "バトルカウンター",
+        "source_name": "",
+        "category": "tate",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          2,
+          102
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #2",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #2",
+          "wall_pillar": "Table #102",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ミノタウロスの盾",
+        "source_name": "",
+        "category": "tate",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          2,
+          102
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #2",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #2",
+          "wall_pillar": "Table #102",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "木甲の盾",
+        "source_name": "",
+        "category": "tate",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          2,
+          50,
+          102
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": true,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #2",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #2",
+          "wall_pillar": "Table #102",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "Table #50",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "爆発隠の盾",
+        "source_name": "",
+        "category": "tate",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          2,
+          102
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #2",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #2",
+          "wall_pillar": "Table #102",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "見切りの盾",
+        "source_name": "",
+        "category": "tate",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          2,
+          102
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #2",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #2",
+          "wall_pillar": "Table #102",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "金の盾",
+        "source_name": "",
+        "category": "tate",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          2,
+          102
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #2",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #2",
+          "wall_pillar": "Table #102",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "鉄甲の盾",
+        "source_name": "",
+        "category": "tate",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          2,
+          102
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #2",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #2",
+          "wall_pillar": "Table #102",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "青銅甲の盾",
+        "source_name": "",
+        "category": "tate",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          2,
+          102
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #2",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #2",
+          "wall_pillar": "Table #102",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "風魔の盾",
+        "source_name": "",
+        "category": "tate",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          2,
+          102
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #2",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #2",
+          "wall_pillar": "Table #102",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "おはらいの壺",
+        "source_name": "",
+        "category": "tubo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          17,
+          117
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #17",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #17",
+          "wall_pillar": "Table #117",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "やりすごしの壺",
+        "source_name": "",
+        "category": "tubo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          17,
+          117
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #17",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #17",
+          "wall_pillar": "Table #117",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "トドの壺",
+        "source_name": "",
+        "category": "tubo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          17,
+          117
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #17",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #17",
+          "wall_pillar": "Table #117",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "保存の壺",
+        "source_name": "",
+        "category": "tubo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          17,
+          117,
+          118
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #17",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #17",
+          "wall_pillar": "Table #117, Table #118",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "合成の壺",
+        "source_name": "",
+        "category": "tubo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          17,
+          117
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #17",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #17",
+          "wall_pillar": "Table #117",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "変化の壺",
+        "source_name": "",
+        "category": "tubo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          17,
+          117
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #17",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #17",
+          "wall_pillar": "Table #117",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "底抜けの壺",
+        "source_name": "",
+        "category": "tubo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          17,
+          117
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #17",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #17",
+          "wall_pillar": "Table #117",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "強化の壺",
+        "source_name": "",
+        "category": "tubo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          17,
+          20,
+          117,
+          120
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #17, Table #20",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #17, Table #20",
+          "wall_pillar": "Table #117, Table #120",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "換金の壺",
+        "source_name": "",
+        "category": "tubo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          17,
+          117
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #17",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #17",
+          "wall_pillar": "Table #117",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "水鉄砲の壺",
+        "source_name": "",
+        "category": "tubo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          17,
+          117
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #17",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #17",
+          "wall_pillar": "Table #117",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "笑いの壺",
+        "source_name": "",
+        "category": "tubo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          17,
+          117
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #17",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #17",
+          "wall_pillar": "Table #117",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "背中の壺",
+        "source_name": "",
+        "category": "tubo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          17,
+          117
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #17",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #17",
+          "wall_pillar": "Table #117",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "識別の壺",
+        "source_name": "",
+        "category": "tubo",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          17,
+          23,
+          117,
+          123
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #17, Table #23",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #17, Table #23",
+          "wall_pillar": "Table #117, Table #123",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "かなしばりの杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          50,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": true,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "Table #50",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ただの杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ガイコツまどうの杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "トンネルの杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          24,
+          115,
+          124
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15, Table #24",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15, Table #24",
+          "wall_pillar": "Table #115, Table #124",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "一時しのぎの杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "吹き飛ばしの杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "土塊の杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "場所がえの杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "封印の杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "導きの杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "感電の杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "痛み分けの杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "身代わりの杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "転ばぬ先の杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "鈍足の杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "飛びつきの杖",
+        "source_name": "",
+        "category": "tue",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          15,
+          115
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #15",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #15",
+          "wall_pillar": "Table #115",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "しあわせの腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ちからの腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          50,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": true,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "Table #50",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ヘタ投げの腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "ボヨヨンの腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "呪いよけの腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "回復の腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "弾きよけの腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "毒消しの腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "混乱よけの腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "爆発の腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "痛恨の腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "百発百中の腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "睡眠よけの腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "胃拡張の腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "胃縮小の腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "諸刃の腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "連射の腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "遠投の腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "錆よけの腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "高飛びの腕輪",
+        "source_name": "",
+        "category": "udewa",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          3,
+          103
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #3",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #3",
+          "wall_pillar": "Table #103",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "デブータの石",
+        "source_name": "",
+        "category": "ya_ishi",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          9,
+          109
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #9",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #9",
+          "wall_pillar": "Table #109",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "必中の矢",
+        "source_name": "",
+        "category": "ya_ishi",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          9,
+          109
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #9",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #9",
+          "wall_pillar": "Table #109",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "木の矢",
+        "source_name": "",
+        "category": "ya_ishi",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          9,
+          50,
+          109
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": true,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #9",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #9",
+          "wall_pillar": "Table #109",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "Table #50",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "毒矢",
+        "source_name": "",
+        "category": "ya_ishi",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          9,
+          109
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #9",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #9",
+          "wall_pillar": "Table #109",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "石",
+        "source_name": "",
+        "category": "ya_ishi",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          9,
+          50,
+          109
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": true,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #9",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #9",
+          "wall_pillar": "Table #109",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "Table #50",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "鉄の矢",
+        "source_name": "",
+        "category": "ya_ishi",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          9,
+          109
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #9",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #9",
+          "wall_pillar": "Table #109",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      },
+      {
+        "name": "銀の矢",
+        "source_name": "",
+        "category": "ya_ishi",
+        "source_format": "tsuemaki_item_tables",
+        "table_ids": [
+          9,
+          109
+        ],
+        "shop_only": false,
+        "dekkai_reward": false,
+        "available": {
+          "floor": true,
+          "shop": false,
+          "wish": false,
+          "enemy_drop": true,
+          "wall_pillar": true,
+          "todoroki_drop": false,
+          "floating_island": false,
+          "change_pot": false,
+          "beaker_pot": false,
+          "fever": false,
+          "dekkai": false,
+          "sun": false,
+          "rain": false
+        },
+        "raw_available": {
+          "floor": "Table #9",
+          "shop": "",
+          "wish": "",
+          "enemy_drop": "Table #9",
+          "wall_pillar": "Table #109",
+          "todoroki_drop": "",
+          "floating_island": "",
+          "change_pot": "",
+          "beaker_pot": "",
+          "fever": "",
+          "dekkai": "",
+          "sun": "",
+          "rain": ""
+        },
+        "other_methods": ""
+      }
+    ]
+  }
+}

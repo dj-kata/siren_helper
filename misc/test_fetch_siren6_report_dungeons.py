@@ -75,14 +75,25 @@ class ReportImportTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         master = json.loads((root / "data/6_items.json").read_text(encoding="utf-8"))
         categories = {key: {i["名前"] for i in category["items"]} for key, category in master["categories"].items()}
+        # 最初に取り込んだ99階ダンジョンは従来どおり厳しく確認する。
+        full_99_floor_keys = {"chinmoku_shinzui", "chihen_gakusha", "inishie_cave", "furai_kaido", "floral_garden"}
         for key, name in DUNGEONS.values():
             with self.subTest(dungeon=name):
                 data = json.loads((root / f"data/6_dungeons/{key}.json").read_text(encoding="utf-8"))
                 self.assertEqual(data["name"], name)
                 floors = data["monster_table"]["floors"]
-                self.assertEqual([f["floor"] for f in floors], list(range(1, 100)))
-                self.assertTrue(all(f["monsters"] for f in floors))
-                self.assertGreater(len(data["items"]["items"]), 100)
+                floor_numbers = [f["floor"] for f in floors]
+                if key in full_99_floor_keys:
+                    self.assertEqual(floor_numbers, list(range(1, 100)))
+                    self.assertTrue(all(f["monsters"] for f in floors))
+                    self.assertGreater(len(data["items"]["items"]), 100)
+                else:
+                    # 階数はダンジョンごとに違い、ボス階やデッ怪だけの階は通常モンスターが空になる
+                    # （デッ怪ラッシュは全階デッ怪のみ、もののけ道場は自然出現がほぼ無い）。
+                    self.assertGreaterEqual(len(floor_numbers), 5)
+                    self.assertEqual(floor_numbers, list(range(1, len(floor_numbers) + 1)))
+                    self.assertTrue(any(f["monsters"] or f["dekkai"] for f in floors))
+                    self.assertGreater(len(data["items"]["items"]), 50)
                 for item in data["items"]["items"]:
                     if item["category"]:
                         self.assertIn(item["name"], categories[item["category"]])
