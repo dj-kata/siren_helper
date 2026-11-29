@@ -17,6 +17,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 BASE_URL = "https://tsuemaki-daisuki.vercel.app/"
+INTERNAL_NAME_PATTERN = re.compile(r"\[[^\]]+\]")
 DUNGEONS = {
     "D080": ("chinmoku_shinzui", "沈黙の神髄"),
     "D075": ("chihen_gakusha", "地変学者の実験場"),
@@ -109,6 +110,9 @@ def convert_monsters(report: dict, dictionaries: dict, localization: dict) -> di
             name = name or localized(localization, "actor_name", creature["actor_name"])
             if not name:
                 raise ValueError(f"Unknown monster: {entry['creature_id']}")
+            if INTERNAL_NAME_PATTERN.fullmatch(name):
+                # 願いの横穴の [hero] のような、角かっこで囲まれた内部用の名前は実際の出現モンスターではない。
+                continue
             flags = entry.get("flag", {})
             # The current UI lists naturally occurring monsters, like the existing tables.
             if any(flags.get(flag) for flag in ("MH_only", "summon_only", "boss")):
@@ -148,7 +152,10 @@ def convert_items(report: dict, dictionaries: dict, localization: dict, categori
         if not name:
             # 願いの横穴などに含まれる、名前も値段も無い内部用の道具は表に出さない。
             # 値段がある道具で名前が取れない時は、データの読み違いなので止める。
-            item_data = dictionaries["item_data"].get(str(item_id), {})
+            item_data = dictionaries["item_data"].get(str(item_id))
+            if item_data is None:
+                # 辞書に無いIDは形式の変化や入力の欠けなので、値段0の内部用アイテムとは扱わずに止める。
+                raise ValueError(f"Unknown item: {item_id}")
             if item_data.get("buy_price", 0) == 0 and item_data.get("sell_price", 0) == 0:
                 skipped_unnamed.add(item_id)
                 return None

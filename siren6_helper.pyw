@@ -775,9 +775,16 @@ class MainWindow(MainWindowUI):
             })
 
         dungeon = self.current_dungeon()
+        if dungeon:
+            dungeon_key, dungeon_name = dungeon.get("key", ""), dungeon.get("name", "")
+        elif self.selected_dungeon_key == GENERIC_DUNGEON_KEY:
+            # 汎用はダンジョンデータを持たないが、/api/dungeons と同じキーと名前を返す。
+            dungeon_key, dungeon_name = GENERIC_DUNGEON_KEY, GENERIC_DUNGEON_NAME
+        else:
+            dungeon_key, dungeon_name = "", ""
         return {
-            "dungeon_key": dungeon.get("key", "") if dungeon else "",
-            "dungeon_name": dungeon.get("name", "") if dungeon else "",
+            "dungeon_key": dungeon_key,
+            "dungeon_name": dungeon_name,
             "selected_floor": self.current_monster_floor(),
             "revision": self.item_identification_revision,
             "categories": categories,

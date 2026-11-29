@@ -4,7 +4,7 @@
   "url": "https://tsuemaki-daisuki.vercel.app/?dungeon=D052&lang=ja",
   "title": "Report Viewer - 願いの横穴",
   "generated_at": "",
-  "fetched_at": "2026-11-28T12:53:33.660216+00:00",
+  "fetched_at": "2026-11-29T12:54:19.376291+00:00",
   "source_notes": [],
   "floor_counts": {
     "normal": 27,
@@ -25,16 +25,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -46,16 +38,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -67,16 +51,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -88,16 +64,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -109,16 +77,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -130,16 +90,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -151,16 +103,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -172,16 +116,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -193,16 +129,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -214,16 +142,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -235,16 +155,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -256,16 +168,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -277,16 +181,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -298,16 +194,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -319,16 +207,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -340,16 +220,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -361,16 +233,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -382,16 +246,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -403,16 +259,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -424,16 +272,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -445,16 +285,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -466,16 +298,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -487,16 +311,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -508,16 +324,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -529,16 +337,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
@@ -550,16 +350,8 @@
         "visibility": "明",
         "visibility_background": "",
         "visibility_foreground": "",
-        "monsters": [
-          "[hero]"
-        ],
-        "monster_cells": [
-          {
-            "name": "[hero]",
-            "background": "",
-            "foreground": ""
-          }
-        ],
+        "monsters": [],
+        "monster_cells": [],
         "dekkai": false,
         "dekkai_monsters": [],
         "dekkai_cells": [],
