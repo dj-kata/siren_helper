@@ -25,6 +25,7 @@ DUNGEON_INFO_CROP_XYWH_BY_LIVE_MODE = {
 }
 DEBUG_CROP_PATH = Path("log") / "dungeon_ocr_crop.png"
 MIN_DUNGEON_MATCH_SCORE = 0.72
+MIN_EXTRA_NAME_MATCH_SCORE = 0.5
 FLOOR_PATTERN = re.compile(r"(?<!\d)(\d{1,3})\s*(?:F|階)")
 TEXT_NOISE_PATTERN = re.compile(r"[\s・･·\-_ー,，.。:：/／\\|｜()\[\]{}「」『』【】]+")
 
@@ -72,6 +73,8 @@ def match_dungeon(text: str, dungeons: list[dict]) -> tuple[dict | None, float]:
 
     best_dungeon = None
     best_score = 0.0
+    best_name = ""
+    scored = []
     for dungeon in dungeons:
         name = dungeon.get("name", "")
         normalized_name = normalize_ocr_text(name)
@@ -81,13 +84,41 @@ def match_dungeon(text: str, dungeons: list[dict]) -> tuple[dict | None, float]:
             score = 1.0
         else:
             score = SequenceMatcher(None, normalized_name, target).ratio()
+        scored.append((dungeon, normalized_name, score))
         if score > best_score:
             best_dungeon = dungeon
             best_score = score
+            best_name = normalized_name
+
+    # 「とぐろ島」と「とぐろ島の神髄」のように名前が包含関係にある場合、短い名前は
+    # 長い名前の画面でも部分一致してしまう。短い名前の直後に続く文字が、長い名前の
+    # 残りの部分（「の神髄」「裏」など）と半分以上一致する時は、長い名前を優先する。
+    if best_dungeon is not None and best_name in target:
+        following = _text_after(target, best_name)
+        longer = []
+        for dungeon, name, score in scored:
+            if name == best_name or not name.startswith(best_name):
+                continue
+            extra = name[len(best_name):]
+            read_name = best_name + following[: len(extra)]
+            extra_score = SequenceMatcher(None, extra, read_name[len(best_name):]).ratio()
+            if score == 1.0 or extra_score >= MIN_EXTRA_NAME_MATCH_SCORE:
+                # 点数は読み取り全文ではなく、名前の位置に読めた文字列との一致率で付ける
+                # （階数や後ろの文字が長いほど全文との一致率は下がるため）。
+                name_score = 1.0 if score == 1.0 else SequenceMatcher(None, name, read_name).ratio()
+                longer.append((name_score, extra_score, len(name), dungeon))
+        if longer:
+            best_score, _extra, _length, best_dungeon = max(longer, key=lambda entry: entry[:3])
 
     if best_score < MIN_DUNGEON_MATCH_SCORE:
         return None, best_score
     return best_dungeon, best_score
+
+
+def _text_after(target: str, name: str) -> str:
+    """target 中の name の直後の文字列。階層表記（3F・12階 など）は名前の続きとみなさない。"""
+    following = target[target.index(name) + len(name):]
+    return re.sub(r"^\d{1,3}(?:F|階)", "", unicodedata.normalize("NFKC", following).upper())
 
 
 class DungeonOcrReader:
