@@ -4,12 +4,15 @@
   "url": "https://tsuemaki-daisuki.vercel.app/?dungeon=D005&lang=ja",
   "title": "Report Viewer - 魃の砂丘",
   "generated_at": "",
-  "fetched_at": "2026-11-28T12:53:33.374151+00:00",
+  "fetched_at": "2026-11-30T13:44:43.948161+00:00",
   "source_notes": [],
   "floor_counts": {
     "normal": 30,
     "extended": 99
   },
+  "place_names": [
+    "魃の砂丘 最奥"
+  ],
   "monster_table": {
     "table_id": "D005",
     "columns": [

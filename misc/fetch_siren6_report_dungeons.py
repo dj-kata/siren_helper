@@ -212,6 +212,16 @@ def convert_items(report: dict, dictionaries: dict, localization: dict, categori
     return {"columns": list(AVAILABILITY_KEYS), "table_count": len(table_types), "items": sorted(items.values(), key=lambda i: (i["category"], i["name"]))}
 
 
+def convert_place_names(report: dict) -> list[str]:
+    """Floor place names shown on screen instead of the dungeon name (e.g. story areas)."""
+    names = []
+    for _number, floor in sorted(report["floors"].items(), key=lambda pair: int(pair[0])):
+        name = ((floor.get("dungeon") or {}).get("place_name") or {}).get("ja", "")
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--export-js", type=Path)
@@ -237,6 +247,7 @@ def main() -> None:
             "title": f"Report Viewer - {name}", "generated_at": "",
             "fetched_at": datetime.now(timezone.utc).isoformat(), "source_notes": [],
             "floor_counts": report["dungeon"]["floors"],
+            "place_names": convert_place_names(report),
             "monster_table": convert_monsters(report, dictionaries, localization),
             "items": convert_items(report, dictionaries, localization, categories),
         }

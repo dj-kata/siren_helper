@@ -4,12 +4,15 @@
   "url": "https://tsuemaki-daisuki.vercel.app/?dungeon=D006&lang=ja",
   "title": "Report Viewer - 水龍の洞窟",
   "generated_at": "",
-  "fetched_at": "2026-11-28T12:53:33.387680+00:00",
+  "fetched_at": "2026-11-30T13:44:43.963176+00:00",
   "source_notes": [],
   "floor_counts": {
     "normal": 20,
     "extended": 99
   },
+  "place_names": [
+    "水龍の洞窟 最奥"
+  ],
   "monster_table": {
     "table_id": "D006",
     "columns": [
