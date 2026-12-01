@@ -4,12 +4,30 @@
   "url": "https://tsuemaki-daisuki.vercel.app/?dungeon=D001&lang=ja",
   "title": "Report Viewer - とぐろ島",
   "generated_at": "",
-  "fetched_at": "2026-11-28T12:53:33.332099+00:00",
+  "fetched_at": "2026-11-30T13:44:43.900530+00:00",
   "source_notes": [],
   "floor_counts": {
     "normal": 31,
     "extended": 31
   },
+  "place_names": [
+    "そぞろケ浦",
+    "鈴なり峠",
+    "ジンガラ山 上り",
+    "ジンガラ山 下り",
+    "海中洞窟 下り",
+    "海中洞窟 深層",
+    "海中洞窟 上り",
+    "キバヌマ湿原",
+    "火吹き山 上り",
+    "火吹き山 中腹",
+    "火吹き山 下り",
+    "蛇頭山 低層",
+    "蛇頭山 中層",
+    "蛇頭山 高層",
+    "大蛇のあぎと",
+    "蛇頭山 山頂"
+  ],
   "monster_table": {
     "table_id": "D001",
     "columns": [

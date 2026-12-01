@@ -50,6 +50,8 @@ class DungeonOcrRead:
 def normalize_ocr_text(text: str) -> str:
     normalized = unicodedata.normalize("NFKC", text or "")
     normalized = normalized.replace("髓", "髄").replace("随", "髄")
+    # OCR は「黄金街道」の「黄」を旧字体の「黃」と読むことがある（実ログで「黃金街道 2F」が一致しなかった）
+    normalized = normalized.replace("黃", "黄")
     return TEXT_NOISE_PATTERN.sub("", normalized)
 
 
@@ -76,19 +78,21 @@ def match_dungeon(text: str, dungeons: list[dict]) -> tuple[dict | None, float]:
     best_name = ""
     scored = []
     for dungeon in dungeons:
-        name = dungeon.get("name", "")
-        normalized_name = normalize_ocr_text(name)
-        if not normalized_name:
-            continue
-        if normalized_name in target:
-            score = 1.0
-        else:
-            score = SequenceMatcher(None, normalized_name, target).ratio()
-        scored.append((dungeon, normalized_name, score))
-        if score > best_score:
-            best_dungeon = dungeon
-            best_score = score
-            best_name = normalized_name
+        # ストーリーダンジョンなどは、階ごとにダンジョン名ではなく場所の名前（「そぞろケ浦」など）が出る
+        names = [dungeon.get("name", ""), *dungeon.get("place_names", [])]
+        for name in names:
+            normalized_name = normalize_ocr_text(name)
+            if not normalized_name:
+                continue
+            if normalized_name in target:
+                score = 1.0
+            else:
+                score = SequenceMatcher(None, normalized_name, target).ratio()
+            scored.append((dungeon, normalized_name, score))
+            if score > best_score:
+                best_dungeon = dungeon
+                best_score = score
+                best_name = normalized_name
 
     # 「とぐろ島」と「とぐろ島の神髄」のように名前が包含関係にある場合、短い名前は
     # 長い名前の画面でも部分一致してしまう。短い名前の直後に続く文字が、長い名前の

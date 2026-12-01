@@ -1188,6 +1188,7 @@ class MainWindow(MainWindowUI):
             dungeons.append({
                 "key": key,
                 "name": data.get("name") or path.stem,
+                "place_names": data.get("place_names", []),
                 "path": str(path),
                 "item_names_by_category": item_names_by_category,
                 "item_info_by_category": item_info_by_category,

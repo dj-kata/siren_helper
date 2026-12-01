@@ -4,12 +4,15 @@
   "url": "https://tsuemaki-daisuki.vercel.app/?dungeon=D007&lang=ja",
   "title": "Report Viewer - ヤマカガシ峠",
   "generated_at": "",
-  "fetched_at": "2026-11-28T12:53:33.401192+00:00",
+  "fetched_at": "2026-11-30T13:44:43.978229+00:00",
   "source_notes": [],
   "floor_counts": {
     "normal": 25,
     "extended": 99
   },
+  "place_names": [
+    "ヤマカガシ峠 山頂"
+  ],
   "monster_table": {
     "table_id": "D007",
     "columns": [

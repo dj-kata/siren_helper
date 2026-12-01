@@ -12,7 +12,7 @@ def bundled_dungeons():
     dungeons = []
     for path in sorted((ROOT / "data/6_dungeons").glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
-        dungeons.append({"key": data["key"], "name": data["name"]})
+        dungeons.append({"key": data["key"], "name": data["name"], "place_names": data.get("place_names", [])})
     return dungeons
 
 
@@ -46,6 +46,25 @@ class DungeonNameMatchTests(unittest.TestCase):
         self.assert_match("とぐろ島の神輝 1F", "toguro_shinzui")
         self.assert_match("とぐろ島の神輝 10F", "toguro_shinzui")
         self.assert_match("とぐろ島の神輝 1F Lv1 HP15/15", "toguro_shinzui")
+
+    def test_floor_place_names(self):
+        # ストーリーダンジョンなどは、階ごとに場所の名前が出る（実際の読み取り結果を含む）
+        cases = {
+            "そぞろケ浦 1F": "toguro_island",
+            "大蛇のあぎと 30F": "toguro_island",
+            "蛇頭山高層 29F": "toguro_island",
+            "ジンガラ山 上り 5F": "toguro_island",
+            "マムル道場 1F": "mononoke_dojo",
+            "魃の砂丘 最奥 30F": "batsu_sakyu",
+            "水龍の洞窟 最奥 20F": "suiryu_cave",
+        }
+        for text, key in cases.items():
+            self.assert_match(text, key)
+
+    def test_old_form_kanji_from_ocr(self):
+        # OCR が「黄」を「黃」と読んでも黄金街道になる（実際の読み取り結果）
+        self.assert_match("黃金街道 2F", "ougon_kaido")
+        self.assert_match("黃金街道 L 6F", "ougon_kaido")
 
     def test_shorter_name_is_kept_when_followed_by_other_text(self):
         # 短い名前の後ろが階層表記や別の文字なら、長い名前へ寄せない
