@@ -79,6 +79,7 @@ class Tubo(Item):
 DEFAULT_IDENTIFIED_ITEM_NAMES = {
     "白紙の巻物",
     "ぬれた巻物",
+    "ビックリの壺",
 }
 
 DUNGEON_ITEM_FLAG_CATEGORIES = {"kusa", "makimono", "tubo", "udewa"}
@@ -222,6 +223,7 @@ class ItemList:
                 bin_value,
                 tin_value,
                 memo=row.get("簡単な説明", ""),
+                default_get=row.get("名前", "") in DEFAULT_IDENTIFIED_ITEM_NAMES,
                 raw_data=row,
             ))
         return self._sort_by_buy(items)
