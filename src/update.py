@@ -329,7 +329,7 @@ def _write_qt_update_script(source_dir: Path, target_dir: Path, executable: Path
                     "Start-Process -FilePath $exe -WorkingDirectory $target",
                 ]
             ),
-            encoding="utf-8",
+            encoding="utf-8-sig",
         )
         return script_path
 
