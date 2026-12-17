@@ -114,7 +114,7 @@ from src.item import (
     dungeon_item_flag_insert_index,
 )
 startup_trace("imported src.item")
-from src.define import live_exploration_mode_has_status, live_exploration_mode_label
+from src.define import BASE_CAPTURE_SIZE, live_exploration_mode_has_status, live_exploration_mode_label
 from src.adventure_result_detector import detect_adventure_result
 from src.byoyon_wall import GRID_SIZE, find_byoyon_candidates
 from src.live_exploration_mode import detect_live_exploration_mode
@@ -128,7 +128,7 @@ from src.obs_dialog import OBSControlDialog
 startup_trace("imported src.obs_dialog")
 from src.obs_websocket_manager import OBSWebSocketManager
 startup_trace("imported src.obs_websocket_manager")
-from src.identification_book import IdentificationBook, detect_book_mode
+from src.identification_book import IdentificationBook, capture_book_frame
 from src.shop_ocr import ShopOcrReader
 startup_trace("imported src.shop_ocr")
 from src.status_ocr import StatusOcrReader
@@ -371,6 +371,7 @@ class MainWindow(MainWindowUI):
         self.last_recognized_dungeon_floor = None
         self.dungeon_ocr_interval = 3.0
         self.last_live_mode = None
+        self.book_open = False
         self.last_live_mode_detect_time = 0.0
         self.live_mode_detect_interval = self.dungeon_ocr_interval
         self.last_auto_capture_result_signature = None
@@ -2500,13 +2501,15 @@ class MainWindow(MainWindowUI):
             "adventure_result": None,
         }
         try:
-            screen = self.capture_game_screen()
+            screen, book_mode = capture_book_frame(
+                self.capture_game_screen, self.config.shop_ocr_enabled, self.book_open
+            )
+            self.book_open = book_mode is not None
             if screen is None:
                 result["capture_failed"] = True
                 return
             result["screen"] = screen
             # 帳面はヘッダー位置でモードも確定する。警告用OCRを待たずに反映する。
-            book_mode = detect_book_mode(screen) if self.config.shop_ocr_enabled else None
             live_mode = book_mode or self.read_live_mode_from_screen(screen)
             result["live_mode"] = live_mode
             if book_mode:
@@ -2554,18 +2557,23 @@ class MainWindow(MainWindowUI):
             )
         return self.last_live_mode
 
-    def capture_game_screen(self):
+    def capture_game_screen(self, *, detail=False):
+        size = BASE_CAPTURE_SIZE if detail else OCR_CAPTURE_SIZE
         with self.capture_screen_lock:
             if self.config.capture_mode == CAPTURE_MODE_OBS:
+                if detail:
+                    return self.obs_manager.get_screenshot(
+                        self.config.monitor_source_name, quality=92, size=size
+                    )
                 self.obs_manager.screenshot()
                 return self.obs_manager.screen
             if self.config.capture_mode == CAPTURE_MODE_SPOUT:
-                frame = self.spout_capture.get_latest_frame()
+                frame = self.spout_capture.get_latest_frame(None if detail else size)
                 return Image.fromarray(frame) if frame is not None else None
             if self.config.capture_mode == CAPTURE_MODE_DIRECT:
-                return capture_shiren_window(OCR_CAPTURE_SIZE)
+                return capture_shiren_window(size)
             if self.config.capture_mode == CAPTURE_MODE_FULLSCREEN:
-                return capture_shiren_dxgi(OCR_CAPTURE_SIZE)
+                return capture_shiren_dxgi(size)
             return None
 
     def on_capture_processed(self, result):

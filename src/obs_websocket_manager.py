@@ -453,7 +453,7 @@ class OBSWebSocketManager(QObject):
             self.screen = None
 
     @_require_connection
-    def get_screenshot(self, source: str, img_format: str = 'jpg', quality: int = 70):
+    def get_screenshot(self, source: str, img_format: str = 'jpg', quality: int = 70, size=None):
         """スクリーンショットをメモリ上で取得"""
         import base64
         from io import BytesIO
@@ -462,8 +462,7 @@ class OBSWebSocketManager(QObject):
         response = self.client.get_source_screenshot(
             source,
             img_format,
-            self.picw,
-            self.pich,
+            *(size or (self.picw, self.pich)),
             quality,
         )
         image_data = getattr(response, "image_data", "")

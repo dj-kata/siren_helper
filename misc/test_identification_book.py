@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 from PIL import Image, ImageDraw
 
-from src.identification_book import IdentificationBook, detect_book_mode
+from src.identification_book import IdentificationBook, capture_book_frame, detect_book_mode
 from src.shop_ocr import ShopOcrReader
 
 
@@ -72,6 +72,33 @@ class IdentificationBookTest(unittest.TestCase):
             self.assertEqual(uncertain.apply(items, str.strip), [])
             book = IdentificationBook(uncertain.rows + ((anchor2, True),))
             self.assertEqual(book.apply(items, str.strip), [expected])
+
+    def test_detail_capture(self):
+        detail = book_screen(0)
+        small = detail.resize((960, 540))
+        capture = Mock(side_effect=[small, detail, detail, None, small])
+        self.assertEqual(capture_book_frame(capture, True, False), (detail, "type0"))
+        capture.assert_called_with(detail=True)
+        self.assertEqual(capture_book_frame(capture, True, True), (detail, "type0"))
+        self.assertEqual(capture.call_count, 3)
+        self.assertEqual(capture_book_frame(capture, True, True), (small, "type0"))
+
+    def test_retry_only_unknown_and_low_score(self):
+        self.reader._ocr.ocr.side_effect = [
+            [[("薬草", .98), ("ドラゴン革", .96), ("高飛び草", .65)]],
+            [[("ドラゴン草", .93), ("高飛び草", .94)]],
+        ]
+        result = self.reader.read(book_screen(1))
+        self.assertEqual(result.rows, (("薬草", True), ("ドラゴン草", True), ("高飛び草", False)))
+        self.assertEqual(len(self.reader._ocr.ocr.call_args.args[0]), 2)
+
+    def test_retry_rejects_uncertain(self):
+        self.reader._ocr.ocr.side_effect = [
+            [[("印増大の巻物", .99), ("すばやさ草", .94), ("毒草", .55)]],
+            [[("薬草", .6)]],
+        ]
+        result = self.reader.read(book_screen(11))
+        self.assertEqual(result.rows, (("印増大の巻物", True), ("すばやさ草", True)))
 
     def test_unreadable(self):
         screen = book_screen(0)

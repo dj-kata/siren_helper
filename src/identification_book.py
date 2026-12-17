@@ -1,13 +1,17 @@
 """名付け識別帳。座標はライブ探索の枠を除いた1920×1080基準。"""
 from dataclasses import dataclass
+from functools import lru_cache
 import unicodedata
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
+from src.item import ItemList
+from src.logger import get_logger
 from src.define import normalize_live_exploration_mode, scaled_xywh_to_box
 
 
+logger = get_logger(__name__)
 GAME_SCALE = {"type0": 1.0, "type1": .75, "type2": .8, "type3": .9}
 
 
@@ -47,6 +51,24 @@ class IdentificationBook:
 
 def _unvoice(text):
     return unicodedata.normalize("NFD", text).replace("\u3099", "").replace("\u309a", "")
+
+
+def capture_book_frame(capture, enabled, was_open):
+    """初回だけ帳面を再取得。ページ遷移時に別フレームの行と状態を混ぜない。"""
+    if not enabled:
+        return capture(), None
+    if was_open:
+        detail = capture(detail=True)
+        mode = detect_book_mode(detail) if detail is not None else None
+        if mode:
+            return detail, mode
+    screen = capture()
+    mode = detect_book_mode(screen) if screen is not None else None
+    if mode and not was_open:
+        detail = capture(detail=True)
+        if detail is not None:
+            return detail, detect_book_mode(detail)
+    return screen, mode
 
 
 def detect_book_mode(screen):
@@ -99,6 +121,29 @@ def _name_image(rgb):
     return np.repeat(pixels[:, :, None], 3, axis=2)
 
 
+@lru_cache(maxsize=1)
+def _book_names():
+    items = ItemList()
+    return {item.name for category in items.category_json_keys if category not in ("buki", "tate")
+            for item in getattr(items, category)}
+
+
+def _recognize(engine, batch):
+    results = list(engine.ocr(batch, det=False, cls=False)[0])
+    names = _book_names()
+    retry = [i for i, (text, score) in enumerate(results) if text.strip() not in names or score < .8]
+    if retry:
+        # 誤読した行だけ輪郭を強調し、文字端に余白を付けて再認識する。
+        alternate = []
+        for i in retry:
+            image = Image.fromarray(batch[i]).filter(ImageFilter.UnsharpMask(2, 160, 3))
+            alternate.append(np.pad(np.asarray(image), ((0, 0), (6, 6), (0, 0)), constant_values=255))
+        for i, (text, score) in zip(retry, engine.ocr(alternate, det=False, cls=False)[0], strict=True):
+            if text.strip() in names and score >= .8:
+                results[i] = (text, score)
+    return results
+
+
 def read_book(screen, live_mode, engine, cache=None):
     """帳面を検出したら認識件数がゼロでも店OCRへ戻さない。"""
     scale = GAME_SCALE[normalize_live_exploration_mode(live_mode)]
@@ -106,12 +151,13 @@ def read_book(screen, live_mode, engine, cache=None):
         return None
 
     panel = _crop(screen, scale, (215, 300, 665, 685))
-    images, flags = [], []
+    images, flags, indices = [], [], []
     for index in range(12):
         center = round(24 + 57.6 * index)
         row = panel[center - 23:center + 23]
         named, identified = (_check(row[:, x-22:x+22]) for x in (482, 627))
         if True not in (named, identified) and None in (named, identified):
+            logger.info("名付け識別帳 %d行目: 空行またはチェック不明", index + 1)
             continue
         r, g, b = row[15:31, 390:445].transpose(2, 0, 1)
         selected = ((r > 175) & (g > 125) & (b < 115)).mean() > .6
@@ -121,20 +167,27 @@ def read_book(screen, live_mode, engine, cache=None):
         if image is not None:
             images.append(image)
             flags.append(named or identified)
+            indices.append(index + 1)
+        else:
+            logger.info("名付け識別帳 %d行目: 名前の切り出し失敗", index + 1)
 
     if not images:
         return IdentificationBook(())
     # 直前のページと同じ文字画像だけ再利用。チェックは毎フレーム読む。
     if cache is None:
         cache = {}
-    keys = [image[:, :, 0].tobytes() for image in images]
+    keys = [(i, image[:, :, 0].tobytes()) for i, image in zip(indices, images)]
     missing = [i for i, key in enumerate(keys) if key not in cache]
     if missing:
         batch = [images[i] for i in missing]
-        recognized = engine().ocr(batch, det=False, cls=False)[0]
+        recognized = _recognize(engine(), batch)
         for i, result in zip(missing, recognized, strict=True):
             cache[keys[i]] = result
     results = [cache[key] for key in keys]
+    if missing:
+        logger.info("名付け識別帳 %s %s 行,チェック,名前,信頼度=%s", live_mode, screen.size,
+                    [(i, flag, text, round(float(score), 3))
+                     for i, flag, (text, score) in zip(indices, flags, results)])
     cache.clear()
     cache.update(zip(keys, results))
     return IdentificationBook(tuple(
