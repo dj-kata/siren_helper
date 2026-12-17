@@ -114,7 +114,7 @@ from src.item import (
     dungeon_item_flag_insert_index,
 )
 startup_trace("imported src.item")
-from src.define import live_exploration_mode_has_status, live_exploration_mode_label
+from src.define import BASE_CAPTURE_SIZE, live_exploration_mode_has_status, live_exploration_mode_label
 from src.adventure_result_detector import detect_adventure_result
 from src.byoyon_wall import GRID_SIZE, find_byoyon_candidates
 from src.live_exploration_mode import detect_live_exploration_mode
@@ -128,6 +128,7 @@ from src.obs_dialog import OBSControlDialog
 startup_trace("imported src.obs_dialog")
 from src.obs_websocket_manager import OBSWebSocketManager
 startup_trace("imported src.obs_websocket_manager")
+from src.identification_book import IdentificationBook, capture_book_frame
 from src.shop_ocr import ShopOcrReader
 startup_trace("imported src.shop_ocr")
 from src.status_ocr import StatusOcrReader
@@ -334,6 +335,7 @@ class MainWindow(MainWindowUI):
     """メインウィンドウクラス - 制御ロジックを担当"""
 
     capture_processed = Signal(object)
+    book_processed = Signal(object)
     global_hotkey_pressed = Signal(str)
     http_action_requested = Signal(object)
 
@@ -369,6 +371,7 @@ class MainWindow(MainWindowUI):
         self.last_recognized_dungeon_floor = None
         self.dungeon_ocr_interval = 3.0
         self.last_live_mode = None
+        self.book_open = False
         self.last_live_mode_detect_time = 0.0
         self.live_mode_detect_interval = self.dungeon_ocr_interval
         self.last_auto_capture_result_signature = None
@@ -437,6 +440,7 @@ class MainWindow(MainWindowUI):
         self.main_timer.timeout.connect(self.main_loop)
         self.main_timer.start(250)
         self.capture_processed.connect(self.on_capture_processed)
+        self.book_processed.connect(self.handle_shop_ocr_result)
 
         self.display_timer = QTimer()
         self.display_timer.timeout.connect(self.update_display)
@@ -2497,20 +2501,28 @@ class MainWindow(MainWindowUI):
             "adventure_result": None,
         }
         try:
-            screen = self.capture_game_screen()
+            screen, book_mode = capture_book_frame(
+                self.capture_game_screen, self.config.shop_ocr_enabled, self.book_open
+            )
+            self.book_open = book_mode is not None
             if screen is None:
                 result["capture_failed"] = True
                 return
             result["screen"] = screen
-            live_mode = self.read_live_mode_from_screen(screen)
+            # 帳面はヘッダー位置でモードも確定する。警告用OCRを待たずに反映する。
+            live_mode = book_mode or self.read_live_mode_from_screen(screen)
             result["live_mode"] = live_mode
-            if self.config.dungeon_ocr_enabled:
+            if book_mode:
+                book = self.read_shop_from_screen(screen, live_mode)
+                if isinstance(book, IdentificationBook):
+                    self.book_processed.emit(book)
+            elif self.config.dungeon_ocr_enabled:
                 dungeon_result, hide_monster_floor = self.read_dungeon_from_screen(screen, live_mode)
                 result["dungeon_result"] = dungeon_result
                 result["hide_monster_floor"] = hide_monster_floor
                 if self.auto_capture_enabled("adventure_result"):
                     result["adventure_result"] = detect_adventure_result(screen, live_mode)
-            if self.config.shop_ocr_enabled:
+            if self.config.shop_ocr_enabled and not book_mode:
                 result["shop_result"] = self.read_shop_from_screen(screen, live_mode)
             if self.config.dosukoi_alert_enabled:
                 result["manpuku_result"] = self.read_manpuku_from_screen(screen, live_mode)
@@ -2545,18 +2557,23 @@ class MainWindow(MainWindowUI):
             )
         return self.last_live_mode
 
-    def capture_game_screen(self):
+    def capture_game_screen(self, *, detail=False):
+        size = BASE_CAPTURE_SIZE if detail else OCR_CAPTURE_SIZE
         with self.capture_screen_lock:
             if self.config.capture_mode == CAPTURE_MODE_OBS:
+                if detail:
+                    return self.obs_manager.get_screenshot(
+                        self.config.monitor_source_name, quality=92, size=size
+                    )
                 self.obs_manager.screenshot()
                 return self.obs_manager.screen
             if self.config.capture_mode == CAPTURE_MODE_SPOUT:
-                frame = self.spout_capture.get_latest_frame()
+                frame = self.spout_capture.get_latest_frame(None if detail else size)
                 return Image.fromarray(frame) if frame is not None else None
             if self.config.capture_mode == CAPTURE_MODE_DIRECT:
-                return capture_shiren_window(OCR_CAPTURE_SIZE)
+                return capture_shiren_window(size)
             if self.config.capture_mode == CAPTURE_MODE_FULLSCREEN:
-                return capture_shiren_dxgi(OCR_CAPTURE_SIZE)
+                return capture_shiren_dxgi(size)
             return None
 
     def on_capture_processed(self, result):
@@ -2997,6 +3014,21 @@ class MainWindow(MainWindowUI):
         self.manpuku_warning_status_message = ""
 
     def handle_shop_ocr_result(self, result):
+        if isinstance(result, IdentificationBook):
+            self.hide_shop_price_state()
+            self.last_shop_result_signature = None
+            items = (
+                item for category in ITEM_CATEGORIES if category not in ("buki", "tate")
+                for item in self.get_all_items(category)
+            )
+            changed = result.apply(items, self.normalize_item_match_text)
+            if changed:
+                self.touch_item_identification_state()
+                self.update_item_tables()
+                logger.info("名付け識別帳: 更新=%s 認識結果=%s", changed, result.rows)
+                self.statusBar().showMessage(f"名付け識別帳で{len(changed)}件更新しました", 4000)
+            return
+
         signature = (
             normalize_ocr_text(result.item_text),
             result.price_kind,

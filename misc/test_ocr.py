@@ -31,6 +31,7 @@ from src.define import (
 from src.dungeon_ocr import DungeonOcrReader, normalize_ocr_text
 from src.item import ItemList
 from src.live_exploration_mode import detect_live_exploration_mode
+from src.identification_book import IdentificationBook
 from src.shop_ocr import ShopOcrReader, extract_price, normalize_price_text
 from src.status_ocr import StatusOcrReader
 
@@ -447,6 +448,8 @@ def print_result(result):
     print(f"  詳細欄raw: {shop['detail_raw_texts']}")
 
     shop_result = result["shop_result"]
+    if result["identification_book"] is not None:
+        print("名付け識別帳:", result["identification_book"]["rows"])
     print("店OCR判別:")
     if shop_result:
         print(f"  item_text: {shop_result['item_text']}")
@@ -519,6 +522,9 @@ def main():
             adventure_result_data = asdict(adventure_result)
             adventure_result_data["label"] = adventure_result.label
         shop_result = shop_reader.read(image, live_mode)
+        book = shop_result if isinstance(shop_result, IdentificationBook) else None
+        if book is not None:
+            shop_result = None
         candidate_info = resolve_candidates(itemlist, shop_result, matched_dungeon)
 
         result = {
@@ -534,6 +540,7 @@ def main():
             "status": status,
             "adventure_result": adventure_result_data,
             "shop_inspection": shop_inspection,
+            "identification_book": asdict(book) if book is not None else None,
             "shop_result": asdict(shop_result) if shop_result else None,
             "candidate_info": candidate_info,
         }

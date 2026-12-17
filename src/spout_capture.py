@@ -101,9 +101,12 @@ class SpoutCapture:
                 self._latest_frame = None
         return stopped
 
-    def get_latest_frame(self):
+    def get_latest_frame(self, target_size=TARGET_SIZE):
         with self._lock:
-            return self._latest_frame
+            frame = self._latest_frame
+        if frame is None or target_size is None or frame.shape[1::-1] == target_size:
+            return frame
+        return cv2.resize(frame, target_size, interpolation=cv2.INTER_AREA)
 
     @property
     def is_connected(self):
@@ -309,11 +312,8 @@ class SpoutCapture:
                             GL_UNSIGNED_BYTE,
                             pixels.ctypes.data_as(ctypes.c_void_p),
                         )
-                        rgb = pixels[:, :, :3]
-                        if size != TARGET_SIZE:
-                            rgb = cv2.resize(rgb, TARGET_SIZE, interpolation=cv2.INTER_AREA)
-                        else:
-                            rgb = np.ascontiguousarray(rgb)
+                        # 受信時の解像度を保持し、OCR側が必要なサイズで取り出す。
+                        rgb = np.ascontiguousarray(pixels[:, :, :3])
                         with self._lock:
                             self._latest_frame = rgb
                         last_read_at = now
