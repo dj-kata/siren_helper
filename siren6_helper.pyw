@@ -128,6 +128,7 @@ from src.obs_dialog import OBSControlDialog
 startup_trace("imported src.obs_dialog")
 from src.obs_websocket_manager import OBSWebSocketManager
 startup_trace("imported src.obs_websocket_manager")
+from src.identification_book import IdentificationBook
 from src.shop_ocr import ShopOcrReader
 startup_trace("imported src.shop_ocr")
 from src.status_ocr import StatusOcrReader
@@ -2997,6 +2998,21 @@ class MainWindow(MainWindowUI):
         self.manpuku_warning_status_message = ""
 
     def handle_shop_ocr_result(self, result):
+        if isinstance(result, IdentificationBook):
+            self.hide_shop_price_state()
+            self.last_shop_result_signature = None
+            items = (
+                item for category in ITEM_CATEGORIES if category not in ("buki", "tate")
+                for item in self.get_all_items(category)
+            )
+            changed = result.apply(items, self.normalize_item_match_text)
+            if changed:
+                self.touch_item_identification_state()
+                self.update_item_tables()
+                logger.info("名付け識別帳: 更新=%s 認識結果=%s", changed, result.rows)
+                self.statusBar().showMessage(f"名付け識別帳で{len(changed)}件更新しました", 4000)
+            return
+
         signature = (
             normalize_ocr_text(result.item_text),
             result.price_kind,
