@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 from PIL import Image, ImageDraw
 
-from src.identification_book import IdentificationBook
+from src.identification_book import IdentificationBook, detect_book_mode
 from src.shop_ocr import ShopOcrReader
 
 
@@ -45,9 +45,33 @@ class IdentificationBookTest(unittest.TestCase):
                 with self.subTest(mode=mode, selected=selected):
                     screen = Image.new("RGB", (1920, 1080))
                     screen.paste(book_screen(selected).resize((width, width * 9 // 16)))
-                    result = self.reader.read(screen.resize((1280, 720)), f"type{mode}")
+                    screen = screen.resize((960, 540))
+                    self.assertEqual(detect_book_mode(screen), f"type{mode}")
+                    self.reader._book_cache.clear()
+                    result = self.reader.read(screen, f"type{mode}")
                     self.assertEqual(result.rows, tuple(zip(names, (True, True, False))))
                     self.assertEqual(len(self.reader._ocr.ocr.call_args.args[0]), 3)
+
+    def test_cached_names_still_read_checks(self):
+        screen = book_screen(11)
+        self.reader._ocr.ocr.return_value = [[("保存の壺", .99), ("保存の壺", .99), ("合成の壺", .99)]]
+        self.assertFalse(self.reader.read(screen).rows[-1][1])
+        screen.paste(screen.crop((673, 301, 721, 347)), (673, 935))
+        self.assertTrue(self.reader.read(screen).rows[-1][1])
+        self.reader._ocr.ocr.assert_called_once()
+
+    def test_page_corrections(self):
+        for anchor1, anchor2, raw, expected in [
+            ("保存の壺", "変化の壺", "合成の査", "合成の壺"),
+            ("守りのお香", "山彦のお香", "耐炎耐爆のお番", "耐炎耐爆のお香"),
+            ("ただの杖", "封印の杖", "一時しのきの杖", "一時しのぎの杖"),
+        ]:
+            items = [SimpleNamespace(name=name, get=True, default_get=False)
+                     for name in (anchor1, anchor2, expected)]
+            uncertain = IdentificationBook(((anchor1, True), (raw, False)))
+            self.assertEqual(uncertain.apply(items, str.strip), [])
+            book = IdentificationBook(uncertain.rows + ((anchor2, True),))
+            self.assertEqual(book.apply(items, str.strip), [expected])
 
     def test_unreadable(self):
         screen = book_screen(0)

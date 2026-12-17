@@ -66,6 +66,7 @@ class ShopOcrReader:
     def __init__(self, config=None):
         self.config = config
         self._ocr = None
+        self._book_cache = {}
         self._category_templates = None
 
     def _debug_mode(self) -> bool:
@@ -76,7 +77,7 @@ class ShopOcrReader:
             logger.info("店OCR: screen is None")
             return None
 
-        book = read_book(screen, live_mode, self._engine)
+        book = read_book(screen, live_mode, self._engine, self._book_cache)
         if book is not None:
             return book
 

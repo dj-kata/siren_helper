@@ -1,5 +1,6 @@
 """名付け識別帳。座標はライブ探索の枠を除いた1920×1080基準。"""
 from dataclasses import dataclass
+import unicodedata
 
 import numpy as np
 from PIL import Image
@@ -16,16 +17,43 @@ class IdentificationBook:
 
     def apply(self, items, normalize):
         # 部分一致や類似名で別アイテムのチェックを外さない。
+        names = {normalize(item.name): item for item in items}
+        texts = [normalize(name) for name, _ in self.rows]
+        # 同じページで複数の既知名が一致したときだけ、末尾の誤読を補う。
+        suffixes = ("の壺", "の杖", "のお香")
+        votes = [suffix for text in set(texts) if text in names
+                 for suffix in suffixes if text.endswith(suffix)]
+        suffix = votes[0] if len(votes) >= 2 and len(set(votes)) == 1 else None
         states = {}
-        for name, checked in self.rows:
-            states.setdefault(normalize(name), []).append(checked)
+        for text, (_, checked) in zip(texts, self.rows):
+            if suffix and text not in names:
+                # 「換金の费」「耐炎耐爆のお番」など。語幹の部分一致は使わない。
+                if text[:-1].endswith(suffix[:-1]):
+                    text = text[:-1] + suffix[-1]
+                if text not in names and text.endswith(suffix):
+                    matches = [name for name in names if name.endswith(suffix)
+                               and _unvoice(name) == _unvoice(text)]
+                    if len(matches) == 1:
+                        text = matches[0]
+            states.setdefault(text, []).append(checked)
         changed = []
-        for item in items:
-            values = states.get(normalize(item.name), ())
+        for name, item in names.items():
+            values = states.get(name, ())
             if len(values) == 1 and not item.default_get and item.get != values[0]:
                 item.get = values[0]
                 changed.append(item.name)
         return changed
+
+
+def _unvoice(text):
+    return unicodedata.normalize("NFD", text).replace("\u3099", "").replace("\u309a", "")
+
+
+def detect_book_mode(screen):
+    for mode, scale in GAME_SCALE.items():
+        if _is_header(_crop(screen, scale, (200, 250, 700, 45))):
+            return mode
+    return None
 
 
 def _crop(screen, scale, rect):
@@ -65,11 +93,13 @@ def _name_image(rgb):
     if len(columns) < 18:
         return None
     end = columns[-1] + 5
-    pixels = np.where(ink[:, :end], 0, 255).astype(np.uint8)
+    # 960×540で潰れやすい壺・香の細い画線を二値化せず残す。
+    contrast = 255.0 / max(50, np.percentile(low[ink], 95) - 45)
+    pixels = np.clip(255 - (low[:, :end] - 45) * contrast, 0, 255).astype(np.uint8)
     return np.repeat(pixels[:, :, None], 3, axis=2)
 
 
-def read_book(screen, live_mode, engine):
+def read_book(screen, live_mode, engine, cache=None):
     """帳面を検出したら認識件数がゼロでも店OCRへ戻さない。"""
     scale = GAME_SCALE[normalize_live_exploration_mode(live_mode)]
     if not _is_header(_crop(screen, scale, (200, 250, 700, 45))):
@@ -94,7 +124,19 @@ def read_book(screen, live_mode, engine):
 
     if not images:
         return IdentificationBook(())
-    results = engine().ocr(images, det=False, cls=False)[0]
+    # 直前のページと同じ文字画像だけ再利用。チェックは毎フレーム読む。
+    if cache is None:
+        cache = {}
+    keys = [image[:, :, 0].tobytes() for image in images]
+    missing = [i for i, key in enumerate(keys) if key not in cache]
+    if missing:
+        batch = [images[i] for i in missing]
+        recognized = engine().ocr(batch, det=False, cls=False)[0]
+        for i, result in zip(missing, recognized, strict=True):
+            cache[keys[i]] = result
+    results = [cache[key] for key in keys]
+    cache.clear()
+    cache.update(zip(keys, results))
     return IdentificationBook(tuple(
         (text.strip(), flag) for (text, score), flag in zip(results, flags)
         if text.strip() and score >= .8

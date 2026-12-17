@@ -128,7 +128,7 @@ from src.obs_dialog import OBSControlDialog
 startup_trace("imported src.obs_dialog")
 from src.obs_websocket_manager import OBSWebSocketManager
 startup_trace("imported src.obs_websocket_manager")
-from src.identification_book import IdentificationBook
+from src.identification_book import IdentificationBook, detect_book_mode
 from src.shop_ocr import ShopOcrReader
 startup_trace("imported src.shop_ocr")
 from src.status_ocr import StatusOcrReader
@@ -335,6 +335,7 @@ class MainWindow(MainWindowUI):
     """メインウィンドウクラス - 制御ロジックを担当"""
 
     capture_processed = Signal(object)
+    book_processed = Signal(object)
     global_hotkey_pressed = Signal(str)
     http_action_requested = Signal(object)
 
@@ -438,6 +439,7 @@ class MainWindow(MainWindowUI):
         self.main_timer.timeout.connect(self.main_loop)
         self.main_timer.start(250)
         self.capture_processed.connect(self.on_capture_processed)
+        self.book_processed.connect(self.handle_shop_ocr_result)
 
         self.display_timer = QTimer()
         self.display_timer.timeout.connect(self.update_display)
@@ -2503,15 +2505,21 @@ class MainWindow(MainWindowUI):
                 result["capture_failed"] = True
                 return
             result["screen"] = screen
-            live_mode = self.read_live_mode_from_screen(screen)
+            # 帳面はヘッダー位置でモードも確定する。警告用OCRを待たずに反映する。
+            book_mode = detect_book_mode(screen) if self.config.shop_ocr_enabled else None
+            live_mode = book_mode or self.read_live_mode_from_screen(screen)
             result["live_mode"] = live_mode
-            if self.config.dungeon_ocr_enabled:
+            if book_mode:
+                book = self.read_shop_from_screen(screen, live_mode)
+                if isinstance(book, IdentificationBook):
+                    self.book_processed.emit(book)
+            elif self.config.dungeon_ocr_enabled:
                 dungeon_result, hide_monster_floor = self.read_dungeon_from_screen(screen, live_mode)
                 result["dungeon_result"] = dungeon_result
                 result["hide_monster_floor"] = hide_monster_floor
                 if self.auto_capture_enabled("adventure_result"):
                     result["adventure_result"] = detect_adventure_result(screen, live_mode)
-            if self.config.shop_ocr_enabled:
+            if self.config.shop_ocr_enabled and not book_mode:
                 result["shop_result"] = self.read_shop_from_screen(screen, live_mode)
             if self.config.dosukoi_alert_enabled:
                 result["manpuku_result"] = self.read_manpuku_from_screen(screen, live_mode)
