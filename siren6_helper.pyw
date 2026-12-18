@@ -220,6 +220,8 @@ ITEM_CATEGORY_LABELS = {
 }
 # 識別の対象外で、名前で分かる道具。食料・桃まんは値段で呪い・祝福だけ出し、矢・石は何も出さない
 STATE_ONLY_ITEM_CATEGORIES = ("shokuryo", "momoman")
+# 行商人の説明欄のアイコンで種類を決める一致度の下限（2026-12-19 の実画面で正解は 0.93〜0.97）
+MERCHANT_ICON_MIN_SCORE = 0.9
 # OCR が旧字体・中国の簡体字で読む字（実ログ: 連擊刀・钝足の杖・売值）
 OCR_VARIANT_KANJI = str.maketrans({"擊": "撃", "钝": "鈍", "值": "値", "壳": "売", "黃": "黄"})
 NO_DISPLAY_ITEM_CATEGORIES = ("ya_ishi",)
@@ -3256,15 +3258,24 @@ class MainWindow(MainWindowUI):
         識別済みの印は付けない。
         """
         selected = next((row for row in merchant.rows if row.selected and row.price is not None), None)
-        signature = ("merchant", merchant.price_kind, selected, self.item_identification_revision)
+        signature = (
+            "merchant",
+            merchant.price_kind,
+            selected,
+            merchant.selected_color,
+            merchant.icon_category,
+            self.item_identification_revision,
+        )
         if signature == self.last_shop_result_signature:
             if self.shop_price_visible:
                 self.last_shop_price_visible_time = time.monotonic()
             return
         self.last_shop_result_signature = signature
 
+        # アイコンの一致度が低い時は種類を決めない（全部の種類から値段で探す）
+        icon_category = merchant.icon_category if merchant.icon_category_score >= MERCHANT_ICON_MIN_SCORE else None
         entry = (
-            self.merchant_row_entry(selected, merchant.price_kind, merchant.selected_color, merchant.icon_category)
+            self.merchant_row_entry(selected, merchant.price_kind, merchant.selected_color, icon_category)
             if selected
             else None
         )
@@ -3320,10 +3331,12 @@ class MainWindow(MainWindowUI):
                 # ほかの候補と同じ書き方（ふつうは名前だけ、呪い・祝福は括弧で付ける）
                 options = [f"{name}({state})" if state else name for state in states]
                 return entry("・".join(options) or f"{name} 値段が合わない", category, buy, sell, options=options)
-            category = self.detect_shop_item_category(row.name)
-            if not category and unidentified and icon_category in ITEM_CATEGORIES:
-                # 自分で名前を付けた道具は名前から種類が分からないので、説明欄のアイコンで決める
-                category = icon_category
+            if name_color == "green":
+                # 自分で付けた名前は種類の手がかりにならない（未識別の巻物に「壺増大」と付けることもある）ので、
+                # 説明欄のアイコンで種類を決める
+                category = icon_category if icon_category in ITEM_CATEGORIES else None
+            else:
+                category = self.detect_shop_item_category(row.name)
             if category in ("buki", "tate"):
                 return None
             if category:
