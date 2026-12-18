@@ -3250,7 +3250,10 @@ class MainWindow(MainWindowUI):
             )
 
     def apply_merchant_list(self, merchant):
-        """ナゾの行商人の一覧の全行に、補正値・呪い・候補を出す。識別済みの印は付けない。"""
+        """ナゾの行商人の一覧の全行に、補正値・呪い・候補を出す。識別済みの印は付けない。
+
+        表示は一覧の行ごとに1件（「元の名前 → 候補」）にして、一覧と同じ順に並べる。
+        """
         signature = ("merchant", merchant.price_kind, merchant.rows, self.item_identification_revision)
         if signature == self.last_shop_result_signature:
             if self.shop_price_visible:
@@ -3258,51 +3261,15 @@ class MainWindow(MainWindowUI):
             return
         self.last_shop_result_signature = signature
 
-        candidates = []
-        guesses = []  # 未識別の行の候補。表示の数に限りがあるので、決まった行の後ろに並べる
-        summaries = []
+        entries = []
         for row in merchant.rows:
             if row.price is None:
                 continue
-            exact = self.find_item_by_name(row.name)
-            if not exact:
-                other = self.find_non_target_item(row.name)
-                if other:
-                    category, name, buy, sell = other
-                    base = buy if merchant.price_kind == "buy" else sell
-                    if category in NO_DISPLAY_ITEM_CATEGORIES or not base:
-                        continue
-                    states = [state for state, value in (("", base), ("祝福", base * 2), ("呪い", base * 87 // 100)) if value == row.price]
-                    item = SimpleNamespace(
-                        name=name,
-                        category=SimpleNamespace(name=category, ja=ITEM_CATEGORY_LABELS.get(category, category)),
-                        buy=buy,
-                        sell=sell,
-                    )
-                    candidates.extend((item, "", state) for state in states)
-                    summaries.append(f"{name}=" + ("、".join(state or "ふつう" for state in states) or "値段が合わない"))
-                    continue
-            if exact:
-                category, item = exact
-                if row.blue_icon and category in ("buki", "tate"):
-                    # 神器の値段の決まりはまだ確かめられていない（2026-12-19 青神器おにおおかみ+5 が買値 3,200）
-                    candidates.append((item, "（青神器）", ""))
-                    summaries.append(f"{item.name}=青神器")
-                    continue
-                found = self.find_item_price_candidates(item, row.price, merchant.price_kind)
-                if not found and category not in ("buki", "tate"):
-                    found = [(item, "", "")]
-                candidates.extend(found)
-                summaries.append("/".join(self.format_shop_candidate(c) for c in found) or f"{item.name}=値段が合わない")
-                continue
-            category = self.detect_shop_item_category(row.name)
-            if category and category not in ("buki", "tate"):
-                found = self.find_shop_price_candidates(category, row.price, merchant.price_kind)
-                guesses.extend(found)
-                summaries.append(f"{row.name}->" + ("/".join(self.format_shop_candidate(c) for c in found) or "候補なし"))
-        candidates.extend(guesses)
-        logger.info("行商人: kind=%s 結果=%s", merchant.price_kind, summaries)
-        if not candidates:
+            entry = self.merchant_row_entry(row, merchant.price_kind)
+            if entry:
+                entries.append(entry)
+        logger.info("行商人: kind=%s 結果=%s", merchant.price_kind, [entry[0].name for entry in entries])
+        if not entries:
             self.hide_shop_price_state()
             return
         result = SimpleNamespace(
@@ -3311,8 +3278,48 @@ class MainWindow(MainWindowUI):
             price_kind=merchant.price_kind,
             raw_texts=[row.name for row in merchant.rows],
         )
-        self.broadcast_shop_price_state(result, "merchant", candidates)
-        self.show_shop_status_message("行商人: " + "、".join(summaries), 15000)
+        self.broadcast_shop_price_state(result, "merchant", entries)
+        self.show_shop_status_message("行商人: " + "、".join(entry[0].name for entry in entries), 15000)
+
+    def merchant_row_entry(self, row, price_kind):
+        """行商人の1行を、表示用の (道具, "", "") にまとめる。出さない行は None。"""
+
+        def entry(text, category, buy=0, sell=0):
+            item = SimpleNamespace(
+                name=text,
+                category=SimpleNamespace(name=category, ja=ITEM_CATEGORY_LABELS.get(category, category)),
+                buy=buy,
+                sell=sell,
+            )
+            return (item, "", "")
+
+        exact = self.find_item_by_name(row.name)
+        if not exact:
+            other = self.find_non_target_item(row.name)
+            if other:
+                category, name, buy, sell = other
+                base = buy if price_kind == "buy" else sell
+                if category in NO_DISPLAY_ITEM_CATEGORIES or not base:
+                    return None
+                states = [state or "ふつう" for state, value in (("", base), ("祝福", base * 2), ("呪い", base * 87 // 100)) if value == row.price]
+                return entry(f"{name} " + ("・".join(states) or "値段が合わない"), category, buy, sell)
+            category = self.detect_shop_item_category(row.name)
+            if not category or category in ("buki", "tate"):
+                return None
+            found = self.find_shop_price_candidates(category, row.price, price_kind)
+            names = "・".join(self.format_shop_candidate(candidate) for candidate in found) or "候補なし"
+            return entry(f"{row.name} → {names}", category)
+
+        category, item = exact
+        if row.blue_icon and category in ("buki", "tate"):
+            # 神器の値段の決まりはまだ確かめられていない（2026-12-19 青神器おにおおかみ+5 が買値 3,200）
+            return entry(f"{item.name}（青神器）", category, item.buy, item.sell)
+        found = self.find_item_price_candidates(item, row.price, price_kind)
+        if found:
+            return entry("・".join(self.format_shop_candidate(candidate) for candidate in found), category, item.buy, item.sell)
+        if category in ("buki", "tate"):
+            return entry(f"{item.name} 値段が合わない", category, item.buy, item.sell)
+        return entry(item.name, category, item.buy, item.sell)
 
     def non_target_items(self):
         """識別の対象外の道具（食料・桃まん・矢・石）を、名前の正規化 -> (分類, 名前, 買値, 売値) で返す。"""

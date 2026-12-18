@@ -24,7 +24,8 @@ logger = get_logger(__name__)
 
 MERCHANT_TITLE_XYWH = (700, 5, 520, 90)
 MERCHANT_HEADER_XYWH = (135, 160, 280, 60)
-MERCHANT_LIST_XYWH = (135, 215, 790, 700)
+# 左端の道具アイコンを文字として読まないよう、アイコンの右から切り出す
+MERCHANT_LIST_XYWH = (246, 215, 679, 700)
 ROW_ICON_X = (205, 250)
 ROW_ICON_HEIGHT = 30
 ROW_MERGE_PIXELS = 25
