@@ -343,7 +343,7 @@ class ShopPriceOverlayWindow(OverlayWindow):
         gap = max(3, round(self.width() * 0.012))
         card_width = (self.width() - margin * 2 - gap * (columns - 1)) / columns
         # 行商人（1列）は一覧の行＋選んだ行の候補を全部並べるので、件数を絞らない（行の高さで収める）
-        limit = 20 if columns == 1 else 10
+        limit = 16 if columns == 1 else 10
         rows = max(1, (min(len(candidates), limit) + columns - 1) // columns)
         available_height = self.height() - header_height - margin
         card_height = min(

@@ -220,6 +220,8 @@ ITEM_CATEGORY_LABELS = {
 }
 # 識別の対象外で、名前で分かる道具。食料・桃まんは値段で呪い・祝福だけ出し、矢・石は何も出さない
 STATE_ONLY_ITEM_CATEGORIES = ("shokuryo", "momoman")
+# 行商人の候補の表示行数の上限（game_overlay の1列表示の上限と同じ）
+MERCHANT_OVERLAY_MAX_LINES = 16
 # OCR が旧字体・中国の簡体字で読む字（実ログ: 連擊刀・钝足の杖・売值）
 OCR_VARIANT_KANJI = str.maketrans({"擊": "撃", "钝": "鈍", "值": "値", "壳": "売", "黃": "黄"})
 NO_DISPLAY_ITEM_CATEGORIES = ("ya_ishi",)
@@ -3261,19 +3263,26 @@ class MainWindow(MainWindowUI):
             return
         self.last_shop_result_signature = signature
 
-        entries = []
+        row_entries = []
         for row in merchant.rows:
             if row.price is None:
                 continue
             entry = self.merchant_row_entry(row, merchant.price_kind)
-            if not entry:
-                continue
+            if entry:
+                row_entries.append((row, entry))
+        entries = []
+        for row, entry in row_entries:
             entries.append(entry)
-            # カーソルを当てた行は、候補を1件ずつ下に広げる（1行だと幅に収まらないため）
+            # カーソルを当てた行は、候補を1件ずつ下に広げる（1行だと幅に収まらないため）。
+            # 表示は最大 MERCHANT_OVERLAY_MAX_LINES 行なので、入りきらない分は「ほか N件」にまとめる
             options = getattr(entry[0], "options", ())
             if row.selected and len(options) > 1:
-                for option in options:
+                room = max(1, MERCHANT_OVERLAY_MAX_LINES - len(row_entries))
+                shown = options if len(options) <= room else options[: room - 1]
+                for option in shown:
                     entries.append(self.merchant_text_entry(f"　└ {option}", entry[0].category.name))
+                if len(shown) < len(options):
+                    entries.append(self.merchant_text_entry(f"　└ ほか {len(options) - len(shown)}件", entry[0].category.name))
         logger.info("行商人: kind=%s 結果=%s", merchant.price_kind, [entry[0].name for entry in entries])
         if not entries:
             self.hide_shop_price_state()
