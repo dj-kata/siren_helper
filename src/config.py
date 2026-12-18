@@ -97,6 +97,7 @@ class Config:
         self.game_overlay_shop_price_enabled = True
         self.game_overlay_shop_price_size = GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM
         self.game_overlay_alerts_enabled = True
+        self.game_overlay_visible_in_capture = False
 
         # OBS自動制御
         self.obs_control_settings = []
@@ -185,6 +186,12 @@ class Config:
                 config_data.get(
                     "game_overlay_alerts_enabled",
                     self.game_overlay_alerts_enabled,
+                )
+            )
+            self.game_overlay_visible_in_capture = bool(
+                config_data.get(
+                    "game_overlay_visible_in_capture",
+                    self.game_overlay_visible_in_capture,
                 )
             )
             self.main_window_geometry = config_data.get("main_window_geometry", self.main_window_geometry)
@@ -376,6 +383,7 @@ class Config:
             "game_overlay_shop_price_enabled": self.game_overlay_shop_price_enabled,
             "game_overlay_shop_price_size": self.game_overlay_shop_price_size,
             "game_overlay_alerts_enabled": self.game_overlay_alerts_enabled,
+            "game_overlay_visible_in_capture": self.game_overlay_visible_in_capture,
             "main_window_geometry": self.main_window_geometry,
             "main_font_size": self.main_font_size,
             "window": {

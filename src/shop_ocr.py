@@ -11,7 +11,6 @@ from src.logger import get_logger
 
 
 logger = get_logger(__name__)
-PRICE_PATTERN = re.compile(r"\d+")
 MIN_SHOP_DETECT_SCORE = 0.72
 DEBUG_CROP_DIR = Path("log") / "shop_ocr_crops"
 CATEGORY_ICON_DIR = Path("data") / "category"
@@ -40,12 +39,34 @@ def normalize_price_text(text: str) -> str:
     return unicodedata.normalize("NFKC", text or "").replace(",", "")
 
 
+FULLWIDTH_DIGITS = str.maketrans("０１２３４５６７８９，．", "0123456789,.")
+# 3桁区切りは「,」のほか「.」と読まれることがある（例: 1,440 -> "1.440"）。
+GROUPED_PRICE_PATTERN = re.compile(r"\d+(?:[.,]\d{3})*")
+
+
+def _price_tokens(text: str) -> list[str]:
+    text = re.sub(r"\s*([.,])\s*", r"\1", (text or "").translate(FULLWIDTH_DIGITS))
+    return re.sub(r"[^0-9,.]", " ", text).split()
+
+
+def is_cut_price(text: str) -> bool:
+    """先頭の桁が欠けた価格（「,160」など）か。"""
+    tokens = _price_tokens(text)
+    return bool(tokens) and tokens[0][0] in ",." and any(c.isdigit() for c in tokens[0])
+
+
 def extract_price(text: str) -> int | None:
-    match = PRICE_PATTERN.search(normalize_price_text(text))
+    # 価格の前のギタン硬貨アイコンは「@」「③」などに読まれる。③ を NFKC で 3 にすると
+    # 1,935 が 31935 になるため、全角数字だけを半角にし、それ以外の記号は捨てる。
+    tokens = _price_tokens(text)
+    if not tokens or tokens[0][0] in ",.":
+        # 「,160」は先頭の桁が欠けている（1,160 の 1 が落ちた）。誤った価格で候補を出さない。
+        return None
+    match = GROUPED_PRICE_PATTERN.fullmatch(tokens[0].rstrip(",."))
     if not match:
         return None
     try:
-        return int(match.group(0))
+        return int(re.sub(r"[.,]", "", match.group(0)))
     except ValueError:
         return None
 
@@ -110,6 +131,17 @@ class ShopOcrReader:
                     category_hint_score=category_hint_score,
                 )
             logger.info("店OCR: 手持ち欄の価格抽出失敗 raw=%s", tuple(text.text for text in my_texts))
+            if is_cut_price(my_texts[-1].text) and can_use_name_only_identification(my_texts[0].text):
+                # 価格は読めなくても、名前が識別済みアイテムと一致すれば識別には使える。
+                return ShopPriceResult(
+                    item_text=my_texts[0].text,
+                    price=None,
+                    price_kind="sell",
+                    raw_texts=tuple(text.text for text in my_texts),
+                    has_detail_text=has_detail_text,
+                    category_hint=category_hint,
+                    category_hint_score=category_hint_score,
+                )
 
         if len(my_texts) != 1:
             logger.info("店OCR: 手持ち欄のtext数が想定外 raw=%s", tuple(text.text for text in my_texts))
@@ -316,7 +348,7 @@ class ShopOcrReader:
 
     def _engine(self):
         if self._ocr is None:
-            from onnxocr.onnx_paddleocr import ONNXPaddleOcr
+            from src.ocr_engine import create_ocr_engine
 
-            self._ocr = ONNXPaddleOcr(use_gpu=False, lang="japan", show_log=False)
+            self._ocr = create_ocr_engine()
         return self._ocr
