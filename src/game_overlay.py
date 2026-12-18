@@ -358,8 +358,10 @@ class ShopPriceOverlayWindow(OverlayWindow):
             painter.setBrush(QColor(10, 10, 35, 220))
             painter.drawRoundedRect(rect, 5, 5)
             painter.setBrush(QColor("#69db7c"))
-            painter.drawRoundedRect(QRectF(x, y, max(4, card_width * 0.025), card_height), 2, 2)
-            text_rect = rect.adjusted(10, 2, -5, -2)
+            # 帯の太さは決めておき、文字はその右から書く（横幅いっぱいのカードで帯が文字にかぶらないように）
+            bar_width = max(4, min(8, card_width * 0.025))
+            painter.drawRoundedRect(QRectF(x, y, bar_width, card_height), 2, 2)
+            text_rect = rect.adjusted(bar_width + 6, 2, -5, -2)
             name = candidate.get("label") or candidate.get("name", "")
             # 長い名前は「…」で切る前に、収まるまで文字を小さくする（最小 7pt）
             font_size = max(7, round(card_height * 0.28))
