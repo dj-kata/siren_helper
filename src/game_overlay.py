@@ -54,9 +54,6 @@ OVERLAY_RECTS = {
     },
 }
 
-MERCHANT_BASE_LINES = 8
-MERCHANT_MAX_STRETCH = 1.75
-
 SHOP_PRICE_SIZE_SCALES = {
     GAME_OVERLAY_SHOP_PRICE_SIZE_SMALL: 0.6,
     GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM: 0.8,
@@ -311,11 +308,15 @@ class ShopPriceOverlayWindow(OverlayWindow):
     def paintEvent(self, _event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing)
+        margin = max(4, round(self.width() * 0.02))
+        if self.data.get("category") == "merchant":
+            # 行商人は選んだ行の候補だけを出すので、見出し（店名・価格の種類）も全体の背景も描かない
+            self._paint_candidates(painter, margin, margin)
+            return
         painter.setPen(Qt.NoPen)
         painter.setBrush(QColor(0, 0, 18, 185))
         painter.drawRoundedRect(QRectF(0, 0, self.width(), self.height()), 7, 7)
 
-        margin = max(4, round(self.width() * 0.02))
         header_height = max(28, round(self.height() * 0.2))
         price = self.data.get("price")
         price_text = f"{price:,}G" if isinstance(price, int) else "--"
@@ -340,12 +341,15 @@ class ShopPriceOverlayWindow(OverlayWindow):
             meta,
         )
 
+        self._paint_candidates(painter, margin, header_height)
+
+    def _paint_candidates(self, painter, margin, header_height):
         candidates = self.data.get("candidates", [])
-        # 行商人は一覧の行ごとに1件なので、縦に1列で並べる
+        # 行商人は選んだ行の候補を縦に1列で並べる
         columns = 1 if self.data.get("category") == "merchant" else 2
         gap = max(3, round(self.width() * 0.012))
         card_width = (self.width() - margin * 2 - gap * (columns - 1)) / columns
-        # 行商人（1列）は一覧の行＋選んだ行の候補を並べるので、2列表示より多く出す（最大16行）
+        # 行商人（1列）は選んだ行の候補を並べる。未識別の巻物は十数件になることがある
         limit = 16 if columns == 1 else 10
         rows = max(1, (min(len(candidates), limit) + columns - 1) // columns)
         available_height = self.height() - header_height - margin
@@ -354,8 +358,8 @@ class ShopPriceOverlayWindow(OverlayWindow):
             max(28, self.height() * 0.18),
         )
         if columns == 1:
-            # 行商人は行が多いので、枠に全行が収まる高さにする（小さい表示でも最後の行を切らない）
-            card_height = max(1, (available_height - gap * (rows - 1)) / rows)
+            # 行商人は選んだ行の候補だけを出す。少ない時は大きく、多い時も枠に収める
+            card_height = min(max(1, (available_height - gap * (rows - 1)) / rows), self.height() * 0.16)
 
         for index, candidate in enumerate(candidates[: columns * rows]):
             row, column = divmod(index, columns)
@@ -570,13 +574,7 @@ class GameOverlay:
                 self.shop_window = ShopPriceOverlayWindow()
             self.shop_window.set_data(shop_data)
             if shop_data.get("category") == "merchant":
-                x, y, width, height = overlay_rect(mode, "merchant")
-                # 選んだ行の候補を広げて8行を超える時は、文字の大きさを保つため枠を下へ伸ばす
-                # （伸びるのは未識別の道具を選んだ時で、下の説明欄は「よくわからない」しか出ない）
-                lines = len(shop_data.get("candidates") or ())
-                if lines > MERCHANT_BASE_LINES:
-                    height = round(height * min(MERCHANT_MAX_STRETCH, lines / MERCHANT_BASE_LINES))
-                self.shop_window.present(scaled_rect((x, y, width, height), bbox))
+                self.shop_window.present(scaled_rect(overlay_rect(mode, "merchant"), bbox))
             else:
                 shop_rect = shop_price_overlay_rect(
                     mode,

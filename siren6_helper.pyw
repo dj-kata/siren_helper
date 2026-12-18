@@ -220,8 +220,6 @@ ITEM_CATEGORY_LABELS = {
 }
 # 識別の対象外で、名前で分かる道具。食料・桃まんは値段で呪い・祝福だけ出し、矢・石は何も出さない
 STATE_ONLY_ITEM_CATEGORIES = ("shokuryo", "momoman")
-# 行商人の候補の表示行数の上限（game_overlay の1列表示の上限と同じ）
-MERCHANT_OVERLAY_MAX_LINES = 16
 # OCR が旧字体・中国の簡体字で読む字（実ログ: 連擊刀・钝足の杖・売值）
 OCR_VARIANT_KANJI = str.maketrans({"擊": "撃", "钝": "鈍", "值": "値", "壳": "売", "黃": "黄"})
 NO_DISPLAY_ITEM_CATEGORIES = ("ya_ishi",)
@@ -3252,52 +3250,35 @@ class MainWindow(MainWindowUI):
             )
 
     def apply_merchant_list(self, merchant):
-        """ナゾの行商人の一覧の全行に、補正値・呪い・候補を出す。識別済みの印は付けない。
+        """ナゾの行商人の一覧のうち、カーソルを当てている行の候補だけを出す。
 
-        表示は一覧の行ごとに1件（「元の名前 → 候補」）にして、一覧と同じ順に並べる。
+        一覧は最大12行あり、全行を並べると文字が小さくなりすぎるため（2026-12-19 本人の指摘）。
+        識別済みの印は付けない。
         """
-        signature = ("merchant", merchant.price_kind, merchant.rows, self.item_identification_revision)
+        selected = next((row for row in merchant.rows if row.selected and row.price is not None), None)
+        signature = ("merchant", merchant.price_kind, selected, self.item_identification_revision)
         if signature == self.last_shop_result_signature:
             if self.shop_price_visible:
                 self.last_shop_price_visible_time = time.monotonic()
             return
         self.last_shop_result_signature = signature
 
-        row_entries = []
-        for row in merchant.rows:
-            if row.price is None:
-                continue
-            entry = self.merchant_row_entry(row, merchant.price_kind)
-            if entry:
-                row_entries.append((row, entry))
-        entries = []
-        for row, entry in row_entries:
-            if row.selected:
-                # 選んでいる行は、候補が1つでも分かるように印を付ける
-                entry[0].name = f"▶ {entry[0].name}"
-            entries.append(entry)
-            # カーソルを当てた行は、候補を1件ずつ下に広げる（1行だと幅に収まらないため）。
-            # 表示は最大 MERCHANT_OVERLAY_MAX_LINES 行なので、入りきらない分は「ほか N件」にまとめる
-            options = getattr(entry[0], "options", ())
-            if row.selected and len(options) > 1:
-                room = max(1, MERCHANT_OVERLAY_MAX_LINES - len(row_entries))
-                shown = options if len(options) <= room else options[: room - 1]
-                for option in shown:
-                    entries.append(self.merchant_text_entry(f"　└ {option}", entry[0].category.name))
-                if len(shown) < len(options):
-                    entries.append(self.merchant_text_entry(f"　└ ほか {len(options) - len(shown)}件", entry[0].category.name))
-        logger.info("行商人: kind=%s 結果=%s", merchant.price_kind, [entry[0].name for entry in entries])
-        if not entries:
+        entry = self.merchant_row_entry(selected, merchant.price_kind) if selected else None
+        if not entry:
+            logger.info("行商人: kind=%s 選択行=%s 表示なし", merchant.price_kind, selected.name if selected else None)
             self.hide_shop_price_state()
             return
+        options = getattr(entry[0], "options", ()) or (entry[0].name,)
+        cards = [self.merchant_text_entry(option, entry[0].category.name) for option in options]
+        logger.info("行商人: kind=%s 選択行=%s 価格=%s 候補=%s", merchant.price_kind, selected.name, selected.price, options)
         result = SimpleNamespace(
-            item_text="ナゾの行商人",
-            price=None,
+            item_text=selected.name,
+            price=selected.price,
             price_kind=merchant.price_kind,
-            raw_texts=[row.name for row in merchant.rows],
+            raw_texts=list(selected.raw_texts),
         )
-        self.broadcast_shop_price_state(result, "merchant", entries)
-        self.show_shop_status_message("行商人: " + "、".join(entry[0].name for entry in entries), 15000)
+        self.broadcast_shop_price_state(result, "merchant", cards)
+        self.show_shop_status_message(f"行商人: {selected.name} {selected.price} -> " + "、".join(options), 15000)
 
     def merchant_text_entry(self, text, category, buy=0, sell=0, options=()):
         item = SimpleNamespace(
