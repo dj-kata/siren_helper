@@ -11,6 +11,7 @@ from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QWidget
 
 from src.config import (
+    CAPTURE_MODE_DIRECT,
     GAME_OVERLAY_SHOP_PRICE_SIZE_LARGE,
     GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM,
     GAME_OVERLAY_SHOP_PRICE_SIZE_SMALL,
@@ -33,18 +34,23 @@ OVERLAY_RECTS = {
     LIVE_EXPLORATION_MODE_NONE: {
         "monsters": (0, 133, 1227, 93),
         "shop_price": (1147, 241, 755, 419),
+        "merchant": (933, 127, 560, 453),
     },
     LIVE_EXPLORATION_MODE_1: {
         "monsters": (0, 100, 918, 70),
         "shop_price": (861, 181, 565, 313),
+        # ナゾの行商人: 一覧の右、強さ欄と詳細欄の上の空いた所（2026-12-19 の実画面から）
+        "merchant": (700, 95, 420, 340),
     },
     LIVE_EXPLORATION_MODE_2: {
         "monsters": (0, 111, 1002, 78),
         "shop_price": (937, 201, 617, 349),
+        "merchant": (747, 101, 448, 363),
     },
     LIVE_EXPLORATION_MODE_3: {
         "monsters": (0, 123, 1125, 86),
         "shop_price": (1052, 223, 692, 387),
+        "merchant": (840, 114, 504, 408),
     },
 }
 
@@ -123,6 +129,17 @@ class OverlayWindow(QWidget):
             affinity.restype = wintypes.BOOL
             if not affinity(int(self.winId()), 0x11):  # WDA_EXCLUDEFROMCAPTURE
                 logger.warning("ゲーム内オーバーレイを画面取得から除外できませんでした")
+        self._excluded_from_capture = True
+
+    def set_capture_exclusion(self, excluded):
+        """画面取得から除外するか。直接取得はゲームの窓だけを撮るので、除外しなくても自分を読まない。
+
+        除外しないと、本人のスクリーンショットや画面共有にもオーバーレイが写る。
+        """
+        if sys.platform != "win32" or excluded == self._excluded_from_capture:
+            return
+        if ctypes.windll.user32.SetWindowDisplayAffinity(int(self.winId()), 0x11 if excluded else 0):
+            self._excluded_from_capture = excluded
 
     def present(self, rect):
         if self._desktop_rect == rect and self.isVisible():
@@ -313,7 +330,8 @@ class ShopPriceOverlayWindow(OverlayWindow):
         )
 
         candidates = self.data.get("candidates", [])
-        columns = 2
+        # 行商人は一覧の行ごとに1件なので、縦に1列で並べる
+        columns = 1 if self.data.get("category") == "merchant" else 2
         gap = max(3, round(self.width() * 0.012))
         card_width = (self.width() - margin * 2 - gap * (columns - 1)) / columns
         rows = max(1, (min(len(candidates), 10) + columns - 1) // columns)
@@ -514,6 +532,7 @@ class GameOverlay:
             return
 
         mode = normalize_live_exploration_mode(live_mode)
+        self._apply_capture_exclusion()
         if self.config.game_overlay_monsters_enabled and monster_data:
             if self.monster_window is None:
                 self.monster_window = MonsterOverlayWindow(self.asset_root)
@@ -532,11 +551,14 @@ class GameOverlay:
             if self.shop_window is None:
                 self.shop_window = ShopPriceOverlayWindow()
             self.shop_window.set_data(shop_data)
-            shop_rect = shop_price_overlay_rect(
-                mode,
-                self.config.game_overlay_shop_price_size,
-            )
-            self.shop_window.present(scaled_right_anchored_rect(shop_rect, bbox))
+            if shop_data.get("category") == "merchant":
+                self.shop_window.present(scaled_rect(overlay_rect(mode, "merchant"), bbox))
+            else:
+                shop_rect = shop_price_overlay_rect(
+                    mode,
+                    self.config.game_overlay_shop_price_size,
+                )
+                self.shop_window.present(scaled_right_anchored_rect(shop_rect, bbox))
         elif self.shop_window is not None:
             self.shop_window.hide()
 
@@ -549,6 +571,12 @@ class GameOverlay:
             )
         elif self.warning_window is not None:
             self.warning_window.hide()
+
+    def _apply_capture_exclusion(self):
+        excluded = getattr(self.config, "capture_mode", None) != CAPTURE_MODE_DIRECT
+        for window in (self.monster_window, self.shop_window, self.warning_window):
+            if window is not None:
+                window.set_capture_exclusion(excluded)
 
     def _hide_all(self):
         for window in (self.monster_window, self.shop_window, self.warning_window):
