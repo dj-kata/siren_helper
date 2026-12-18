@@ -18,6 +18,7 @@ from src.define import (
     normalize_live_exploration_mode,
 )
 from src.logger import get_logger
+from PIL import Image
 
 
 logger = get_logger(__name__)
@@ -134,6 +135,25 @@ def _detail_name_color(screen, scale):
     return color if count >= 200 * scale * scale else None
 
 
+def _read_selected_price(screen, engine, list_xywh, center_y, scale, extract_price):
+    """選んだ行の値段を読み直す。黄色い帯の上で数字を読み違える（4,000 を 1,000 など）ので、
+    水色の数字だけを黒く抜き出して読む。"""
+    import cv2
+    import numpy as np
+
+    left = list_xywh[0] + list_xywh[2] * 0.7
+    height = 34 * scale
+    xywh = (left, center_y - height / 2, list_xywh[0] + list_xywh[2] - left, height)
+    _box, crop = crop_for_ocr(screen, tuple(round(value) for value in xywh))
+    pixels = np.asarray(crop.convert("RGB"), dtype=np.int16)
+    r, g, b = pixels[..., 0], pixels[..., 1], pixels[..., 2]
+    digits = (b > 190) & (g > 160) & (b > r + 15)
+    mask = np.where(digits, 0, 255).astype(np.uint8)
+    mask = cv2.copyMakeBorder(mask, 10, 10, 10, 10, cv2.BORDER_CONSTANT, value=255)
+    texts = [text for text, _box in _ocr_texts(engine, Image.fromarray(mask).convert("RGB"))]
+    return extract_price(texts[-1]) if texts else None
+
+
 def read_merchant(screen, engine, extract_price, live_mode=None):
     """行商人の画面なら MerchantList、そうでなければ None。"""
     if screen is None:
@@ -180,12 +200,17 @@ def read_merchant(screen, engine, extract_price, live_mode=None):
         price = extract_price(price_texts[-1]) if price_texts else None
         if not name:
             continue
+        selected = _is_selected_row(screen, list_xywh, list_y + line["y"], scale)
+        if selected:
+            reread = _read_selected_price(screen, engine, list_xywh, list_y + line["y"], scale, extract_price)
+            if reread is not None:
+                price = reread
         rows.append(MerchantRow(
             name=name,
             price=price,
             blue_icon=_is_blue_icon(screen, list_y + line["y"], scale),
             raw_texts=raw,
-            selected=_is_selected_row(screen, list_xywh, list_y + line["y"], scale),
+            selected=selected,
         ))
     logger.info(
         "行商人OCR: kind=%s rows=%s",

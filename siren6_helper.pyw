@@ -3357,9 +3357,8 @@ class MainWindow(MainWindowUI):
 
         category, item = exact
         if row.blue_icon and category in ("buki", "tate"):
-            # 神器の値段の決まりはまだ確かめられていないので補正値は出さない（2026-12-19 青神器おにおおかみ+5 が買値 3,200）。
-            # 神器かどうかはゲームのアイコンの色で分かるので書かない（本人の指摘）
-            return entry(item.name, category, item.buy, item.sell)
+            # 神器の値段の決まりはまだ確かめられていないので、補正値の代わりに「青神器」と書く（2026-12-19 青神器おにおおかみ+5 が買値 3,200）
+            return entry(f"{item.name}（青神器）", category, item.buy, item.sell)
         found = self.find_item_price_candidates(item, row.price, price_kind)
         if found:
             options = [self.format_shop_candidate(candidate) for candidate in found]
