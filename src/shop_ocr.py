@@ -8,6 +8,7 @@ from src.define import DetectOnShop, PosItemIcons, PosMyItemPrice, PosShopItemPr
 from src.dungeon_ocr import normalize_ocr_text
 from src.identification_book import IdentificationBook, read_book
 from src.merchant_ocr import MerchantList, merchant_detail_icon_xywh, read_merchant
+from src.digit_reader import read_price_digits
 from src.logger import get_logger
 
 
@@ -126,7 +127,9 @@ class ShopOcrReader:
         my_texts = self._read_crop(screen, PosMyItemPrice.get(live_mode), "PosMyItemPrice")
         logger.info("店OCR: 手持ち欄 text_count=%s", len(my_texts))
         if len(my_texts) >= 2:
-            price = extract_price(my_texts[-1].text)
+            price = self._digit_price(screen, PosMyItemPrice.get(live_mode))
+            if price is None:
+                price = extract_price(my_texts[-1].text)
             if price is not None:
                 logger.info(
                     "店OCR: 手持ちアイテム判定 item=%r price=%s raw=%s",
@@ -183,7 +186,9 @@ class ShopOcrReader:
                 )
             return None
 
-        price = extract_price(shop_texts[-1].text)
+        price = self._digit_price(screen, PosShopItemPrice.get(live_mode))
+        if price is None:
+            price = extract_price(shop_texts[-1].text)
         if price is None:
             logger.info("店OCR: 店売り欄の価格抽出失敗 raw=%s", tuple(text.text for text in shop_texts))
             if detail_item_text:
@@ -248,6 +253,15 @@ class ShopOcrReader:
             joined,
         )
         return matched, True
+
+    def _digit_price(self, screen, crop_xywh):
+        """値段の欄の右側を、数字の見本と見比べて読む。読めなければ None（OCR に任せる）。"""
+        x, y, width, height = crop_xywh
+        right = round(width * 0.35)
+        _box, crop = crop_for_ocr(screen, (x + width - right, y, right, height))
+        price = read_price_digits(crop)
+        logger.info("店OCR: 数字の見本で読んだ値段=%s xywh=%s", price, crop_xywh)
+        return price
 
     def _read_crop(self, screen, crop_xywh, label) -> list[ShopOcrText]:
         import cv2

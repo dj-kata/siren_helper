@@ -17,6 +17,7 @@ from src.define import (
     crop_for_ocr,
     normalize_live_exploration_mode,
 )
+from src.digit_reader import read_price_digits
 from src.logger import get_logger
 from PIL import Image
 
@@ -150,6 +151,9 @@ def _read_selected_price(screen, engine, list_xywh, center_y, scale, extract_pri
     digits = (b > 190) & (g > 160) & (b > r + 15)
     mask = np.where(digits, 0, 255).astype(np.uint8)
     mask = cv2.copyMakeBorder(mask, 10, 10, 10, 10, cv2.BORDER_CONSTANT, value=255)
+    price = read_price_digits(crop)
+    if price is not None:
+        return price
     texts = [text for text, _box in _ocr_texts(engine, Image.fromarray(mask).convert("RGB"))]
     return extract_price(texts[-1]) if texts else None
 
@@ -197,7 +201,16 @@ def read_merchant(screen, engine, extract_price, live_mode=None):
         # 右寄せの値段は一覧の右側、名前は左側
         name = "".join(text for x, text in items if x < list_xywh[2] * 0.7)
         price_texts = [text for x, text in items if x >= list_xywh[2] * 0.7]
-        price = extract_price(price_texts[-1]) if price_texts else None
+        # 値段は数字の見本と見比べて読む。見本で読めない時（9 の見本が無い等）は OCR の結果を使う
+        price_xywh = (
+            list_xywh[0] + list_xywh[2] * 0.7,
+            list_y + line["y"] - 17 * scale,
+            list_xywh[2] * 0.3,
+            34 * scale,
+        )
+        price = read_price_digits(crop_for_ocr(screen, tuple(round(value) for value in price_xywh))[1])
+        if price is None:
+            price = extract_price(price_texts[-1]) if price_texts else None
         if not name:
             continue
         selected = _is_selected_row(screen, list_xywh, list_y + line["y"], scale)
