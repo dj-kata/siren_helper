@@ -3269,7 +3269,8 @@ class MainWindow(MainWindowUI):
             self.hide_shop_price_state()
             return
         options = getattr(entry[0], "options", ()) or (entry[0].name,)
-        cards = [self.merchant_text_entry(option, entry[0].category.name) for option in options]
+        # 候補が実際の道具なら、そのまま渡す（配信画面に買値・売値も出せる）
+        cards = list(getattr(entry[0], "candidates", ())) or [entry]
         logger.info("行商人: kind=%s 選択行=%s 価格=%s 候補=%s", merchant.price_kind, selected.name, selected.price, options)
         result = SimpleNamespace(
             item_text=selected.name,
@@ -3280,13 +3281,14 @@ class MainWindow(MainWindowUI):
         self.broadcast_shop_price_state(result, "merchant", cards)
         self.show_shop_status_message(f"行商人: {selected.name} {selected.price} -> " + "、".join(options), 15000)
 
-    def merchant_text_entry(self, text, category, buy=0, sell=0, options=()):
+    def merchant_text_entry(self, text, category, buy=0, sell=0, options=(), candidates=()):
         item = SimpleNamespace(
             name=text,
             category=SimpleNamespace(name=category, ja=ITEM_CATEGORY_LABELS.get(category, category)),
             buy=buy,
             sell=sell,
             options=tuple(options),
+            candidates=tuple(candidates),
         )
         return (item, "", "")
 
@@ -3309,7 +3311,7 @@ class MainWindow(MainWindowUI):
                 return None
             found = self.find_shop_price_candidates(category, row.price, price_kind)
             options = [self.format_shop_candidate(candidate) for candidate in found]
-            return entry(f"{row.name} → " + ("・".join(options) or "候補なし"), category, options=options)
+            return entry(f"{row.name} → " + ("・".join(options) or "候補なし"), category, options=options, candidates=found)
 
         category, item = exact
         if row.blue_icon and category in ("buki", "tate"):
@@ -3318,7 +3320,7 @@ class MainWindow(MainWindowUI):
         found = self.find_item_price_candidates(item, row.price, price_kind)
         if found:
             options = [self.format_shop_candidate(candidate) for candidate in found]
-            return entry("・".join(options), category, item.buy, item.sell, options=options)
+            return entry("・".join(options), category, item.buy, item.sell, options=options, candidates=found)
         if category in ("buki", "tate"):
             return entry(f"{item.name} 値段が合わない", category, item.buy, item.sell)
         return entry(item.name, category, item.buy, item.sell)
