@@ -30,9 +30,9 @@ _ocr = None
 def _engine():
     global _ocr
     if _ocr is None:
-        from onnxocr.onnx_paddleocr import ONNXPaddleOcr
+        from src.ocr_engine import create_ocr_engine
 
-        _ocr = ONNXPaddleOcr(use_gpu=False, lang="japan", show_log=False)
+        _ocr = create_ocr_engine()
     return _ocr
 
 

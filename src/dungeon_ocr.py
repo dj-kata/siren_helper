@@ -203,7 +203,7 @@ class DungeonOcrReader:
 
     def _engine(self):
         if self._ocr is None:
-            from onnxocr.onnx_paddleocr import ONNXPaddleOcr
+            from src.ocr_engine import create_ocr_engine
 
-            self._ocr = ONNXPaddleOcr(use_gpu=False, lang="japan", show_log=False)
+            self._ocr = create_ocr_engine()
         return self._ocr
