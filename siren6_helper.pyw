@@ -3250,6 +3250,9 @@ class MainWindow(MainWindowUI):
                 best_score,
             )
             return best_match
+        partial_match = self.find_equipment_by_partial_name(target)
+        if partial_match:
+            return partial_match
         if best_match:
             category, item = best_match
             logger.info(
@@ -3261,6 +3264,26 @@ class MainWindow(MainWindowUI):
                 MIN_IDENTIFIED_ITEM_MATCH_SCORE,
             )
         return None
+
+    def find_equipment_by_partial_name(self, target):
+        """名前の端が欠けて読まれた武器・盾（「ドレイ」「ドよけの盾+3」）を、ただ1つに決まる時だけ当てる。
+
+        武器・盾は識別済みの印を付けないので、取り違えても道具の識別状態は変わらない。
+        """
+        stem = re.sub(r"[+-]\d+$", "", target)
+        if len(stem) < 3:
+            return None
+        matches = [
+            (category, item)
+            for category in ("buki", "tate")
+            for item in self.get_all_items(category)
+            if stem in self.normalize_item_match_text(item.name)
+        ]
+        if len(matches) != 1:
+            return None
+        category, item = matches[0]
+        logger.info("店OCR: アイテム名 欠け一致 target=%r category=%s item=%s", target, category, item.name)
+        return matches[0]
 
     def normalize_item_match_text(self, text):
         normalized = normalize_ocr_text(text)
