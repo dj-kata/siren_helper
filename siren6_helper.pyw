@@ -3263,7 +3263,7 @@ class MainWindow(MainWindowUI):
             return
         self.last_shop_result_signature = signature
 
-        entry = self.merchant_row_entry(selected, merchant.price_kind) if selected else None
+        entry = self.merchant_row_entry(selected, merchant.price_kind, merchant.selected_color) if selected else None
         if not entry:
             logger.info("行商人: kind=%s 選択行=%s 表示なし", merchant.price_kind, selected.name if selected else None)
             self.hide_shop_price_state()
@@ -3292,13 +3292,21 @@ class MainWindow(MainWindowUI):
         )
         return (item, "", "")
 
-    def merchant_row_entry(self, row, price_kind):
-        """行商人の1行を、表示用の (道具, "", "") にまとめる。出さない行は None。"""
+    def merchant_row_entry(self, row, price_kind, name_color=None):
+        """行商人の1行を、表示用の (道具, "", "") にまとめる。出さない行は None。
+
+        name_color が yellow（未識別）・green（自分で名前を付けた）の時は、名前が本物の道具名と同じでも
+        識別済みとは扱わない（武器・盾は名前が本物なので除く）。
+        """
         entry = self.merchant_text_entry
+        unidentified = name_color in ("yellow", "green")
 
         exact = self.find_item_by_name(row.name)
+        if exact and unidentified and exact[0] not in ("buki", "tate"):
+            exact = None
         if not exact:
-            other = self.find_non_target_item(row.name)
+            # 食料・矢は最初から識別済みなので、黄・緑の名前（未識別）は当てない
+            other = None if unidentified else self.find_non_target_item(row.name)
             if other:
                 category, name, buy, sell = other
                 base = buy if price_kind == "buy" else sell
@@ -3309,9 +3317,21 @@ class MainWindow(MainWindowUI):
                 options = [f"{name}({state})" if state else name for state in states]
                 return entry("・".join(options) or f"{name} 値段が合わない", category, buy, sell, options=options)
             category = self.detect_shop_item_category(row.name)
-            if not category or category in ("buki", "tate"):
+            if category in ("buki", "tate"):
                 return None
-            found = self.find_shop_price_candidates(category, row.price, price_kind)
+            if category:
+                found = self.find_shop_price_candidates(category, row.price, price_kind)
+            elif unidentified:
+                # 名前から種類が分からない（自分で名前を付けた等）時は、全部の種類から値段で探す
+                found = [
+                    candidate
+                    for target in ITEM_CATEGORIES
+                    if target not in ("buki", "tate")
+                    for candidate in self.find_shop_price_candidates(target, row.price, price_kind)
+                ]
+                category = "merchant"
+            else:
+                return None
             options = [self.format_shop_candidate(candidate) for candidate in found]
             return entry(f"{row.name} → " + ("・".join(options) or "候補なし"), category, options=options, candidates=found)
 

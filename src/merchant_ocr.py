@@ -27,6 +27,8 @@ MERCHANT_HEADER_XYWH = (135, 160, 280, 60)
 # 左端の道具アイコンを文字として読まないよう、アイコンの右から切り出す
 MERCHANT_LIST_XYWH = (246, 215, 679, 700)
 ROW_ICON_X = (205, 250)
+# 右下の説明欄の名前。カーソルを当てた行の名前が、一覧と同じ色（識別済み=白・未識別=黄・名前を付けた=緑）で出る
+DETAIL_NAME_XYWH = (1013, 603, 507, 32)
 ROW_ICON_HEIGHT = 30
 ROW_MERGE_PIXELS = 25
 LIVE_MODE_SCALE = {
@@ -54,6 +56,7 @@ class MerchantRow:
 class MerchantList:
     price_kind: str
     rows: tuple[MerchantRow, ...] = field(default_factory=tuple)
+    selected_color: str | None = None
 
 
 def _ocr_texts(engine, crop):
@@ -105,6 +108,22 @@ def _is_selected_row(screen, list_xywh, center_y, scale):
     r, g, b = pixels[:, 0], pixels[:, 1], pixels[:, 2]
     yellow = (r > 190) & (g > 150) & (b < 120)
     return bool(yellow.mean() > 0.25)
+
+
+def _detail_name_color(screen, scale):
+    """説明欄の名前の色: white（識別済み）/ yellow（未識別）/ green（名前を付けた）/ None。"""
+    import numpy as np
+
+    _box, crop = crop_for_ocr(screen, _scaled(DETAIL_NAME_XYWH, scale))
+    pixels = np.asarray(crop.convert("RGB"), dtype=np.int16).reshape(-1, 3)
+    r, g, b = pixels[:, 0], pixels[:, 1], pixels[:, 2]
+    counts = {
+        "white": int(((r > 200) & (g > 200) & (b > 200)).sum()),
+        "yellow": int(((r > 200) & (g > 190) & (b < 150)).sum()),
+        "green": int(((g > 150) & (g > r + 40)).sum()),
+    }
+    color, count = max(counts.items(), key=lambda item: item[1])
+    return color if count >= 200 * scale * scale else None
 
 
 def read_merchant(screen, engine, extract_price, live_mode=None):
@@ -165,4 +184,6 @@ def read_merchant(screen, engine, extract_price, live_mode=None):
         price_kind,
         tuple((row.name, row.price, "青" if row.blue_icon else "", "選択" if row.selected else "") for row in rows),
     )
-    return MerchantList(price_kind=price_kind, rows=tuple(rows))
+    selected_color = _detail_name_color(screen, scale)
+    logger.info("行商人OCR: 説明欄の名前の色=%s", selected_color)
+    return MerchantList(price_kind=price_kind, rows=tuple(rows), selected_color=selected_color)
