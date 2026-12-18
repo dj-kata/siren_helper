@@ -218,6 +218,8 @@ ITEM_CATEGORY_LABELS = {
 }
 # 識別の対象外で、名前で分かる道具。食料・桃まんは値段で呪い・祝福だけ出し、矢・石は何も出さない
 STATE_ONLY_ITEM_CATEGORIES = ("shokuryo", "momoman")
+# OCR が旧字体・中国の簡体字で読む字（実ログ: 連擊刀・钝足の杖・売值）
+OCR_VARIANT_KANJI = str.maketrans({"擊": "撃", "钝": "鈍", "值": "値", "壳": "売", "黃": "黄"})
 NO_DISPLAY_ITEM_CATEGORIES = ("ya_ishi",)
 NON_BLESSABLE_ITEM_CATEGORIES = {"buki", "tate", "udewa", "tubo", "tue"}
 SHOP_CANDIDATE_CATEGORY_COLORS = {
@@ -3207,6 +3209,12 @@ class MainWindow(MainWindowUI):
                 result.item_text,
             )
 
+        if category in ("buki", "tate"):
+            # 武器・盾は名前が見えている。名前が当たらない時に値段だけで全部の武器から探すと
+            # 「つるはし+91」のような候補が並ぶので出さない
+            logger.info("店OCR: 武器・盾の名前が一致しないため候補を出さない ocr=%r price=%s", result.item_text, result.price)
+            self.hide_shop_price_state()
+            return
         candidates = self.find_shop_price_candidates(category, result.price, result.price_kind)
         self.remember_shop_price_candidates(result, category, candidates)
         self.broadcast_shop_price_state(result, category, candidates)
@@ -3397,7 +3405,7 @@ class MainWindow(MainWindowUI):
         return matches[0]
 
     def normalize_item_match_text(self, text):
-        normalized = normalize_ocr_text(text)
+        normalized = normalize_ocr_text(text).translate(OCR_VARIANT_KANJI)
         return normalized.replace("力の草", "ちからの草")
 
     def detect_shop_item_category(self, text):
