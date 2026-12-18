@@ -15,6 +15,8 @@ from src.logger import get_logger
 logger = get_logger(__name__)
 MIN_SHOP_DETECT_SCORE = 0.72
 DEBUG_CROP_DIR = Path("log") / "shop_ocr_crops"
+DIGIT_SAMPLE_DIR = Path("log") / "digit_samples"
+DIGIT_SAMPLE_LIMIT = 30
 CATEGORY_ICON_DIR = Path("data") / "category"
 CATEGORY_ICON_MATCH_MIN_SCORE = 0.0
 
@@ -91,6 +93,7 @@ class ShopOcrReader:
         self._ocr = None
         self._book_cache = {}
         self._category_templates = None
+        self._digit_sample_prices = set()
 
     def _debug_mode(self) -> bool:
         return bool(getattr(self.config, "debug_mode", False))
@@ -105,7 +108,7 @@ class ShopOcrReader:
             return book
 
         try:
-            merchant = read_merchant(screen, self._engine(), extract_price, live_mode)
+            merchant = read_merchant(screen, self._engine(), extract_price, live_mode, self._keep_digit_crop)
             if merchant is not None:
                 # 説明欄の名前の左のアイコンで種類を決める（名前を付けた未識別の道具用）
                 category, score = self.detect_item_category(screen, live_mode, merchant_detail_icon_xywh(live_mode))
@@ -130,6 +133,8 @@ class ShopOcrReader:
             price = self._digit_price(screen, PosMyItemPrice.get(live_mode))
             if price is None:
                 price = extract_price(my_texts[-1].text)
+                if any(mark in text.text for text in my_texts for mark in ("値", "值")):
+                    self._keep_digit_sample(screen, PosMyItemPrice.get(live_mode), price)
             if price is not None:
                 logger.info(
                     "店OCR: 手持ちアイテム判定 item=%r price=%s raw=%s",
@@ -189,6 +194,8 @@ class ShopOcrReader:
         price = self._digit_price(screen, PosShopItemPrice.get(live_mode))
         if price is None:
             price = extract_price(shop_texts[-1].text)
+            if any(mark in text.text for text in shop_texts for mark in ("値", "值")):
+                self._keep_digit_sample(screen, PosShopItemPrice.get(live_mode), price)
         if price is None:
             logger.info("店OCR: 店売り欄の価格抽出失敗 raw=%s", tuple(text.text for text in shop_texts))
             if detail_item_text:
@@ -262,6 +269,32 @@ class ShopOcrReader:
         price = read_price_digits(crop)
         logger.info("店OCR: 数字の見本で読んだ値段=%s xywh=%s", price, crop_xywh)
         return price
+
+    def _keep_digit_sample(self, screen, crop_xywh, ocr_price):
+        """数字の見本で読めず OCR で値段が読めた時、その欄の画像を残す（見本の追加と原因調べ用）。
+
+        log/digit_samples/ に「時刻_OCRの値段.png」で置き、最大 DIGIT_SAMPLE_LIMIT 枚（古い物から消す）。
+        """
+        if ocr_price is None:
+            return
+        _box, crop = crop_for_ocr(screen, crop_xywh)
+        self._keep_digit_crop(crop, ocr_price)
+
+    def _keep_digit_crop(self, crop, ocr_price):
+        # 同じ値段は1回だけ残す（毎秒同じ画面を読むので、書き込みを増やさない）
+        if not self._debug_mode() or ocr_price in self._digit_sample_prices:
+            return
+        self._digit_sample_prices.add(ocr_price)
+        try:
+            import time
+
+            DIGIT_SAMPLE_DIR.mkdir(parents=True, exist_ok=True)
+            crop.save(DIGIT_SAMPLE_DIR / f"{time.strftime('%Y%m%d_%H%M%S')}_{ocr_price}.png")
+            samples = sorted(DIGIT_SAMPLE_DIR.glob("*.png"))
+            for old in samples[: max(0, len(samples) - DIGIT_SAMPLE_LIMIT)]:
+                old.unlink()
+        except Exception:
+            logger.exception("行商人OCR: 数字の見本用の画像を残せませんでした")
 
     def _read_crop(self, screen, crop_xywh, label) -> list[ShopOcrText]:
         import cv2

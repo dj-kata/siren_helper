@@ -158,7 +158,7 @@ def _read_selected_price(screen, engine, list_xywh, center_y, scale, extract_pri
     return extract_price(texts[-1]) if texts else None
 
 
-def read_merchant(screen, engine, extract_price, live_mode=None):
+def read_merchant(screen, engine, extract_price, live_mode=None, sample_keeper=None):
     """行商人の画面なら MerchantList、そうでなければ None。"""
     if screen is None:
         return None
@@ -208,9 +208,12 @@ def read_merchant(screen, engine, extract_price, live_mode=None):
             list_xywh[2] * 0.3,
             34 * scale,
         )
-        price = read_price_digits(crop_for_ocr(screen, tuple(round(value) for value in price_xywh))[1])
+        price_crop = crop_for_ocr(screen, tuple(round(value) for value in price_xywh))[1]
+        price = read_price_digits(price_crop)
         if price is None:
             price = extract_price(price_texts[-1]) if price_texts else None
+            if price is not None and sample_keeper is not None:
+                sample_keeper(price_crop, price)
         if not name:
             continue
         selected = _is_selected_row(screen, list_xywh, list_y + line["y"], scale)
