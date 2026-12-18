@@ -3270,7 +3270,8 @@ class MainWindow(MainWindowUI):
 
         武器・盾は識別済みの印を付けないので、取り違えても道具の識別状態は変わらない。
         """
-        stem = re.sub(r"[+-]\d+$", "", target)
+        # 正規化で「-」は消えるので、末尾の数字（補正値）ごと外す
+        stem = re.sub(r"[+-]?\d+$", "", target)
         if len(stem) < 3:
             return None
         matches = [
