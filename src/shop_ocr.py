@@ -99,13 +99,17 @@ class ShopOcrReader:
             logger.info("店OCR: screen is None")
             return None
 
-        merchant = read_merchant(screen, self._engine(), extract_price)
-        if merchant is not None:
-            return merchant
-
         book = read_book(screen, live_mode, self._engine, self._book_cache)
         if book is not None:
             return book
+
+        try:
+            merchant = read_merchant(screen, self._engine(), extract_price)
+        except Exception:
+            logger.exception("行商人OCRエラー")
+            merchant = None
+        if merchant is not None:
+            return merchant
 
         has_unknown_message, has_detail_text = self.detect_shop_message_state(screen, live_mode)
         if not has_detail_text:
