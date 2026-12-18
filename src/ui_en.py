@@ -128,6 +128,7 @@ class UIText:
         size_medium = 'Medium'
         size_large = 'Large'
         alerts = 'Dosukoi and Throwing alert banners'
+        visible_in_capture = 'Show the overlay in screenshots and streams (direct capture only)'
         help = 'Displays click-through panels over the game window. Part selections are preserved while the overlay is disabled, and saved settings apply immediately.'
 
     class voice:

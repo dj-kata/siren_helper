@@ -244,6 +244,8 @@ class ConfigDialog(QDialog):
         basic_layout = QVBoxLayout(basic_group)
         self.game_overlay_enabled_check = QCheckBox(self.ui.overlay.enable)
         basic_layout.addWidget(self.game_overlay_enabled_check)
+        self.game_overlay_visible_in_capture_check = QCheckBox(self.ui.overlay.visible_in_capture)
+        basic_layout.addWidget(self.game_overlay_visible_in_capture_check)
         layout.addWidget(basic_group)
 
         self.game_overlay_items_group = QGroupBox(self.ui.overlay.items_group)
@@ -438,6 +440,9 @@ class ConfigDialog(QDialog):
         self.update_spout_controls()
         self.obs_capture_interval_spin.setValue(self.config.obs_capture_interval_seconds)
         self.keep_on_top_check.setChecked(self.config.keep_on_top)
+        self.game_overlay_visible_in_capture_check.setChecked(
+            self.config.game_overlay_visible_in_capture
+        )
         self.game_overlay_enabled_check.setChecked(
             self.config.game_overlay_enabled
         )
@@ -536,6 +541,9 @@ class ConfigDialog(QDialog):
         self.config.keep_on_top = self.keep_on_top_check.isChecked()
         self.config.game_overlay_enabled = (
             self.game_overlay_enabled_check.isChecked()
+        )
+        self.config.game_overlay_visible_in_capture = (
+            self.game_overlay_visible_in_capture_check.isChecked()
         )
         for key, check in self.game_overlay_item_checks.items():
             setattr(
