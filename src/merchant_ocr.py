@@ -2,22 +2,42 @@
 
 行商人の画面は普通の店と違い、右下の「名前と値段の欄」が出ず、左の一覧に名前と値段が並ぶ。
 一覧を1回のOCRで読み、行ごとに (名前, 値段, アイコンが青いか) を返す。候補の計算は呼び出し側が行う。
-座標は FullHD (1920x1080) 基準。2026-12-19 の実画面（商品一覧・8行）から決めた。
+座標は FullHD (1920x1080) でライブ探索モードなし（type0）の基準。ライブ探索モードでは
+ゲームの表示が左上を起点に縮むので、モードごとの倍率を掛ける（PosItemIcons などの TYPE0〜3 と同じ比）。
+2026-12-19 のライブ探索モード1の実画面（商品一覧・8行）から決めた。
 """
 
 from dataclasses import dataclass, field
 
-from src.define import crop_for_ocr
+from src.define import (
+    LIVE_EXPLORATION_MODE_1,
+    LIVE_EXPLORATION_MODE_2,
+    LIVE_EXPLORATION_MODE_3,
+    LIVE_EXPLORATION_MODE_NONE,
+    crop_for_ocr,
+    normalize_live_exploration_mode,
+)
 from src.logger import get_logger
 
 
 logger = get_logger(__name__)
 
-MERCHANT_TITLE_XYWH = (820, 15, 520, 85)
-MERCHANT_HEADER_XYWH = (160, 185, 300, 60)
-MERCHANT_LIST_XYWH = (160, 245, 880, 780)
-ROW_ICON_X = (240, 278)
-ROW_MERGE_PIXELS = 28
+MERCHANT_TITLE_XYWH = (700, 5, 520, 90)
+MERCHANT_HEADER_XYWH = (135, 160, 280, 60)
+MERCHANT_LIST_XYWH = (135, 215, 790, 700)
+ROW_ICON_X = (205, 250)
+ROW_ICON_HEIGHT = 30
+ROW_MERGE_PIXELS = 25
+LIVE_MODE_SCALE = {
+    LIVE_EXPLORATION_MODE_NONE: 1.0,
+    LIVE_EXPLORATION_MODE_1: 0.75,
+    LIVE_EXPLORATION_MODE_2: 0.8,
+    LIVE_EXPLORATION_MODE_3: 0.9,
+}
+
+
+def _scaled(xywh, scale):
+    return tuple(round(value * scale) for value in xywh)
 
 
 @dataclass(frozen=True)
@@ -56,29 +76,36 @@ def _box_center(box):
     return (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
 
 
-def _is_blue_icon(screen, center_y):
-    """アイコンが青いか（青神器）。普通の装備のアイコンは茶色。"""
+def _is_blue_icon(screen, center_y, scale):
+    """アイコンが青いか（青神器）。普通の装備のアイコンは茶色。
+
+    背景の紫（青が強く緑が弱い）と選択中の黄色を数えないよう、緑と青の両方が赤より強い色（水色）だけを数える。
+    """
     import numpy as np
 
-    _box, crop = crop_for_ocr(screen, (ROW_ICON_X[0], int(center_y) - 16, ROW_ICON_X[1] - ROW_ICON_X[0], 32))
+    height = ROW_ICON_HEIGHT * scale
+    xywh = (ROW_ICON_X[0] * scale, center_y - height / 2, (ROW_ICON_X[1] - ROW_ICON_X[0]) * scale, height)
+    _box, crop = crop_for_ocr(screen, tuple(round(value) for value in xywh))
     pixels = np.asarray(crop.convert("RGB"), dtype=np.int16).reshape(-1, 3)
     r, g, b = pixels[:, 0], pixels[:, 1], pixels[:, 2]
-    colored = (np.abs(r - b) > 30) | (np.abs(g - b) > 30)
-    if colored.sum() < 20:
-        return False
-    return bool(((b > r + 20) & colored).sum() > ((r > b + 20) & colored).sum())
+    cyan = (g > r + 25) & (b > r + 25)
+    return bool(cyan.mean() > 0.08)
 
 
-def read_merchant(screen, engine, extract_price):
+def read_merchant(screen, engine, extract_price, live_mode=None):
     """行商人の画面なら MerchantList、そうでなければ None。"""
     if screen is None:
         return None
-    _box, title_crop = crop_for_ocr(screen, MERCHANT_TITLE_XYWH)
+    scale = LIVE_MODE_SCALE[normalize_live_exploration_mode(live_mode)]
+    title_xywh = _scaled(MERCHANT_TITLE_XYWH, scale)
+    header_xywh = _scaled(MERCHANT_HEADER_XYWH, scale)
+    list_xywh = _scaled(MERCHANT_LIST_XYWH, scale)
+    _box, title_crop = crop_for_ocr(screen, title_xywh)
     title = "".join(text for text, _box in _ocr_texts(engine, title_crop))
     if "行商" not in title:
         return None
 
-    _box, header_crop = crop_for_ocr(screen, MERCHANT_HEADER_XYWH)
+    _box, header_crop = crop_for_ocr(screen, header_xywh)
     header = "".join(text for text, _box in _ocr_texts(engine, header_crop))
     if "商品" in header:
         price_kind = "buy"
@@ -89,32 +116,32 @@ def read_merchant(screen, engine, extract_price):
         logger.info("行商人OCR: 見出しを読めない header=%r", header)
         return None
 
-    _box, list_crop = crop_for_ocr(screen, MERCHANT_LIST_XYWH)
+    _box, list_crop = crop_for_ocr(screen, list_xywh)
     texts = sorted(_ocr_texts(engine, list_crop), key=lambda item: _box_center(item[1])[1])
 
     lines = []
     for text, box in texts:
         x, y = _box_center(box)
-        if lines and abs(lines[-1]["y"] - y) <= ROW_MERGE_PIXELS:
+        if lines and abs(lines[-1]["y"] - y) <= ROW_MERGE_PIXELS * scale:
             lines[-1]["items"].append((x, text))
         else:
             lines.append({"y": y, "items": [(x, text)]})
 
     rows = []
-    list_x, list_y = MERCHANT_LIST_XYWH[0], MERCHANT_LIST_XYWH[1]
+    list_y = list_xywh[1]
     for line in lines:
         items = sorted(line["items"])
         raw = tuple(text for _x, text in items)
         # 右寄せの値段は一覧の右側、名前は左側
-        name = "".join(text for x, text in items if x < MERCHANT_LIST_XYWH[2] * 0.7)
-        price_texts = [text for x, text in items if x >= MERCHANT_LIST_XYWH[2] * 0.7]
+        name = "".join(text for x, text in items if x < list_xywh[2] * 0.7)
+        price_texts = [text for x, text in items if x >= list_xywh[2] * 0.7]
         price = extract_price(price_texts[-1]) if price_texts else None
         if not name:
             continue
         rows.append(MerchantRow(
             name=name,
             price=price,
-            blue_icon=_is_blue_icon(screen, list_y + line["y"]),
+            blue_icon=_is_blue_icon(screen, list_y + line["y"], scale),
             raw_texts=raw,
         ))
     logger.info(

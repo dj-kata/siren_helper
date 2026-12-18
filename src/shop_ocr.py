@@ -104,7 +104,7 @@ class ShopOcrReader:
             return book
 
         try:
-            merchant = read_merchant(screen, self._engine(), extract_price)
+            merchant = read_merchant(screen, self._engine(), extract_price, live_mode)
         except Exception:
             logger.exception("行商人OCRエラー")
             merchant = None
