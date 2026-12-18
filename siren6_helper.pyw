@@ -3070,8 +3070,13 @@ class MainWindow(MainWindowUI):
             and self.shop_price_visible
             and result.raw_texts
             and is_cut_price(result.raw_texts[-1])
+            and self.last_shop_result_signature
+            and self.last_shop_result_signature[0] == normalize_ocr_text(result.item_text)
+            and self.last_shop_result_signature[1] == result.price_kind
+            and time.monotonic() - self.last_shop_price_visible_time < SHOP_PRICE_HIDE_GRACE_SECONDS
         ):
-            # 「1,160」と「,160」を交互に読むことがある。桁の欠けた回で表示を消さない。
+            # 同じ道具の「1,160」と「,160」を交互に読むことがある。桁の欠けた回で表示を消さない
+            # （別の道具に移った時と、欠けた読みが続いて時間が経った時は消す）
             return
 
         signature = (
@@ -3343,7 +3348,11 @@ class MainWindow(MainWindowUI):
                     )
                     return category, item
                 if item_name and item_name in target:
-                    containing_match = containing_match or (category, item)
+                    # 「螺旋風魔の盾」に「風魔の盾」も含まれるので、いちばん長い名前を採る
+                    if containing_match is None or len(item_name) > len(
+                        self.normalize_item_match_text(containing_match[1].name)
+                    ):
+                        containing_match = (category, item)
                 score = SequenceMatcher(None, item_name, target).ratio()
                 if score > best_score:
                     best_match = (category, item)

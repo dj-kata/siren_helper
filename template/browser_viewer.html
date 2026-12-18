@@ -768,6 +768,8 @@ function maybeAutoJumpShopCandidate() {
 }
 
 function jumpToItem(category, name) {
+  // 食料・桃まんは一覧に無い
+  if (["shokuryo", "momoman"].includes(category)) return;
   activeCategory = category;
   switchView("items");
   renderItems();

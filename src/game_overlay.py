@@ -583,7 +583,13 @@ class GameOverlay:
             self.warning_window.hide()
 
     def _apply_capture_exclusion(self):
-        excluded = getattr(self.config, "capture_mode", None) != CAPTURE_MODE_DIRECT
+        from src import direct_capture
+
+        # 直接取得でゲームの窓そのものを撮れている時だけ、撮影から隠さない（自分の表示を読まない）
+        excluded = not (
+            getattr(self.config, "capture_mode", None) == CAPTURE_MODE_DIRECT
+            and direct_capture.print_window_working
+        )
         for window in (self.monster_window, self.shop_window, self.warning_window):
             if window is not None:
                 window.set_capture_exclusion(excluded)
