@@ -3272,6 +3272,9 @@ class MainWindow(MainWindowUI):
                 row_entries.append((row, entry))
         entries = []
         for row, entry in row_entries:
+            if row.selected:
+                # 選んでいる行は、候補が1つでも分かるように印を付ける
+                entry[0].name = f"▶ {entry[0].name}"
             entries.append(entry)
             # カーソルを当てた行は、候補を1件ずつ下に広げる（1行だと幅に収まらないため）。
             # 表示は最大 MERCHANT_OVERLAY_MAX_LINES 行なので、入りきらない分は「ほか N件」にまとめる
