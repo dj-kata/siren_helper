@@ -213,7 +213,12 @@ ITEM_CATEGORY_LABELS = {
     "tue": "杖",
     "buki": "武器",
     "tate": "盾",
+    "shokuryo": "食料",
+    "momoman": "桃まん",
 }
+# 識別の対象外で、名前で分かる道具。食料・桃まんは値段で呪い・祝福だけ出し、矢・石は何も出さない
+STATE_ONLY_ITEM_CATEGORIES = ("shokuryo", "momoman")
+NO_DISPLAY_ITEM_CATEGORIES = ("ya_ishi",)
 NON_BLESSABLE_ITEM_CATEGORIES = {"buki", "tate", "udewa", "tubo", "tue"}
 SHOP_CANDIDATE_CATEGORY_COLORS = {
     "kusa": "#e4f4dc",
@@ -3154,6 +3159,9 @@ class MainWindow(MainWindowUI):
             self.show_shop_status_message(f"OCR識別済: {item.name}", 4000)
             return
 
+        if self.apply_non_target_item(result):
+            return
+
         if result.price is None:
             logger.info(
                 "店OCR: アイテム名のみの結果がDB一致しないため破棄 ocr=%r normalized=%r kind=%s",
@@ -3227,6 +3235,79 @@ class MainWindow(MainWindowUI):
                 f"店OCR候補なし: {category_label} {price_label}{result.price}",
                 5000,
             )
+
+    def non_target_items(self):
+        """識別の対象外の道具（食料・桃まん・矢・石）を、名前の正規化 -> (分類, 名前, 買値, 売値) で返す。"""
+        if getattr(self, "_non_target_items", None) is None:
+            items = {}
+            try:
+                with ItemList.data_path.open(encoding="utf-8") as f:
+                    categories = json.load(f)["categories"]
+                for category in STATE_ONLY_ITEM_CATEGORIES + NO_DISPLAY_ITEM_CATEGORIES:
+                    for row in categories.get(category, {}).get("items", []):
+                        name = row.get("名前", "")
+                        try:
+                            buy, sell = int(row.get("買値", 0)), int(row.get("売値", 0))
+                        except (TypeError, ValueError):
+                            buy, sell = 0, 0
+                        if name:
+                            items[self.normalize_item_match_text(name)] = (category, name, buy, sell)
+            except Exception:
+                logger.exception("店OCR: 識別対象外の道具の読み込みに失敗")
+            self._non_target_items = items
+        return self._non_target_items
+
+    def find_non_target_item(self, text):
+        target = self.normalize_item_match_text(text)
+        if not target:
+            return None
+        items = self.non_target_items()
+        if target in items:
+            return items[target]
+        # 「鉄の矢5本」「木の矢17本」のように数が付く
+        stem = re.sub(r"\d+本$", "", target)
+        if stem != target and stem in items and items[stem][0] in NO_DISPLAY_ITEM_CATEGORIES:
+            return items[stem]
+        return None
+
+    def apply_non_target_item(self, result):
+        found = self.find_non_target_item(result.item_text)
+        if not found:
+            return False
+        category, name, buy, sell = found
+        category_label = ITEM_CATEGORY_LABELS.get(category, "矢・石")
+        if category in NO_DISPLAY_ITEM_CATEGORIES or result.price is None:
+            logger.info("店OCR: 識別対象外の道具 category=%s item=%s price=%s", category, name, result.price)
+            self.hide_shop_price_state()
+            return True
+        base = sell if result.price_kind == "sell" else buy
+        states = []
+        if base == result.price:
+            states.append("")
+        if base * 2 == result.price:
+            states.append("祝福")
+        if base * 87 // 100 == result.price:
+            states.append("呪い")
+        logger.info(
+            "店OCR: 状態判定 category=%s item=%s kind=%s price=%s base=%s states=%s",
+            category, name, result.price_kind, result.price, base, states,
+        )
+        price_label = "売値" if result.price_kind == "sell" else "買値"
+        if not states:
+            self.hide_shop_price_state()
+            self.show_shop_status_message(f"店OCR: {name} {price_label}{result.price} は値段が合いません", 5000)
+            return True
+        item = SimpleNamespace(
+            name=name,
+            category=SimpleNamespace(name=category, ja=category_label),
+            buy=buy,
+            sell=sell,
+        )
+        candidates = [(item, "", state) for state in states]
+        self.broadcast_shop_price_state(result, category, candidates, exact_item=item)
+        state_text = "、".join(state or "ふつう" for state in states)
+        self.show_shop_status_message(f"店OCR: {name} {price_label}{result.price} -> {state_text}", 8000)
+        return True
 
     def show_shop_status_message(self, message, timeout=8000):
         self.last_shop_status_message = message
