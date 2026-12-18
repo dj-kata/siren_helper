@@ -2554,7 +2554,12 @@ class MainWindow(MainWindowUI):
             if "full" not in frame:
                 frame["full"] = self.capture_game_screen(detail=True)
             full = frame["full"]
-            if detail or full is None:
+            if full is None:
+                # 高解像度の取得に失敗した時は、今までの取得（OBSのファイル経由の代替を含む）に戻す
+                if "small" not in frame:
+                    frame["small"] = self.capture_game_screen()
+                return frame["small"]
+            if detail:
                 return full
             if "small" not in frame:
                 frame["small"] = (
@@ -3603,8 +3608,9 @@ class MainWindow(MainWindowUI):
                 price = base + unit * correction
                 if price <= 0:
                     continue
-                sign = "+" if correction > 0 else ""
-                detail = f"{sign}{correction}" if correction else ""
+                # +0 も出す（補正値の分からない装備で、呪いの有無と合わせて判断できるように）
+                sign = "+" if correction >= 0 else ""
+                detail = f"{sign}{correction}"
                 yield price, detail
             return
 
