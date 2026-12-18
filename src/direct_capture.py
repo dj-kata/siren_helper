@@ -14,6 +14,8 @@ logger = get_logger(__name__)
 TARGET_EXE_NAMES = ("ShirenTheWanderer6.exe", "ShirenTheWanderer.exe")
 TARGET_SIZE = OCR_CAPTURE_SIZE
 _cached_hwnd = None
+# 直前の直接取得でゲームの窓そのものを撮れたか。撮れず画面から切り取った時は、重なった窓も写る
+print_window_working = False
 
 
 class DirectCaptureError(RuntimeError):
@@ -86,7 +88,9 @@ def capture_shiren_window(target_size=TARGET_SIZE) -> Image.Image:
         raise DirectCaptureError("ゲームウィンドウの取得範囲を特定できません")
 
     # ゲームの窓そのものを撮る。画面から切り取ると、上に重なった別の窓まで写る。
+    global print_window_working
     image = _print_window(hwnd)
+    print_window_working = image is not None
     if image is None:
         image = ImageGrab.grab(bbox=bbox, all_screens=True).convert("RGB")
     if image.size != target_size:
@@ -131,9 +135,13 @@ def _print_window(hwnd):
     try:
         if not memory_dc or not bitmap:
             return None
-        gdi32.SelectObject(memory_dc, bitmap)
-        if not user32.PrintWindow(hwnd, memory_dc, PW_CLIENTONLY | PW_RENDERFULLCONTENT):
-            return None
+        previous = gdi32.SelectObject(memory_dc, bitmap)
+        try:
+            if not user32.PrintWindow(hwnd, memory_dc, PW_CLIENTONLY | PW_RENDERFULLCONTENT):
+                return None
+        finally:
+            # GetDIBits と DeleteObject の前に、ビットマップを DC から外す
+            gdi32.SelectObject(memory_dc, previous)
         header = _BitmapInfoHeader(ctypes.sizeof(_BitmapInfoHeader), width, -height, 1, 32, 0, 0, 0, 0, 0, 0)
         buffer = ctypes.create_string_buffer(width * height * 4)
         if not gdi32.GetDIBits(memory_dc, bitmap, 0, height, buffer, ctypes.byref(header), 0):
