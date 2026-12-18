@@ -3304,8 +3304,10 @@ class MainWindow(MainWindowUI):
                 base = buy if price_kind == "buy" else sell
                 if category in NO_DISPLAY_ITEM_CATEGORIES or not base:
                     return None
-                states = [state or "ふつう" for state, value in (("", base), ("祝福", base * 2), ("呪い", base * 87 // 100)) if value == row.price]
-                return entry(f"{name} " + ("・".join(states) or "値段が合わない"), category, buy, sell)
+                states = [state for state, value in (("", base), ("祝福", base * 2), ("呪い", base * 87 // 100)) if value == row.price]
+                # ほかの候補と同じ書き方（ふつうは名前だけ、呪い・祝福は括弧で付ける）
+                options = [f"{name}({state})" if state else name for state in states]
+                return entry("・".join(options) or f"{name} 値段が合わない", category, buy, sell, options=options)
             category = self.detect_shop_item_category(row.name)
             if not category or category in ("buki", "tate"):
                 return None
@@ -3395,8 +3397,8 @@ class MainWindow(MainWindowUI):
         )
         candidates = [(item, "", state) for state in states]
         self.broadcast_shop_price_state(result, category, candidates, exact_item=item)
-        state_text = "、".join(state or "ふつう" for state in states)
-        self.show_shop_status_message(f"店OCR: {name} {price_label}{result.price} -> {state_text}", 8000)
+        state_text = "、".join(f"{name}({state})" if state else name for state in states)
+        self.show_shop_status_message(f"店OCR: {price_label}{result.price} -> {state_text}", 8000)
         return True
 
     def show_shop_status_message(self, message, timeout=8000):
