@@ -210,10 +210,9 @@ def read_merchant(screen, engine, extract_price, live_mode=None, sample_keeper=N
         )
         price_crop = crop_for_ocr(screen, tuple(round(value) for value in price_xywh))[1]
         price = read_price_digits(price_crop)
+        digit_failed = price is None
         if price is None:
             price = extract_price(price_texts[-1]) if price_texts else None
-            if price is not None and sample_keeper is not None:
-                sample_keeper(price_crop, price)
         if not name:
             continue
         selected = _is_selected_row(screen, list_xywh, list_y + line["y"], scale)
@@ -221,6 +220,9 @@ def read_merchant(screen, engine, extract_price, live_mode=None, sample_keeper=N
             reread = _read_selected_price(screen, engine, list_xywh, list_y + line["y"], scale, extract_price)
             if reread is not None:
                 price = reread
+        # 数字の見本で読めなかった欄は、確定した値段（選んだ行は読み直した後）の名前で画像を残す
+        if digit_failed and price is not None and sample_keeper is not None:
+            sample_keeper(price_crop, price)
         rows.append(MerchantRow(
             name=name,
             price=price,

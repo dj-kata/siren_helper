@@ -275,7 +275,7 @@ class ShopOcrReader:
 
         log/digit_samples/ に「時刻_OCRの値段.png」で置き、最大 DIGIT_SAMPLE_LIMIT 枚（古い物から消す）。
         """
-        if ocr_price is None:
+        if ocr_price is None or not self._debug_mode() or ocr_price in self._digit_sample_prices:
             return
         _box, crop = crop_for_ocr(screen, crop_xywh)
         self._keep_digit_crop(crop, ocr_price)
