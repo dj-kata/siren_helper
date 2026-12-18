@@ -129,7 +129,7 @@ startup_trace("imported src.obs_dialog")
 from src.obs_websocket_manager import OBSWebSocketManager
 startup_trace("imported src.obs_websocket_manager")
 from src.identification_book import IdentificationBook, capture_book_frame
-from src.shop_ocr import ShopOcrReader
+from src.shop_ocr import ShopOcrReader, is_cut_price
 startup_trace("imported src.shop_ocr")
 from src.status_ocr import StatusOcrReader
 startup_trace("imported src.status_ocr")
@@ -3027,6 +3027,15 @@ class MainWindow(MainWindowUI):
                 self.update_item_tables()
                 logger.info("名付け識別帳: 更新=%s 認識結果=%s", changed, result.rows)
                 self.statusBar().showMessage(f"名付け識別帳で{len(changed)}件更新しました", 4000)
+            return
+
+        if (
+            result.price is None
+            and self.shop_price_visible
+            and result.raw_texts
+            and is_cut_price(result.raw_texts[-1])
+        ):
+            # 「1,160」と「,160」を交互に読むことがある。桁の欠けた回で表示を消さない。
             return
 
         signature = (
