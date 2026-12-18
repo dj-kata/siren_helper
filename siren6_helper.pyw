@@ -2501,9 +2501,8 @@ class MainWindow(MainWindowUI):
             "adventure_result": None,
         }
         try:
-            screen, book_mode = capture_book_frame(
-                self.capture_game_screen, self.config.shop_ocr_enabled, self.book_open
-            )
+            capture, frame = self.make_frame_capture()
+            screen, book_mode = capture_book_frame(capture, self.config.shop_ocr_enabled, self.book_open)
             self.book_open = book_mode is not None
             if screen is None:
                 result["capture_failed"] = True
@@ -2523,7 +2522,8 @@ class MainWindow(MainWindowUI):
                 if self.auto_capture_enabled("adventure_result"):
                     result["adventure_result"] = detect_adventure_result(screen, live_mode)
             if self.config.shop_ocr_enabled and not book_mode:
-                result["shop_result"] = self.read_shop_from_screen(screen, live_mode)
+                # 店の名前・価格は細かい文字なので、縮める前の画像で読む
+                result["shop_result"] = self.read_shop_from_screen(frame.get("full") or screen, live_mode)
             if self.config.dosukoi_alert_enabled:
                 result["manpuku_result"] = self.read_manpuku_from_screen(screen, live_mode)
             if live_exploration_mode_has_status(live_mode):
@@ -2540,6 +2540,30 @@ class MainWindow(MainWindowUI):
             logger.error(f"画面取得/OCRワーカーエラー: {traceback.format_exc()}")
         finally:
             self.capture_processed.emit(result)
+
+    def make_frame_capture(self):
+        """1回の取得で撮った画像を、縮めた版と元の解像度の版で使い回す。
+
+        店OCRが有効な時だけ元の解像度で撮る。帳面の判定と店OCRが同じ瞬間の画像を見る。
+        """
+        frame = {}
+
+        def capture(*, detail=False):
+            if not self.config.shop_ocr_enabled:
+                return self.capture_game_screen(detail=detail)
+            if "full" not in frame:
+                frame["full"] = self.capture_game_screen(detail=True)
+            full = frame["full"]
+            if detail or full is None:
+                return full
+            if "small" not in frame:
+                frame["small"] = (
+                    full if full.size == OCR_CAPTURE_SIZE
+                    else full.resize(OCR_CAPTURE_SIZE, Image.Resampling.LANCZOS)
+                )
+            return frame["small"]
+
+        return capture, frame
 
     def read_live_mode_from_screen(self, screen):
         now = time.monotonic()
