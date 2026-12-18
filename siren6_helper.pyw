@@ -3284,7 +3284,8 @@ class MainWindow(MainWindowUI):
             return False
         category, name, buy, sell = found
         category_label = ITEM_CATEGORY_LABELS.get(category, "矢・石")
-        if category in NO_DISPLAY_ITEM_CATEGORIES or result.price is None:
+        if category in NO_DISPLAY_ITEM_CATEGORIES or result.price is None or not (buy and sell):
+            # 値段が登録されていない道具（冥王まんなど）は判定しない
             logger.info("店OCR: 識別対象外の道具 category=%s item=%s price=%s", category, name, result.price)
             self.hide_shop_price_state()
             return True

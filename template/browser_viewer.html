@@ -761,7 +761,9 @@ function maybeAutoJumpShopCandidate() {
   ].join("\n");
   if (signature === lastShopJumpSignature) return;
   lastShopJumpSignature = signature;
-  const first = source[0];
+  // 食料・桃まんは状態（呪い・祝福）だけを出す候補で、一覧に無いので飛ばない
+  const first = source.find(candidate => !["shokuryo", "momoman"].includes(candidate.category));
+  if (!first) return;
   jumpToItem(first.category, first.name);
 }
 
