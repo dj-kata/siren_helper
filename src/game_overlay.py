@@ -7,10 +7,11 @@ import sys
 import time
 
 from PySide6.QtCore import QPointF, QRectF, QTimer, Qt
-from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap, QPolygonF
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QWidget
 
 from src.config import (
+    CAPTURE_MODE_DIRECT,
     GAME_OVERLAY_SHOP_PRICE_SIZE_LARGE,
     GAME_OVERLAY_SHOP_PRICE_SIZE_MEDIUM,
     GAME_OVERLAY_SHOP_PRICE_SIZE_SMALL,
@@ -123,6 +124,17 @@ class OverlayWindow(QWidget):
             affinity.restype = wintypes.BOOL
             if not affinity(int(self.winId()), 0x11):  # WDA_EXCLUDEFROMCAPTURE
                 logger.warning("ゲーム内オーバーレイを画面取得から除外できませんでした")
+        self._excluded_from_capture = True
+
+    def set_capture_exclusion(self, excluded):
+        """画面取得から除外するか。直接取得はゲームの窓だけを撮るので、除外しなくても自分を読まない。
+
+        除外しないと、本人のスクリーンショットや画面共有にもオーバーレイが写る。
+        """
+        if sys.platform != "win32" or excluded == self._excluded_from_capture:
+            return
+        if ctypes.windll.user32.SetWindowDisplayAffinity(int(self.winId()), 0x11 if excluded else 0):
+            self._excluded_from_capture = excluded
 
     def present(self, rect):
         if self._desktop_rect == rect and self.isVisible():
@@ -131,12 +143,20 @@ class OverlayWindow(QWidget):
         if sys.platform != "win32":
             self.setGeometry(*rect)
         else:
+            if not self.isVisible():
+                # 表示前の窓は devicePixelRatioF() が 1.0 を返す。そのまま論理座標で resize すると
+                # 画面の拡大率 150% で 1.5 倍に広がる（2026-12-19 実測）。先に置いてから倍率を読む
+                self.show()
+                self._set_window_pos(rect)
             dpr = self.devicePixelRatioF()
             self.resize(
                 max(1, round(rect[2] / dpr)),
                 max(1, round(rect[3] / dpr)),
             )
         self.show()
+        self._set_window_pos(rect)
+
+    def _set_window_pos(self, rect):
         if sys.platform == "win32":
             set_pos = ctypes.windll.user32.SetWindowPos
             set_pos.argtypes = (
@@ -313,7 +333,8 @@ class ShopPriceOverlayWindow(OverlayWindow):
         )
 
         candidates = self.data.get("candidates", [])
-        columns = 2
+        # 候補が1件（名前の分かっている武器・盾など）は横幅いっぱいに出し、名前を切らない
+        columns = 1 if len(candidates) == 1 else 2
         gap = max(3, round(self.width() * 0.012))
         card_width = (self.width() - margin * 2 - gap * (columns - 1)) / columns
         rows = max(1, (min(len(candidates), 10) + columns - 1) // columns)
@@ -332,11 +353,19 @@ class ShopPriceOverlayWindow(OverlayWindow):
             painter.setBrush(QColor(10, 10, 35, 220))
             painter.drawRoundedRect(rect, 5, 5)
             painter.setBrush(QColor("#69db7c"))
-            painter.drawRoundedRect(QRectF(x, y, max(4, card_width * 0.025), card_height), 2, 2)
-            painter.setFont(QFont("Meiryo", max(7, round(card_height * 0.28)), QFont.Bold))
-            painter.setPen(QColor("#ffffff"))
-            text_rect = rect.adjusted(10, 2, -5, -2)
+            # 帯の太さは決めておき、文字はその右から書く（横幅いっぱいのカードで帯が文字にかぶらないように）
+            bar_width = max(4, min(8, card_width * 0.025))
+            painter.drawRoundedRect(QRectF(x, y, bar_width, card_height), 2, 2)
+            text_rect = rect.adjusted(bar_width + 6, 2, -5, -2)
             name = candidate.get("label") or candidate.get("name", "")
+            # 長い名前は「…」で切る前に、収まるまで文字を小さくする（最小 7pt）
+            font_size = max(7, round(card_height * 0.28))
+            font = QFont("Meiryo", font_size, QFont.Bold)
+            while font_size > 7 and QFontMetrics(font).horizontalAdvance(name) > text_rect.width():
+                font_size -= 1
+                font = QFont("Meiryo", font_size, QFont.Bold)
+            painter.setFont(font)
+            painter.setPen(QColor("#ffffff"))
             painter.drawText(
                 text_rect,
                 Qt.AlignLeft | Qt.AlignVCenter,
@@ -514,6 +543,7 @@ class GameOverlay:
             return
 
         mode = normalize_live_exploration_mode(live_mode)
+        self._apply_capture_exclusion()
         if self.config.game_overlay_monsters_enabled and monster_data:
             if self.monster_window is None:
                 self.monster_window = MonsterOverlayWindow(self.asset_root)
@@ -540,6 +570,8 @@ class GameOverlay:
         elif self.shop_window is not None:
             self.shop_window.hide()
 
+        self._apply_capture_exclusion()
+
         if self.config.game_overlay_alerts_enabled and alert_messages:
             if self.warning_window is None:
                 self.warning_window = WarningOverlayWindow()
@@ -549,6 +581,12 @@ class GameOverlay:
             )
         elif self.warning_window is not None:
             self.warning_window.hide()
+
+    def _apply_capture_exclusion(self):
+        excluded = getattr(self.config, "capture_mode", None) != CAPTURE_MODE_DIRECT
+        for window in (self.monster_window, self.shop_window, self.warning_window):
+            if window is not None:
+                window.set_capture_exclusion(excluded)
 
     def _hide_all(self):
         for window in (self.monster_window, self.shop_window, self.warning_window):
