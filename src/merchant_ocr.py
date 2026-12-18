@@ -47,6 +47,7 @@ class MerchantRow:
     price: int | None
     blue_icon: bool
     raw_texts: tuple[str, ...]
+    selected: bool = False
 
 
 @dataclass(frozen=True)
@@ -91,6 +92,19 @@ def _is_blue_icon(screen, center_y, scale):
     r, g, b = pixels[:, 0], pixels[:, 1], pixels[:, 2]
     cyan = (g > r + 25) & (b > r + 25)
     return bool(cyan.mean() > 0.08)
+
+
+def _is_selected_row(screen, list_xywh, center_y, scale):
+    """カーソルが当たっている行か。選んでいる行は黄色い帯で塗られる。"""
+    import numpy as np
+
+    height = 16 * scale
+    xywh = (list_xywh[0], center_y - height / 2, list_xywh[2], height)
+    _box, crop = crop_for_ocr(screen, tuple(round(value) for value in xywh))
+    pixels = np.asarray(crop.convert("RGB"), dtype=np.int16).reshape(-1, 3)
+    r, g, b = pixels[:, 0], pixels[:, 1], pixels[:, 2]
+    yellow = (r > 190) & (g > 150) & (b < 120)
+    return bool(yellow.mean() > 0.25)
 
 
 def read_merchant(screen, engine, extract_price, live_mode=None):
@@ -144,10 +158,11 @@ def read_merchant(screen, engine, extract_price, live_mode=None):
             price=price,
             blue_icon=_is_blue_icon(screen, list_y + line["y"], scale),
             raw_texts=raw,
+            selected=_is_selected_row(screen, list_xywh, list_y + line["y"], scale),
         ))
     logger.info(
         "行商人OCR: kind=%s rows=%s",
         price_kind,
-        tuple((row.name, row.price, "青" if row.blue_icon else "") for row in rows),
+        tuple((row.name, row.price, "青" if row.blue_icon else "", "選択" if row.selected else "") for row in rows),
     )
     return MerchantList(price_kind=price_kind, rows=tuple(rows))

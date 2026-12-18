@@ -3266,8 +3266,14 @@ class MainWindow(MainWindowUI):
             if row.price is None:
                 continue
             entry = self.merchant_row_entry(row, merchant.price_kind)
-            if entry:
-                entries.append(entry)
+            if not entry:
+                continue
+            entries.append(entry)
+            # カーソルを当てた行は、候補を1件ずつ下に広げる（1行だと幅に収まらないため）
+            options = getattr(entry[0], "options", ())
+            if row.selected and len(options) > 1:
+                for option in options:
+                    entries.append(self.merchant_text_entry(f"　└ {option}", entry[0].category.name))
         logger.info("行商人: kind=%s 結果=%s", merchant.price_kind, [entry[0].name for entry in entries])
         if not entries:
             self.hide_shop_price_state()
@@ -3281,17 +3287,19 @@ class MainWindow(MainWindowUI):
         self.broadcast_shop_price_state(result, "merchant", entries)
         self.show_shop_status_message("行商人: " + "、".join(entry[0].name for entry in entries), 15000)
 
+    def merchant_text_entry(self, text, category, buy=0, sell=0, options=()):
+        item = SimpleNamespace(
+            name=text,
+            category=SimpleNamespace(name=category, ja=ITEM_CATEGORY_LABELS.get(category, category)),
+            buy=buy,
+            sell=sell,
+            options=tuple(options),
+        )
+        return (item, "", "")
+
     def merchant_row_entry(self, row, price_kind):
         """行商人の1行を、表示用の (道具, "", "") にまとめる。出さない行は None。"""
-
-        def entry(text, category, buy=0, sell=0):
-            item = SimpleNamespace(
-                name=text,
-                category=SimpleNamespace(name=category, ja=ITEM_CATEGORY_LABELS.get(category, category)),
-                buy=buy,
-                sell=sell,
-            )
-            return (item, "", "")
+        entry = self.merchant_text_entry
 
         exact = self.find_item_by_name(row.name)
         if not exact:
@@ -3307,8 +3315,8 @@ class MainWindow(MainWindowUI):
             if not category or category in ("buki", "tate"):
                 return None
             found = self.find_shop_price_candidates(category, row.price, price_kind)
-            names = "・".join(self.format_shop_candidate(candidate) for candidate in found) or "候補なし"
-            return entry(f"{row.name} → {names}", category)
+            options = [self.format_shop_candidate(candidate) for candidate in found]
+            return entry(f"{row.name} → " + ("・".join(options) or "候補なし"), category, options=options)
 
         category, item = exact
         if row.blue_icon and category in ("buki", "tate"):
@@ -3316,7 +3324,8 @@ class MainWindow(MainWindowUI):
             return entry(f"{item.name}（青神器）", category, item.buy, item.sell)
         found = self.find_item_price_candidates(item, row.price, price_kind)
         if found:
-            return entry("・".join(self.format_shop_candidate(candidate) for candidate in found), category, item.buy, item.sell)
+            options = [self.format_shop_candidate(candidate) for candidate in found]
+            return entry("・".join(options), category, item.buy, item.sell, options=options)
         if category in ("buki", "tate"):
             return entry(f"{item.name} 値段が合わない", category, item.buy, item.sell)
         return entry(item.name, category, item.buy, item.sell)
