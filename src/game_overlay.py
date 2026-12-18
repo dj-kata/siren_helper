@@ -585,9 +585,11 @@ class GameOverlay:
     def _apply_capture_exclusion(self):
         from src import direct_capture
 
-        # 直接取得でゲームの窓そのものを撮れている時だけ、撮影から隠さない（自分の表示を読まない）
+        # 設定でオンにした人だけ、直接取得でゲームの窓そのものを撮れている時に撮影から隠さない
+        # （ゲームの窓だけを撮るので自分の表示を読まない。窓を撮れず画面から切り取る時は隠す）
         excluded = not (
-            getattr(self.config, "capture_mode", None) == CAPTURE_MODE_DIRECT
+            getattr(self.config, "game_overlay_visible_in_capture", False)
+            and getattr(self.config, "capture_mode", None) == CAPTURE_MODE_DIRECT
             and direct_capture.print_window_working
         )
         for window in (self.monster_window, self.shop_window, self.warning_window):
