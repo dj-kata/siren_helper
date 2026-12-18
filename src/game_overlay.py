@@ -362,7 +362,9 @@ class ShopPriceOverlayWindow(OverlayWindow):
             painter.drawRoundedRect(rect, 5, 5)
             painter.setBrush(QColor("#69db7c"))
             painter.drawRoundedRect(QRectF(x, y, max(4, card_width * 0.025), card_height), 2, 2)
-            painter.setFont(QFont("Meiryo", max(7, round(card_height * 0.28)), QFont.Bold))
+            # 1列（行商人）は横幅に余裕があるので、行の高さいっぱいに近い文字にする
+            font_ratio = 0.45 if columns == 1 else 0.28
+            painter.setFont(QFont("Meiryo", max(7, round(card_height * font_ratio)), QFont.Bold))
             painter.setPen(QColor("#ffffff"))
             text_rect = rect.adjusted(10, 2, -5, -2)
             name = candidate.get("label") or candidate.get("name", "")
