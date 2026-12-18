@@ -7,7 +7,7 @@ import sys
 import time
 
 from PySide6.QtCore import QPointF, QRectF, QTimer, Qt
-from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap, QPolygonF
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import QWidget
 
 from src.config import (
@@ -338,7 +338,8 @@ class ShopPriceOverlayWindow(OverlayWindow):
         )
 
         candidates = self.data.get("candidates", [])
-        columns = 2
+        # 候補が1件（名前の分かっている武器・盾など）は横幅いっぱいに出し、名前を切らない
+        columns = 1 if len(candidates) == 1 else 2
         gap = max(3, round(self.width() * 0.012))
         card_width = (self.width() - margin * 2 - gap * (columns - 1)) / columns
         rows = max(1, (min(len(candidates), 10) + columns - 1) // columns)
@@ -358,10 +359,16 @@ class ShopPriceOverlayWindow(OverlayWindow):
             painter.drawRoundedRect(rect, 5, 5)
             painter.setBrush(QColor("#69db7c"))
             painter.drawRoundedRect(QRectF(x, y, max(4, card_width * 0.025), card_height), 2, 2)
-            painter.setFont(QFont("Meiryo", max(7, round(card_height * 0.28)), QFont.Bold))
-            painter.setPen(QColor("#ffffff"))
             text_rect = rect.adjusted(10, 2, -5, -2)
             name = candidate.get("label") or candidate.get("name", "")
+            # 長い名前は「…」で切る前に、収まるまで文字を小さくする（最小 7pt）
+            font_size = max(7, round(card_height * 0.28))
+            font = QFont("Meiryo", font_size, QFont.Bold)
+            while font_size > 7 and QFontMetrics(font).horizontalAdvance(name) > text_rect.width():
+                font_size -= 1
+                font = QFont("Meiryo", font_size, QFont.Bold)
+            painter.setFont(font)
+            painter.setPen(QColor("#ffffff"))
             painter.drawText(
                 text_rect,
                 Qt.AlignLeft | Qt.AlignVCenter,
