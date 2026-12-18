@@ -3259,14 +3259,32 @@ class MainWindow(MainWindowUI):
         self.last_shop_result_signature = signature
 
         candidates = []
+        guesses = []  # 未識別の行の候補。表示の数に限りがあるので、決まった行の後ろに並べる
         summaries = []
         for row in merchant.rows:
             if row.price is None:
                 continue
             exact = self.find_item_by_name(row.name)
+            if not exact:
+                other = self.find_non_target_item(row.name)
+                if other:
+                    category, name, buy, sell = other
+                    base = buy if merchant.price_kind == "buy" else sell
+                    if category in NO_DISPLAY_ITEM_CATEGORIES or not base:
+                        continue
+                    states = [state for state, value in (("", base), ("祝福", base * 2), ("呪い", base * 87 // 100)) if value == row.price]
+                    item = SimpleNamespace(
+                        name=name,
+                        category=SimpleNamespace(name=category, ja=ITEM_CATEGORY_LABELS.get(category, category)),
+                        buy=buy,
+                        sell=sell,
+                    )
+                    candidates.extend((item, "", state) for state in states)
+                    summaries.append(f"{name}=" + ("、".join(state or "ふつう" for state in states) or "値段が合わない"))
+                    continue
             if exact:
                 category, item = exact
-                if row.blue_icon:
+                if row.blue_icon and category in ("buki", "tate"):
                     # 神器の値段の決まりはまだ確かめられていない（2026-12-19 青神器おにおおかみ+5 が買値 3,200）
                     candidates.append((item, "（青神器）", ""))
                     summaries.append(f"{item.name}=青神器")
@@ -3280,8 +3298,9 @@ class MainWindow(MainWindowUI):
             category = self.detect_shop_item_category(row.name)
             if category and category not in ("buki", "tate"):
                 found = self.find_shop_price_candidates(category, row.price, merchant.price_kind)
-                candidates.extend(found)
+                guesses.extend(found)
                 summaries.append(f"{row.name}->" + ("/".join(self.format_shop_candidate(c) for c in found) or "候補なし"))
+        candidates.extend(guesses)
         logger.info("行商人: kind=%s 結果=%s", merchant.price_kind, summaries)
         if not candidates:
             self.hide_shop_price_state()

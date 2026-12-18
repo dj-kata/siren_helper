@@ -80,7 +80,14 @@ def read_merchant(screen, engine, extract_price):
 
     _box, header_crop = crop_for_ocr(screen, MERCHANT_HEADER_XYWH)
     header = "".join(text for text, _box in _ocr_texts(engine, header_crop))
-    price_kind = "buy" if "商品" in header else "sell"
+    if "商品" in header:
+        price_kind = "buy"
+    elif "持" in header:
+        price_kind = "sell"
+    else:
+        # 見出しを読み損ねた時に、買値と売値を取り違えて計算しない
+        logger.info("行商人OCR: 見出しを読めない header=%r", header)
+        return None
 
     _box, list_crop = crop_for_ocr(screen, MERCHANT_LIST_XYWH)
     texts = sorted(_ocr_texts(engine, list_crop), key=lambda item: _box_center(item[1])[1])
