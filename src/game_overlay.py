@@ -39,7 +39,7 @@ OVERLAY_RECTS = {
     LIVE_EXPLORATION_MODE_1: {
         "monsters": (0, 100, 918, 70),
         "shop_price": (861, 181, 565, 313),
-        # ナゾの行商人: 一覧の右、強さ欄と詳細欄の上の空いた所（2026-12-19 の実画面から）
+        # ナゾの行商人: 普通の店と同じ表示を、一覧の右・強さ欄と詳細欄の上の空いた所に置く（2026-12-19 の実画面から）
         "merchant": (700, 95, 420, 340),
     },
     LIVE_EXPLORATION_MODE_2: {
@@ -308,15 +308,11 @@ class ShopPriceOverlayWindow(OverlayWindow):
     def paintEvent(self, _event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing)
-        margin = max(4, round(self.width() * 0.02))
-        if self.data.get("category") == "merchant":
-            # 行商人は選んだ行の候補だけを出すので、見出し（店名・価格の種類）も全体の背景も描かない
-            self._paint_candidates(painter, margin, margin)
-            return
         painter.setPen(Qt.NoPen)
         painter.setBrush(QColor(0, 0, 18, 185))
         painter.drawRoundedRect(QRectF(0, 0, self.width(), self.height()), 7, 7)
 
+        margin = max(4, round(self.width() * 0.02))
         header_height = max(28, round(self.height() * 0.2))
         price = self.data.get("price")
         price_text = f"{price:,}G" if isinstance(price, int) else "--"
@@ -341,25 +337,16 @@ class ShopPriceOverlayWindow(OverlayWindow):
             meta,
         )
 
-        self._paint_candidates(painter, margin, header_height)
-
-    def _paint_candidates(self, painter, margin, header_height):
         candidates = self.data.get("candidates", [])
-        # 行商人は選んだ行の候補を縦に1列で並べる
-        columns = 1 if self.data.get("category") == "merchant" else 2
+        columns = 2
         gap = max(3, round(self.width() * 0.012))
         card_width = (self.width() - margin * 2 - gap * (columns - 1)) / columns
-        # 行商人（1列）は選んだ行の候補を並べる。未識別の巻物は十数件になることがある
-        limit = 16 if columns == 1 else 10
-        rows = max(1, (min(len(candidates), limit) + columns - 1) // columns)
+        rows = max(1, (min(len(candidates), 10) + columns - 1) // columns)
         available_height = self.height() - header_height - margin
         card_height = min(
             max(20, (available_height - gap * (rows - 1)) / rows),
             max(28, self.height() * 0.18),
         )
-        if columns == 1:
-            # 行商人は選んだ行の候補だけを出す。少ない時は大きく、多い時も枠に収める
-            card_height = min(max(1, (available_height - gap * (rows - 1)) / rows), self.height() * 0.16)
 
         for index, candidate in enumerate(candidates[: columns * rows]):
             row, column = divmod(index, columns)
@@ -371,9 +358,7 @@ class ShopPriceOverlayWindow(OverlayWindow):
             painter.drawRoundedRect(rect, 5, 5)
             painter.setBrush(QColor("#69db7c"))
             painter.drawRoundedRect(QRectF(x, y, max(4, card_width * 0.025), card_height), 2, 2)
-            # 1列（行商人）は横幅に余裕があるので、行の高さいっぱいに近い文字にする
-            font_ratio = 0.45 if columns == 1 else 0.28
-            painter.setFont(QFont("Meiryo", max(7, round(card_height * font_ratio)), QFont.Bold))
+            painter.setFont(QFont("Meiryo", max(7, round(card_height * 0.28)), QFont.Bold))
             painter.setPen(QColor("#ffffff"))
             text_rect = rect.adjusted(10, 2, -5, -2)
             name = candidate.get("label") or candidate.get("name", "")
