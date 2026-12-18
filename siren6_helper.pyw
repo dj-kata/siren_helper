@@ -3263,7 +3263,11 @@ class MainWindow(MainWindowUI):
             return
         self.last_shop_result_signature = signature
 
-        entry = self.merchant_row_entry(selected, merchant.price_kind, merchant.selected_color) if selected else None
+        entry = (
+            self.merchant_row_entry(selected, merchant.price_kind, merchant.selected_color, merchant.icon_category)
+            if selected
+            else None
+        )
         if not entry:
             logger.info("行商人: kind=%s 選択行=%s 表示なし", merchant.price_kind, selected.name if selected else None)
             self.hide_shop_price_state()
@@ -3292,7 +3296,7 @@ class MainWindow(MainWindowUI):
         )
         return (item, "", "")
 
-    def merchant_row_entry(self, row, price_kind, name_color=None):
+    def merchant_row_entry(self, row, price_kind, name_color=None, icon_category=None):
         """行商人の1行を、表示用の (道具, "", "") にまとめる。出さない行は None。
 
         name_color が yellow（未識別）・green（自分で名前を付けた）の時は、名前が本物の道具名と同じでも
@@ -3317,6 +3321,9 @@ class MainWindow(MainWindowUI):
                 options = [f"{name}({state})" if state else name for state in states]
                 return entry("・".join(options) or f"{name} 値段が合わない", category, buy, sell, options=options)
             category = self.detect_shop_item_category(row.name)
+            if not category and unidentified and icon_category in ITEM_CATEGORIES:
+                # 自分で名前を付けた道具は名前から種類が分からないので、説明欄のアイコンで決める
+                category = icon_category
             if category in ("buki", "tate"):
                 return None
             if category:

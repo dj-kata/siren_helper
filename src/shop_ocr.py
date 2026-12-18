@@ -1,13 +1,13 @@
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from difflib import SequenceMatcher
 from pathlib import Path
 
 from src.define import DetectOnShop, PosItemIcons, PosMyItemPrice, PosShopItemPrice, crop_for_ocr
 from src.dungeon_ocr import normalize_ocr_text
 from src.identification_book import IdentificationBook, read_book
-from src.merchant_ocr import MerchantList, read_merchant
+from src.merchant_ocr import MerchantList, merchant_detail_icon_xywh, read_merchant
 from src.logger import get_logger
 
 
@@ -105,6 +105,10 @@ class ShopOcrReader:
 
         try:
             merchant = read_merchant(screen, self._engine(), extract_price, live_mode)
+            if merchant is not None:
+                # 説明欄の名前の左のアイコンで種類を決める（名前を付けた未識別の道具用）
+                category, score = self.detect_item_category(screen, live_mode, merchant_detail_icon_xywh(live_mode))
+                merchant = replace(merchant, icon_category=category, icon_category_score=score)
         except Exception:
             logger.exception("行商人OCRエラー")
             merchant = None
@@ -276,10 +280,10 @@ class ShopOcrReader:
         )
         return texts
 
-    def detect_item_category(self, screen, live_mode=None) -> tuple[str | None, float]:
+    def detect_item_category(self, screen, live_mode=None, icon_crop_xywh=None) -> tuple[str | None, float]:
         import numpy as np
 
-        icon_crop_xywh = PosItemIcons.get(live_mode)
+        icon_crop_xywh = icon_crop_xywh or PosItemIcons.get(live_mode)
         templates = self._load_category_templates(icon_crop_xywh)
         if not templates:
             logger.info("店OCR: カテゴリアイコンテンプレートなし dir=%s", CATEGORY_ICON_DIR)

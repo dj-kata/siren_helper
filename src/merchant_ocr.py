@@ -29,6 +29,8 @@ MERCHANT_LIST_XYWH = (246, 215, 679, 700)
 ROW_ICON_X = (205, 250)
 # 右下の説明欄の名前。カーソルを当てた行の名前が、一覧と同じ色（識別済み=白・未識別=黄・名前を付けた=緑）で出る
 DETAIL_NAME_XYWH = (1013, 603, 507, 32)
+# 説明欄の名前の左のアイコン。普通の店の PosItemIcons と同じ絵で、位置だけ上にある（2026-12-19 の実画面から）
+DETAIL_ICON_XYWH = (980, 608, 28, 24)
 ROW_ICON_HEIGHT = 30
 ROW_MERGE_PIXELS = 25
 LIVE_MODE_SCALE = {
@@ -57,6 +59,8 @@ class MerchantList:
     price_kind: str
     rows: tuple[MerchantRow, ...] = field(default_factory=tuple)
     selected_color: str | None = None
+    icon_category: str | None = None
+    icon_category_score: float = 0.0
 
 
 def _ocr_texts(engine, crop):
@@ -108,6 +112,10 @@ def _is_selected_row(screen, list_xywh, center_y, scale):
     r, g, b = pixels[:, 0], pixels[:, 1], pixels[:, 2]
     yellow = (r > 190) & (g > 150) & (b < 120)
     return bool(yellow.mean() > 0.25)
+
+
+def merchant_detail_icon_xywh(live_mode=None):
+    return _scaled(DETAIL_ICON_XYWH, LIVE_MODE_SCALE[normalize_live_exploration_mode(live_mode)])
 
 
 def _detail_name_color(screen, scale):
