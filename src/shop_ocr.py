@@ -7,6 +7,7 @@ from pathlib import Path
 from src.define import DetectOnShop, PosItemIcons, PosMyItemPrice, PosShopItemPrice, crop_for_ocr
 from src.dungeon_ocr import normalize_ocr_text
 from src.identification_book import IdentificationBook, read_book
+from src.merchant_ocr import MerchantList, read_merchant
 from src.logger import get_logger
 
 
@@ -93,10 +94,14 @@ class ShopOcrReader:
     def _debug_mode(self) -> bool:
         return bool(getattr(self.config, "debug_mode", False))
 
-    def read(self, screen, live_mode=None) -> ShopPriceResult | IdentificationBook | None:
+    def read(self, screen, live_mode=None) -> ShopPriceResult | IdentificationBook | MerchantList | None:
         if screen is None:
             logger.info("店OCR: screen is None")
             return None
+
+        merchant = read_merchant(screen, self._engine(), extract_price)
+        if merchant is not None:
+            return merchant
 
         book = read_book(screen, live_mode, self._engine, self._book_cache)
         if book is not None:

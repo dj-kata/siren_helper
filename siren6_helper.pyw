@@ -130,6 +130,7 @@ from src.obs_websocket_manager import OBSWebSocketManager
 startup_trace("imported src.obs_websocket_manager")
 from src.identification_book import IdentificationBook, capture_book_frame
 from src.shop_ocr import ShopOcrReader, is_cut_price
+from src.merchant_ocr import MerchantList
 startup_trace("imported src.shop_ocr")
 from src.status_ocr import StatusOcrReader
 startup_trace("imported src.status_ocr")
@@ -215,6 +216,7 @@ ITEM_CATEGORY_LABELS = {
     "tate": "盾",
     "shokuryo": "食料",
     "momoman": "桃まん",
+    "merchant": "ナゾの行商人",
 }
 # 識別の対象外で、名前で分かる道具。食料・桃まんは値段で呪い・祝福だけ出し、矢・石は何も出さない
 STATE_ONLY_ITEM_CATEGORIES = ("shokuryo", "momoman")
@@ -3050,6 +3052,9 @@ class MainWindow(MainWindowUI):
         self.manpuku_warning_status_message = ""
 
     def handle_shop_ocr_result(self, result):
+        if isinstance(result, MerchantList):
+            self.apply_merchant_list(result)
+            return
         if isinstance(result, IdentificationBook):
             self.hide_shop_price_state()
             self.last_shop_result_signature = None
@@ -3243,6 +3248,52 @@ class MainWindow(MainWindowUI):
                 f"店OCR候補なし: {category_label} {price_label}{result.price}",
                 5000,
             )
+
+    def apply_merchant_list(self, merchant):
+        """ナゾの行商人の一覧の全行に、補正値・呪い・候補を出す。識別済みの印は付けない。"""
+        signature = ("merchant", merchant.price_kind, merchant.rows, self.item_identification_revision)
+        if signature == self.last_shop_result_signature:
+            if self.shop_price_visible:
+                self.last_shop_price_visible_time = time.monotonic()
+            return
+        self.last_shop_result_signature = signature
+
+        candidates = []
+        summaries = []
+        for row in merchant.rows:
+            if row.price is None:
+                continue
+            exact = self.find_item_by_name(row.name)
+            if exact:
+                category, item = exact
+                if row.blue_icon:
+                    # 神器の値段の決まりはまだ確かめられていない（2026-12-19 青神器おにおおかみ+5 が買値 3,200）
+                    candidates.append((item, "（青神器）", ""))
+                    summaries.append(f"{item.name}=青神器")
+                    continue
+                found = self.find_item_price_candidates(item, row.price, merchant.price_kind)
+                if not found and category not in ("buki", "tate"):
+                    found = [(item, "", "")]
+                candidates.extend(found)
+                summaries.append("/".join(self.format_shop_candidate(c) for c in found) or f"{item.name}=値段が合わない")
+                continue
+            category = self.detect_shop_item_category(row.name)
+            if category and category not in ("buki", "tate"):
+                found = self.find_shop_price_candidates(category, row.price, merchant.price_kind)
+                candidates.extend(found)
+                summaries.append(f"{row.name}->" + ("/".join(self.format_shop_candidate(c) for c in found) or "候補なし"))
+        logger.info("行商人: kind=%s 結果=%s", merchant.price_kind, summaries)
+        if not candidates:
+            self.hide_shop_price_state()
+            return
+        result = SimpleNamespace(
+            item_text="ナゾの行商人",
+            price=None,
+            price_kind=merchant.price_kind,
+            raw_texts=[row.name for row in merchant.rows],
+        )
+        self.broadcast_shop_price_state(result, "merchant", candidates)
+        self.show_shop_status_message("行商人: " + "、".join(summaries), 15000)
 
     def non_target_items(self):
         """識別の対象外の道具（食料・桃まん・矢・石）を、名前の正規化 -> (分類, 名前, 買値, 売値) で返す。"""
