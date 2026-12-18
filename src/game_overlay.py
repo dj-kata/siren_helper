@@ -148,12 +148,20 @@ class OverlayWindow(QWidget):
         if sys.platform != "win32":
             self.setGeometry(*rect)
         else:
+            if not self.isVisible():
+                # 表示前の窓は devicePixelRatioF() が 1.0 を返す。そのまま論理座標で resize すると
+                # 画面の拡大率 150% で 1.5 倍に広がる（2026-12-19 実測）。先に置いてから倍率を読む
+                self.show()
+                self._set_window_pos(rect)
             dpr = self.devicePixelRatioF()
             self.resize(
                 max(1, round(rect[2] / dpr)),
                 max(1, round(rect[3] / dpr)),
             )
         self.show()
+        self._set_window_pos(rect)
+
+    def _set_window_pos(self, rect):
         if sys.platform == "win32":
             set_pos = ctypes.windll.user32.SetWindowPos
             set_pos.argtypes = (
@@ -340,6 +348,9 @@ class ShopPriceOverlayWindow(OverlayWindow):
             max(20, (available_height - gap * (rows - 1)) / rows),
             max(28, self.height() * 0.18),
         )
+        if columns == 1:
+            # 行商人は行が多いので、枠に全行が収まる高さにする（小さい表示でも最後の行を切らない）
+            card_height = max(1, (available_height - gap * (rows - 1)) / rows)
 
         for index, candidate in enumerate(candidates[: columns * rows]):
             row, column = divmod(index, columns)
@@ -561,6 +572,8 @@ class GameOverlay:
                 self.shop_window.present(scaled_right_anchored_rect(shop_rect, bbox))
         elif self.shop_window is not None:
             self.shop_window.hide()
+
+        self._apply_capture_exclusion()
 
         if self.config.game_overlay_alerts_enabled and alert_messages:
             if self.warning_window is None:
