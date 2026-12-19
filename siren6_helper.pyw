@@ -3315,18 +3315,22 @@ class MainWindow(MainWindowUI):
     def merchant_row_entry(self, row, price_kind, name_color=None, icon_category=None):
         """行商人の1行を、表示用の (道具, "", "") にまとめる。出さない行は None。
 
-        name_color が yellow（未識別）・green（自分で名前を付けた）の時は、名前が本物の道具名と同じでも
-        識別済みとは扱わない（武器・盾は名前が本物なので除く）。
+        name_color が green（自分で名前を付けた）の時は、名前が本物の道具名と同じでも
+        その道具とは扱わない（武器・盾は名前が本物なので除く）。
+        yellow の名前は、本物の道具名と同じならその道具として値段を当てる（2026-12-19 ワクワクもののけ道の
+        行商人で、黄色い「命の草 500」「ちからの草 700」「混乱草 売値25」「土塊の杖[?] 1300」が全部その道具自身の値段と
+        合った。黄色でも本物の名前ならその道具で、未識別の偽の名前〔こうはくの草 等〕は本物の名前と一致しない）。
         """
         entry = self.merchant_text_entry
         unidentified = name_color in ("yellow", "green")
+        named = name_color == "green"
 
         exact = self.find_item_by_name(row.name)
-        if exact and unidentified and exact[0] not in ("buki", "tate"):
+        if exact and named and exact[0] not in ("buki", "tate"):
             exact = None
         if not exact:
-            # 食料・矢は最初から識別済みなので、黄・緑の名前（未識別）は当てない
-            other = None if unidentified else self.find_non_target_item(row.name)
+            # 食料・矢は最初から識別済みなので、自分で名前を付けた物（緑）は当てない
+            other = None if named else self.find_non_target_item(row.name)
             if other:
                 category, name, buy, sell = other
                 base = buy if price_kind == "buy" else sell
