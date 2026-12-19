@@ -3115,6 +3115,11 @@ class MainWindow(MainWindowUI):
 
     def apply_shop_price_result(self, result):
         exact = self.find_item_by_name(result.item_text)
+        # 緑の名前は自分で付けた名前（未識別）。本物の道具名と同じでも、その道具として識別済みにしない（武器・盾は除く）
+        named = getattr(result, "name_color", None) == "green"
+        if exact and named and exact[0] not in ("buki", "tate"):
+            logger.info("店OCR: 名前を付けた道具なので識別済みにしない ocr=%r price=%s", result.item_text, result.price)
+            exact = None
         if exact:
             category, item = exact
             if result.price is not None:
@@ -3173,7 +3178,7 @@ class MainWindow(MainWindowUI):
             self.show_shop_status_message(f"OCR識別済: {item.name}", 4000)
             return
 
-        if self.apply_non_target_item(result):
+        if not named and self.apply_non_target_item(result):
             return
 
         if result.price is None:
@@ -3199,7 +3204,8 @@ class MainWindow(MainWindowUI):
 
         text_category = self.detect_shop_item_category(result.item_text)
         icon_category = getattr(result, "category_hint", None)
-        category = text_category or icon_category
+        # 自分で付けた名前は種類の手がかりにならないことがある（未識別の巻物に「壺増大」と付ける等）ので、アイコンを先に使う
+        category = (icon_category or text_category) if named else (text_category or icon_category)
         if not category:
             logger.info(
                 "店OCR: 種別判定失敗 ocr=%r normalized=%r price=%s kind=%s icon_category=%s icon_score=%.4f",

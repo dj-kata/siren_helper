@@ -37,6 +37,8 @@ class ShopPriceResult:
     has_detail_text: bool = True
     category_hint: str | None = None
     category_hint_score: float = 0.0
+    # 説明欄の名前の色: white / yellow / green（自分で名前を付けた未識別の道具）/ None
+    name_color: str | None = None
 
 
 def normalize_price_text(text: str) -> str:
@@ -94,6 +96,7 @@ class ShopOcrReader:
         self._book_cache = {}
         self._category_templates = None
         self._digit_sample_prices = set()
+        self._last_crops = {}
 
     def _debug_mode(self) -> bool:
         return bool(getattr(self.config, "debug_mode", False))
@@ -129,6 +132,9 @@ class ShopOcrReader:
 
         my_texts = self._read_crop(screen, PosMyItemPrice.get(live_mode), "PosMyItemPrice")
         logger.info("店OCR: 手持ち欄 text_count=%s", len(my_texts))
+        name_color = self._text_color("PosMyItemPrice", my_texts[0].box) if my_texts else None
+        if name_color:
+            logger.info("店OCR: 説明欄の名前の色=%s item=%r", name_color, my_texts[0].text)
         if len(my_texts) >= 2:
             price = self._digit_price(screen, PosMyItemPrice.get(live_mode))
             if price is None:
@@ -150,6 +156,7 @@ class ShopOcrReader:
                     has_detail_text=has_detail_text,
                     category_hint=category_hint,
                     category_hint_score=category_hint_score,
+                    name_color=name_color,
                 )
             logger.info("店OCR: 手持ち欄の価格抽出失敗 raw=%s", tuple(text.text for text in my_texts))
             if is_cut_price(my_texts[-1].text) and can_use_name_only_identification(my_texts[0].text):
@@ -162,6 +169,7 @@ class ShopOcrReader:
                     has_detail_text=has_detail_text,
                     category_hint=category_hint,
                     category_hint_score=category_hint_score,
+                    name_color=name_color,
                 )
 
         if len(my_texts) != 1:
@@ -188,6 +196,7 @@ class ShopOcrReader:
                     has_detail_text=has_detail_text,
                     category_hint=category_hint,
                     category_hint_score=category_hint_score,
+                    name_color=name_color,
                 )
             return None
 
@@ -212,6 +221,7 @@ class ShopOcrReader:
                     has_detail_text=has_detail_text,
                     category_hint=category_hint,
                     category_hint_score=category_hint_score,
+                    name_color=name_color,
                 )
             return None
         item_text = detail_item_text or shop_texts[0].text
@@ -230,6 +240,7 @@ class ShopOcrReader:
             has_detail_text=has_detail_text,
             category_hint=category_hint,
             category_hint_score=category_hint_score,
+            name_color=name_color,
         )
 
     def has_shop_buy_message(self, screen, live_mode=None) -> bool:
@@ -302,6 +313,7 @@ class ShopOcrReader:
 
         crop_box, crop = crop_for_ocr(screen, crop_xywh)
         self._save_debug_crop(label, crop)
+        self._last_crops[label] = crop
         image = cv2.cvtColor(np.array(crop), cv2.COLOR_RGB2BGR)
         result = self._engine().ocr(image, cls=False)
         texts = []
@@ -326,6 +338,35 @@ class ShopOcrReader:
             tuple(text.box for text in texts),
         )
         return texts
+
+    def _text_color(self, label, box):
+        """_read_crop で読んだ文字の枠の中の色: white / yellow / green / None。
+
+        名前を付けた未識別の道具は名前が緑で出る。緑の名前を本物の道具と取り違えて識別済みにしないために使う
+        （2026-12-19 名付けた「道具感知の腕輪」を持ち物の説明欄で読み、識別済みにしていた）。
+        """
+        import numpy as np
+
+        crop = self._last_crops.get(label)
+        if crop is None or box is None:
+            return None
+        try:
+            xs = [point[0] for point in box]
+            ys = [point[1] for point in box]
+            area = crop.crop((max(0, int(min(xs))), max(0, int(min(ys))), int(max(xs)) + 1, int(max(ys)) + 1))
+        except Exception:
+            return None
+        pixels = np.asarray(area.convert("RGB"), dtype=np.int16).reshape(-1, 3)
+        if not len(pixels):
+            return None
+        r, g, b = pixels[:, 0], pixels[:, 1], pixels[:, 2]
+        counts = {
+            "white": int(((r > 200) & (g > 200) & (b > 200)).sum()),
+            "yellow": int(((r > 200) & (g > 190) & (b < 150)).sum()),
+            "green": int(((g > 150) & (g > r + 40)).sum()),
+        }
+        color, count = max(counts.items(), key=lambda item: item[1])
+        return color if count >= 50 else None
 
     def detect_item_category(self, screen, live_mode=None, icon_crop_xywh=None) -> tuple[str | None, float]:
         import numpy as np
