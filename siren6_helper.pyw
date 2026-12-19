@@ -3115,11 +3115,14 @@ class MainWindow(MainWindowUI):
 
     def apply_shop_price_result(self, result):
         exact = self.find_item_by_name(result.item_text)
-        # 緑の名前は自分で付けた名前（未識別）。本物の道具名と同じでも、その道具として扱わない
-        # （武器・盾は未識別でも本物の名前で出るので緑にならない。付けた名前が武器名でも武器として扱わない）
+        # 緑の名前は、自分で名前を付けた未識別の道具か、装備している道具（2026-12-19 装備中のバトルカウンター・道具感知の腕輪も緑）。
+        # 名前だけでは本物か分からないので識別済みにせず、値段の候補にその名前の道具も入れる。
+        # 武器・盾は名前が本物なので今までどおり（装備中の武器・盾の値段の候補を出すため）
         named = getattr(result, "name_color", None) == "green"
-        if exact and named:
-            logger.info("店OCR: 名前を付けた道具なので識別済みにしない ocr=%r price=%s", result.item_text, result.price)
+        named_item = None
+        if exact and named and exact[0] not in ("buki", "tate"):
+            logger.info("店OCR: 緑の名前なので識別済みにしない ocr=%r price=%s", result.item_text, result.price)
+            named_item = exact[1]
             exact = None
         if exact:
             category, item = exact
@@ -3235,6 +3238,7 @@ class MainWindow(MainWindowUI):
             self.hide_shop_price_state()
             return
         candidates = self.find_shop_price_candidates(category, result.price, result.price_kind)
+        candidates = self.add_named_item_candidates(candidates, named_item, category, result.price, result.price_kind)
         self.remember_shop_price_candidates(result, category, candidates)
         self.broadcast_shop_price_state(result, category, candidates)
         logger.info(
@@ -3333,7 +3337,9 @@ class MainWindow(MainWindowUI):
         named = name_color == "green"
 
         exact = self.find_item_by_name(row.name)
+        named_item = None
         if exact and named and exact[0] not in ("buki", "tate"):
+            named_item = exact[1]
             exact = None
         if not exact:
             # 食料・矢は最初から識別済みなので、自分で名前を付けた物（緑）は当てない
@@ -3357,6 +3363,7 @@ class MainWindow(MainWindowUI):
                 return None
             if category:
                 found = self.find_shop_price_candidates(category, row.price, price_kind)
+                found = self.add_named_item_candidates(found, named_item, category, row.price, price_kind)
             elif unidentified:
                 # 名前から種類が分からない（自分で名前を付けた等）時は、全部の種類から値段で探す
                 found = [
@@ -3365,6 +3372,8 @@ class MainWindow(MainWindowUI):
                     if target not in ("buki", "tate")
                     for candidate in self.find_shop_price_candidates(target, row.price, price_kind)
                 ]
+                if named_item is not None:
+                    found = self.add_named_item_candidates(found, named_item, named_item.category.name, row.price, price_kind)
                 category = "merchant"
             else:
                 return None
@@ -3814,6 +3823,17 @@ class MainWindow(MainWindowUI):
         item, _detail, price_state = candidate
         price_state_text = f"({price_state})" if price_state else ""
         return f"{item.name}{price_state_text}"
+
+    def add_named_item_candidates(self, candidates, named_item, category, price, price_kind):
+        """緑の名前（名前を付けた・装備中）の道具が識別済みで候補から外れていても、値段が合えば候補に入れる。"""
+        if named_item is None or price is None or named_item.category.name != category:
+            return candidates
+        extra = [
+            candidate
+            for candidate in self.find_item_price_candidates(named_item, price, price_kind)
+            if candidate not in candidates
+        ]
+        return self.sort_shop_price_candidates(list(candidates) + extra) if extra else candidates
 
     def find_item_price_candidates(self, item, price, price_kind):
         candidates = []
