@@ -3115,9 +3115,10 @@ class MainWindow(MainWindowUI):
 
     def apply_shop_price_result(self, result):
         exact = self.find_item_by_name(result.item_text)
-        # 緑の名前は自分で付けた名前（未識別）。本物の道具名と同じでも、その道具として識別済みにしない（武器・盾は除く）
+        # 緑の名前は自分で付けた名前（未識別）。本物の道具名と同じでも、その道具として扱わない
+        # （武器・盾は未識別でも本物の名前で出るので緑にならない。付けた名前が武器名でも武器として扱わない）
         named = getattr(result, "name_color", None) == "green"
-        if exact and named and exact[0] not in ("buki", "tate"):
+        if exact and named:
             logger.info("店OCR: 名前を付けた道具なので識別済みにしない ocr=%r price=%s", result.item_text, result.price)
             exact = None
         if exact:
