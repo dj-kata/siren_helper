@@ -114,6 +114,14 @@ class ShopPriceTest(unittest.TestCase):
         self.assertEqual(self.shown, [("buki", ["ドレインバスター+0"])])
         self.window.hide_shop_price_state.assert_not_called()
 
+    def test_candidates_stay_visible_right_after_item_is_identified(self):
+        # 未識別の道具は最初の読みで識別済みになり、判定の記録が作り直される
+        del self.window.touch_item_identification_state
+        for price in ("3,500", ",500", "3,500"):
+            self.window.handle_shop_ocr_result(read_shop(("値切りの腕輪", price), my_texts=("値切りの腕輪",)))
+            self.assertTrue(self.window.shop_price_visible, price)
+        self.assertEqual(self.shown, [("udewa", ["値切りの腕輪"])])
+
     def test_missing_digits_of_another_item_hide_candidates(self):
         self.window.handle_shop_ocr_result(read_shop(("ドレインバスター", "3,600")))
         self.window.handle_shop_ocr_result(read_shop(("見切りの盾", ",600"), my_texts=("見切りの盾",)))

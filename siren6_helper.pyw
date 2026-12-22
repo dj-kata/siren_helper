@@ -3105,6 +3105,9 @@ class MainWindow(MainWindowUI):
             result.raw_texts,
         )
         self.apply_shop_price_result(result)
+        if self.last_shop_result_signature is None and self.shop_price_visible:
+            # 今の結果で道具を識別済みにすると判定の記録が消える。表示中なら残し、次の桁欠けや同じ読みで出し直さない
+            self.last_shop_result_signature = (*signature[:-1], self.item_identification_revision)
 
     def apply_shop_price_result(self, result):
         exact = self.find_item_by_name(result.item_text, allow_partial=False)
