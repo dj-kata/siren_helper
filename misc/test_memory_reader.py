@@ -1,0 +1,226 @@
+"""src/memory_reader.py の試験。ゲームは使わず、偽のメモリ（アドレス→バイト列）で確かめる。
+
+壊して試す: ゲームが無い・版が違う・途中で変わった・一覧が閉じている・行番号が範囲外・未識別の正体を渡さない。
+実行: .venv-win/Scripts/python.exe -m unittest misc.test_memory_reader
+"""
+
+import struct
+import unittest
+
+from src.memory_reader import InventoryView, MemoryReadError, ShirenMemoryReader
+
+PROFILE = {
+    "game_assembly_sha256": "x",
+    "typeinfo": {"GeneralToolbox": 0x100, "dsj_GeneralScreen": 0x200, "ItemBag": 0x300},
+    "il2cpp": {"static_fields": 0xB8, "class_name": 0x10},
+    "registry": {"instances": 0x08, "entry_size": 24, "item_manager_class": "ItemManagerSingleton"},
+    "item_manager": {"items": 0x20, "kinds": 0x60},
+    "kind_info": {"fake_name_id": 0x10, "display_name": 0x18, "identified_id": 0x20},
+    "item": {"id": 0x10, "coord": 0x28, "base": 0x3C, "value": 0x40},
+    "screen": {"submenu": [0x98, 0x60, 0x40, 0x28], "list": [0x98, 0x60, 0x10]},
+    "list": {"closed_flag": 0x28, "index": 0x70, "rows": 0xB8, "row_item": 0x40},
+    "item_classes": {"ItemWand": "tue", "ItemBracelet": "udewa"},
+}
+BASE = 0x10_0000_0000
+WAND_ID, RING_ID = 201393262, 712966458
+
+
+class FakeMemory:
+    def __init__(self):
+        self.mem = {}
+        self.next = 0x20_0000_0000
+
+    def alloc(self, size=0x200):
+        address = self.next
+        self.next += 0x1000
+        self.mem[address] = bytearray(size)
+        return address
+
+    def put(self, address, fmt, *values):
+        for start, buf in self.mem.items():
+            if start <= address < start + len(buf):
+                struct.pack_into(fmt, buf, address - start, *values)
+                return
+        raise KeyError(hex(address))
+
+    def read(self, address, size):
+        for start, buf in self.mem.items():
+            if start <= address and address + size <= start + len(buf):
+                return bytes(buf[address - start: address - start + size])
+        return None
+
+
+def build(identified_ring=False, ring_name="", closed=0, index=0, rows=2):
+    m = FakeMemory()
+    m.mem[BASE] = bytearray(0x400)
+
+    def klass(name):
+        k = m.alloc()
+        n = m.alloc(64)
+        m.put(n, f"{len(name)}s", name.encode())
+        m.put(k + 0x10, "<Q", n)
+        return k
+
+    def string(text):
+        s = m.alloc(0x100)
+        data = text.encode("utf-16-le")
+        m.put(s + 0x10, "<i", len(text))
+        m.put(s + 0x14, f"{len(data)}s", data)
+        return s
+
+    # GeneralToolbox の登録簿 → ItemManagerSingleton
+    manager = m.alloc()
+    m.put(manager, "<Q", klass("ItemManagerSingleton"))
+    entries = m.alloc()
+    m.put(entries + 0x20, "<iiQQ", 1, -1, 0, manager)
+    table = m.alloc()
+    m.put(table + 0x18, "<Q", entries)
+    m.put(table + 0x20, "<i", 1)
+    statics_gt = m.alloc()
+    m.put(statics_gt + 0x08, "<Q", table)
+    k_gt = m.alloc()
+    m.put(k_gt + 0xB8, "<Q", statics_gt)
+    m.put(BASE + 0x100, "<Q", k_gt)
+
+    # 道具番号ごとの表
+    def kind(item_id, identified, name):
+        info = m.alloc()
+        m.put(info + 0x20, "<I", item_id if identified else 0)
+        if name:
+            m.put(info + 0x18, "<Q", string(name))
+        return info
+
+    kind_entries = m.alloc()
+    m.put(kind_entries + 0x20, "<iiIiQ", 1, -1, WAND_ID, 0, kind(WAND_ID, True, ""))
+    m.put(kind_entries + 0x38, "<iiIiQ", 1, -1, RING_ID, 0, kind(RING_ID, identified_ring, ring_name))
+    kinds = m.alloc()
+    m.put(kinds + 0x18, "<Q", kind_entries)
+    m.put(kinds + 0x20, "<i", 2)
+    m.put(manager + 0x60, "<Q", kinds)
+
+    # 道具
+    def item(cls, item_id, value):
+        obj = m.alloc()
+        m.put(obj, "<Q", klass(cls))
+        m.put(obj + 0x10, "<I", item_id)
+        m.put(obj + 0x40, "<i", value)
+        return obj
+
+    wand = item("ItemWand", WAND_ID, 6)
+    ring = item("ItemBracelet", RING_ID, 0)
+
+    # 画面 → 一覧
+    row_array = m.alloc()
+    m.put(row_array + 0x18, "<i", rows)
+    for i, obj in enumerate([wand, ring][:rows]):
+        row = m.alloc()
+        m.put(row + 0x40, "<Q", obj)
+        m.put(row_array + 0x20 + 8 * i, "<Q", row)
+    listing = m.alloc()
+    m.put(listing + 0x28, "<i", closed)
+    m.put(listing + 0x70, "<i", index)
+    m.put(listing + 0xB8, "<Q", row_array)
+    m.listing = listing
+    ewu = m.alloc()
+    m.put(ewu + 0x10, "<Q", listing)
+    eul = m.alloc()
+    m.put(eul + 0x60, "<Q", ewu)
+    screen = m.alloc()
+    m.put(screen + 0x98, "<Q", eul)
+    statics_s = m.alloc()
+    m.put(statics_s, "<Q", screen)
+    k_s = m.alloc()
+    m.put(k_s + 0xB8, "<Q", statics_s)
+    m.put(BASE + 0x200, "<Q", k_s)
+    return m
+
+
+class FakeReader(ShirenMemoryReader):
+    def __init__(self, memory, names=None):
+        self._names = names or {str(WAND_ID): "土塊の杖", str(RING_ID): "毒消しの腕輪"}
+        self._profiles = [PROFILE]
+        self._profile = PROFILE
+        self._base = BASE
+        self._memory = memory
+        self._class_names = {}
+        self.attach_error = None
+        self.flip = None
+
+    def _attach(self):
+        if self.attach_error:
+            raise MemoryReadError(self.attach_error)
+
+    def _read(self, address, size):
+        if not address or address < 0x10000:
+            return None
+        if self.flip:
+            self.flip()
+        return self._memory.read(address, size)
+
+
+class MemoryReaderTest(unittest.TestCase):
+    def test_identified_cursor(self):
+        view = FakeReader(build(index=0)).read_inventory_view()
+        self.assertTrue(view.list_open)
+        self.assertEqual(view.cursor.display_name, "土塊の杖")
+        self.assertEqual(view.cursor.category, "tue")
+        self.assertEqual(view.cursor.value, 6)
+
+    def test_unidentified_hides_true_identity(self):
+        view = FakeReader(build(index=1, identified_ring=False)).read_inventory_view()
+        self.assertFalse(view.cursor.identified)
+        self.assertIsNone(view.cursor.display_name)
+        self.assertIsNone(view.cursor.value)
+        self.assertNotIn("毒消し", repr(view))
+
+    def test_named_unidentified_shows_only_given_name(self):
+        view = FakeReader(build(index=1, identified_ring=False, ring_name="忍び足or毒消し")).read_inventory_view()
+        self.assertEqual(view.cursor.display_name, "忍び足or毒消し")
+        self.assertTrue(view.cursor.named)
+        self.assertIsNone(view.cursor.value)
+
+    def test_closed_list_has_no_cursor(self):
+        view = FakeReader(build(closed=1)).read_inventory_view()
+        self.assertEqual(view, InventoryView(list_open=False, cursor=None, submenu=None))
+
+    def test_index_out_of_range(self):
+        view = FakeReader(build(index=5, rows=2)).read_inventory_view()
+        self.assertIsNone(view.cursor)
+
+    def test_game_not_running(self):
+        reader = FakeReader(build())
+        reader.attach_error = "ゲームが動いていない"
+        with self.assertRaises(MemoryReadError):
+            reader.read_inventory_view()
+
+    def test_version_mismatch(self):
+        reader = FakeReader(build())
+        reader.attach_error = "ゲームの版が読み方の表に無い（更新された可能性）"
+        with self.assertRaises(MemoryReadError):
+            reader.read_inventory_view()
+
+    def test_changed_between_reads(self):
+        memory = build(index=0)
+        reader = FakeReader(memory)
+        listing_index = memory.listing + 0x70
+        original = reader._read_once
+
+        def read_once_then_move():
+            # 1 回目を読み終えた直後に、カーソルを 0 → 1 に動かす（2 回目と食い違う）
+            view = original()
+            memory.put(listing_index, "<i", 1)
+            return view
+
+        reader._read_once = read_once_then_move
+        with self.assertRaises(MemoryReadError):
+            reader.read_inventory_view()
+
+    def test_missing_screen_root(self):
+        memory = build()
+        memory.put(BASE + 0x200, "<Q", 0)
+        with self.assertRaises(MemoryReadError):
+            FakeReader(memory).read_inventory_view()
+
+
+if __name__ == "__main__":
+    unittest.main()

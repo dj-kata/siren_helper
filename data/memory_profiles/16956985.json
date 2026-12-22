@@ -1,0 +1,69 @@
+{
+ "build_id": 16956985,
+ "version": "2.2.3",
+ "game_assembly_sha256": "8e50947f6e0b47faa652e75a8dc65b10b209dc14ffee0d8fb21b220c0cab36a2",
+ "typeinfo": {
+  "GeneralToolbox": 70854896,
+  "dsj_GeneralScreen": 70797520,
+  "ItemBag": 70961008
+ },
+ "il2cpp": {
+  "static_fields": 184,
+  "class_name": 16
+ },
+ "registry": {
+  "instances": 8,
+  "entry_size": 24,
+  "item_manager_class": "ItemManagerSingleton"
+ },
+ "item_manager": {
+  "items": 32,
+  "kinds": 96
+ },
+ "kind_info": {
+  "fake_name_id": 16,
+  "display_name": 24,
+  "identified_id": 32
+ },
+ "item": {
+  "id": 16,
+  "coord": 40,
+  "base": 60,
+  "value": 64
+ },
+ "screen": {
+  "submenu": [
+   152,
+   96,
+   64,
+   40
+  ],
+  "list": [
+   152,
+   96,
+   16
+  ]
+ },
+ "list": {
+  "closed_flag": 40,
+  "index": 112,
+  "rows": 184,
+  "row_item": 64
+ },
+ "item_classes": {
+  "ItemWeapon": "buki",
+  "ItemShield": "tate",
+  "ItemBracelet": "udewa",
+  "ItemGrass": "kusa",
+  "ItemScroll": "makimono",
+  "ItemWand": "tue",
+  "ItemPot": "tubo",
+  "ItemAroma": "okou",
+  "ItemArrow": "ya_ishi",
+  "ItemStone": "ya_ishi",
+  "ItemFood": "food",
+  "ItemMomoman": "momoman",
+  "ItemOther": "other",
+  "ItemGitan": "gitan"
+ }
+}

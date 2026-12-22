@@ -1,0 +1,306 @@
+"""シレン6（Steam 版）の持ち物の一覧を、ゲームのメモリから読む（試験中・読むだけ）。
+
+書き換え・注入はしない（OpenProcess は読み取りと状態照会の権限だけ）。読み方は版ごとの表
+data/memory_profiles/<ビルドID>.json にあり、GameAssembly.dll のハッシュが表と合う時だけ読む。
+
+画面に見えている物だけを返す:
+- 一覧が開いている時の、カーソルを当てた道具（と、サブメニューを開いた道具）
+- 道具の表示名は、識別済みなら本当の名前、名前を付けた物は付けた名前、未識別で名前なしは None
+- 未識別の道具の本当の道具番号・正体は返さない（呼び出し側の候補計算に渡らないように、ここで落とす）
+
+読み方の調べた記録は C:/claude-workspace/siren/knowledge/memory-read/findings.md（このプロジェクトの外）。
+"""
+
+from __future__ import annotations
+
+import ctypes
+import ctypes.wintypes as wt
+import hashlib
+import json
+import struct
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PROFILE_DIR = ROOT / "data" / "memory_profiles"
+NAMES_PATH = ROOT / "data" / "memory_item_names.json"
+EXE_NAME = "ShirenTheWanderer6.exe"
+MODULE_NAME = "GameAssembly.dll"
+
+PROCESS_VM_READ = 0x0010
+PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+SYNCHRONIZE = 0x00100000
+TH32CS_SNAPPROCESS = 0x2
+TH32CS_SNAPMODULE = 0x8
+TH32CS_SNAPMODULE32 = 0x10
+WAIT_TIMEOUT = 0x102
+INVALID_HANDLE = ctypes.c_void_p(-1).value
+
+
+@dataclass(frozen=True)
+class VisibleItem:
+    """画面に見えている道具。category は helper の種類名（buki・tate・udewa・kusa・makimono・tue・tubo・okou など）。"""
+
+    category: str | None
+    display_name: str | None  # 識別済み: 本当の名前／名前を付けた: 付けた名前／未識別で名前なし: None
+    identified: bool
+    named: bool
+    value: int | None  # 識別済みの時だけ: 強化値・本数・杖の残り回数（未識別は None）
+
+
+@dataclass(frozen=True)
+class InventoryView:
+    list_open: bool
+    cursor: VisibleItem | None
+    submenu: VisibleItem | None
+
+
+class MemoryReadError(RuntimeError):
+    """読めない理由（ゲームが無い・版が違う・起点に届かない）。呼び出し側は候補を出さずに理由を出す。"""
+
+
+class _Kernel:
+    def __init__(self):
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.OpenProcess.restype = wt.HANDLE
+        k32.CreateToolhelp32Snapshot.restype = wt.HANDLE
+        k32.ReadProcessMemory.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
+        k32.WaitForSingleObject.argtypes = [wt.HANDLE, wt.DWORD]
+        self.k32 = k32
+
+
+class _ProcessEntry(ctypes.Structure):
+    _fields_ = [
+        ("dwSize", wt.DWORD), ("cntUsage", wt.DWORD), ("th32ProcessID", wt.DWORD),
+        ("th32DefaultHeapID", ctypes.c_void_p), ("th32ModuleID", wt.DWORD), ("cntThreads", wt.DWORD),
+        ("th32ParentProcessID", wt.DWORD), ("pcPriClassBase", ctypes.c_long), ("dwFlags", wt.DWORD),
+        ("szExeFile", wt.WCHAR * 260),
+    ]
+
+
+class _ModuleEntry(ctypes.Structure):
+    _fields_ = [
+        ("dwSize", wt.DWORD), ("th32ModuleID", wt.DWORD), ("th32ProcessID", wt.DWORD),
+        ("GlblcntUsage", wt.DWORD), ("ProccntUsage", wt.DWORD), ("modBaseAddr", ctypes.c_void_p),
+        ("modBaseSize", wt.DWORD), ("hModule", wt.HMODULE), ("szModule", wt.WCHAR * 256),
+        ("szExePath", wt.WCHAR * 260),
+    ]
+
+
+class ShirenMemoryReader:
+    """ゲームのプロセスを1回開いて使い回す。ゲームが終わったら閉じて、次の呼び出しで開き直す。"""
+
+    def __init__(self, profile_dir: Path = PROFILE_DIR, names_path: Path = NAMES_PATH):
+        self._kernel = _Kernel().k32
+        self._profiles = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(profile_dir.glob("*.json"))]
+        self._names = json.loads(names_path.read_text(encoding="utf-8")) if names_path.exists() else {}
+        self._handle = None
+        self._pid = None
+        self._base = None
+        self._profile = None
+        self._class_names: dict[int, str] = {}
+
+    # --- プロセス ---------------------------------------------------------------
+
+    def close(self):
+        if self._handle:
+            self._kernel.CloseHandle(self._handle)
+        self._handle = self._pid = self._base = self._profile = None
+        self._class_names = {}
+
+    def _alive(self) -> bool:
+        return bool(self._handle) and self._kernel.WaitForSingleObject(self._handle, 0) == WAIT_TIMEOUT
+
+    def _attach(self):
+        if self._alive():
+            return
+        self.close()
+        pid = self._find_pid()
+        if not pid:
+            raise MemoryReadError("ゲームが動いていない")
+        handle = self._kernel.OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, False, pid)
+        if not handle:
+            raise MemoryReadError(f"ゲームを開けない（エラー {ctypes.get_last_error()}）")
+        base, path = self._find_module(pid)
+        if not base:
+            self._kernel.CloseHandle(handle)
+            raise MemoryReadError("GameAssembly.dll が見つからない")
+        digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        profile = next((p for p in self._profiles if p.get("game_assembly_sha256") == digest), None)
+        if profile is None:
+            self._kernel.CloseHandle(handle)
+            raise MemoryReadError("ゲームの版が読み方の表に無い（更新された可能性）")
+        self._handle, self._pid, self._base, self._profile = handle, pid, base, profile
+
+    def _find_pid(self):
+        snap = self._kernel.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
+        if not snap or snap == INVALID_HANDLE:
+            raise MemoryReadError("プロセスの一覧を取れない")
+        entry = _ProcessEntry()
+        entry.dwSize = ctypes.sizeof(entry)
+        try:
+            ok = self._kernel.Process32FirstW(snap, ctypes.byref(entry))
+            while ok:
+                if entry.szExeFile.lower() == EXE_NAME.lower():
+                    return entry.th32ProcessID
+                ok = self._kernel.Process32NextW(snap, ctypes.byref(entry))
+        finally:
+            self._kernel.CloseHandle(snap)
+        return None
+
+    def _find_module(self, pid):
+        snap = self._kernel.CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, pid)
+        if not snap or snap == INVALID_HANDLE:
+            return None, None
+        entry = _ModuleEntry()
+        entry.dwSize = ctypes.sizeof(entry)
+        try:
+            ok = self._kernel.Module32FirstW(snap, ctypes.byref(entry))
+            while ok:
+                if entry.szModule.lower() == MODULE_NAME.lower():
+                    return entry.modBaseAddr, entry.szExePath
+                ok = self._kernel.Module32NextW(snap, ctypes.byref(entry))
+        finally:
+            self._kernel.CloseHandle(snap)
+        return None, None
+
+    # --- 読み取り ---------------------------------------------------------------
+
+    def _read(self, address, size):
+        if not address or address < 0x10000:
+            return None
+        buf = ctypes.create_string_buffer(size)
+        got = ctypes.c_size_t()
+        if not self._kernel.ReadProcessMemory(self._handle, ctypes.c_void_p(address), buf, size, ctypes.byref(got)) or got.value != size:
+            return None
+        return buf.raw
+
+    def _ptr(self, address):
+        raw = self._read(address, 8)
+        return struct.unpack("<Q", raw)[0] if raw else None
+
+    def _i32(self, address):
+        raw = self._read(address, 4)
+        return struct.unpack("<i", raw)[0] if raw else None
+
+    def _follow(self, start, offsets):
+        address = start
+        for offset in offsets:
+            if not address:
+                return None
+            address = self._ptr(address + offset)
+        return address
+
+    def _class_name(self, obj):
+        klass = self._ptr(obj)
+        if not klass:
+            return None
+        if klass not in self._class_names:
+            name_ptr = self._ptr(klass + self._profile["il2cpp"]["class_name"])
+            raw = self._read(name_ptr, 64) if name_ptr else None
+            self._class_names[klass] = raw.split(b"\0")[0].decode("latin-1") if raw else ""
+        return self._class_names[klass] or None
+
+    def _string(self, address):
+        if not address:
+            return None
+        length = self._i32(address + 0x10)
+        if length is None or not 0 <= length <= 64:
+            return None
+        raw = self._read(address + 0x14, length * 2)
+        return raw.decode("utf-16-le", "replace") if raw else None
+
+    def _statics(self, typeinfo_rva):
+        klass = self._ptr(self._base + typeinfo_rva)
+        return self._ptr(klass + self._profile["il2cpp"]["static_fields"]) if klass else None
+
+    def _item_manager(self):
+        registry = self._profile["registry"]
+        statics = self._statics(self._profile["typeinfo"]["GeneralToolbox"])
+        table = self._ptr(statics + registry["instances"]) if statics else None
+        entries = self._ptr(table + 0x18) if table else None
+        count = self._i32(table + 0x20) if table else None
+        if not entries or count is None or not 0 <= count <= 256:
+            return None
+        for index in range(count):
+            raw = self._read(entries + 0x20 + registry["entry_size"] * index, registry["entry_size"])
+            if not raw:
+                continue
+            hash_code, _next, _key, value = struct.unpack("<iiQQ", raw)
+            if hash_code >= 0 and value and self._class_name(value) == registry["item_manager_class"]:
+                return value
+        return None
+
+    def _kind_info(self, manager, item_id):
+        """道具番号ごとの表（識別済みか・付けた名前）。(表示名, 識別済みか, 名前を付けたか) を返す。"""
+        kinds = self._ptr(manager + self._profile["item_manager"]["kinds"]) if manager else None
+        entries = self._ptr(kinds + 0x18) if kinds else None
+        count = self._i32(kinds + 0x20) if kinds else None
+        if not entries or count is None or not 0 <= count <= 4096:
+            return None
+        layout = self._profile["kind_info"]
+        for index in range(count):
+            raw = self._read(entries + 0x20 + 24 * index, 24)
+            if not raw:
+                continue
+            hash_code, _next, key, _pad, value = struct.unpack("<iiIiQ", raw)
+            if hash_code < 0 or key != item_id:
+                continue
+            identified_id = struct.unpack("<I", self._read(value + layout["identified_id"], 4) or b"\0\0\0\0")[0]
+            text = self._string(self._ptr(value + layout["display_name"]))
+            identified = identified_id == item_id
+            return text, identified, bool(text) and not identified
+        # 表に無い道具（食料・矢など、識別の無い物）は識別済みとして扱う
+        return None, True, False
+
+    def _visible(self, manager, item):
+        layout = self._profile["item"]
+        raw = self._read(item, 0x48)
+        if not raw:
+            return None
+        item_id = struct.unpack_from("<I", raw, layout["id"])[0]
+        category = self._profile["item_classes"].get(self._class_name(item) or "")
+        info = self._kind_info(manager, item_id)
+        if info is None:
+            return None
+        text, identified, named = info
+        if identified:
+            name = self._names.get(str(item_id)) or text
+            value = struct.unpack_from("<i", raw, layout["value"])[0]
+        else:
+            # 未識別: 本当の道具番号・名前・値は渡さない
+            name, value = (text if named else None), None
+        return VisibleItem(category=category, display_name=name, identified=identified, named=named, value=value)
+
+    def _read_once(self):
+        screen = self._ptr(self._statics(self._profile["typeinfo"]["dsj_GeneralScreen"]) or 0)
+        if not screen:
+            raise MemoryReadError("画面の起点に届かない")
+        manager = self._item_manager()
+        if not manager:
+            raise MemoryReadError("道具の管理役に届かない")
+        layout = self._profile["list"]
+        listing = self._follow(screen, self._profile["screen"]["list"])
+        closed = self._i32(listing + layout["closed_flag"]) if listing else None
+        list_open = closed == 0
+        cursor = None
+        if list_open:
+            rows = self._ptr(listing + layout["rows"])
+            index = self._i32(listing + layout["index"])
+            size = self._i32(rows + 0x18) if rows else None
+            if rows and index is not None and size is not None and 0 <= index < size:
+                row = self._ptr(rows + 0x20 + 8 * index)
+                item = self._ptr(row + layout["row_item"]) if row else None
+                cursor = self._visible(manager, item) if item else None
+        submenu_item = self._follow(screen, self._profile["screen"]["submenu"])
+        submenu = self._visible(manager, submenu_item) if submenu_item else None
+        return InventoryView(list_open=list_open, cursor=cursor, submenu=submenu)
+
+    def read_inventory_view(self) -> InventoryView:
+        """2 回読んで同じ時だけ返す。途中で変わった時は MemoryReadError（呼び出し側は次の回に読む）。"""
+        self._attach()
+        first = self._read_once()
+        second = self._read_once()
+        if first != second:
+            raise MemoryReadError("読んでいる途中で画面が変わった")
+        return first
