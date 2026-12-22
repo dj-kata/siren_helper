@@ -3155,6 +3155,7 @@ class MainWindow(MainWindowUI):
             result.price_kind,
             result.price,
             getattr(result, "category_hint", None),
+            getattr(result, "name_color", None),
             self.selected_dungeon_key,
             self.item_identification_revision,
         )

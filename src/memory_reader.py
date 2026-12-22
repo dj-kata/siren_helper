@@ -352,7 +352,7 @@ class ShirenMemoryReader:
             return None, None
         shown = "".join(c for c in price_text if not 0xE000 <= ord(c) <= 0xF8FF).strip()
         price = int(shown.replace(",", "")) if re.fullmatch(r"\d{1,3}(,\d{3})*|\d+", shown) else None
-        return name, price
+        return name, (price if price else None)
 
     def _read_once(self):
         screen = self._ptr(self._statics(self._profile["typeinfo"]["dsj_GeneralScreen"]) or 0)
