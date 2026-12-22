@@ -2660,8 +2660,9 @@ class MainWindow(MainWindowUI):
             shop_result = result.get("shop_result")
             if shop_result:
                 self.handle_shop_ocr_result(shop_result)
-            elif self.config.item_read_source == "memory":
-                # メモリ読み取りでは「読めない・画面が閉じている」がはっきり分かるので、猶予を置かずに消す
+            elif self.config.item_read_source == "memory" and getattr(self, "shop_price_source", "") == "memory":
+                # メモリ読み取りの候補は「読めない・画面が閉じている」がはっきり分かるので、猶予を置かずに消す
+                # （手動検索などメモリ以外で出した候補は、今までどおり猶予を置く）
                 self.hide_shop_price_state()
                 self.last_shop_result_signature = None
             else:
@@ -3977,6 +3978,7 @@ class MainWindow(MainWindowUI):
             price_label = f"{price_label}（メモリ・試験中）"
         category_label = ITEM_CATEGORY_LABELS.get(category, category or "判定不可")
         self.shop_price_visible = True
+        self.shop_price_source = "manual" if getattr(result, "manual", False) else getattr(result, "source", "ocr")
         self.last_shop_price_visible_time = time.monotonic()
         payload = {
             "visible": True,
