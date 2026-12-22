@@ -65,5 +65,31 @@
   "ItemMomoman": "momoman",
   "ItemOther": "other",
   "ItemGitan": "gitan"
+ },
+ "detail_panel": {
+  "path": [
+   152,
+   120,
+   40
+  ],
+  "name": 64,
+  "label": 96,
+  "price": 104
+ },
+ "tmp": {
+  "text_info": 880,
+  "count": 24,
+  "chars": 56,
+  "char_size": 376
+ },
+ "floor_menu": {
+  "path": [
+   136,
+   16,
+   472
+  ],
+  "item": 168,
+  "text": 176,
+  "price": 208
  }
 }

@@ -199,6 +199,11 @@ class ConfigDialog(QDialog):
 
         self.shop_ocr_enabled_check = QCheckBox(self.ui.feature.shop_ocr_enabled)
         dosukoi_form.addRow(self.shop_ocr_enabled_check)
+        # 店・持ち物の読み方（試験中のメモリ読み取りを選べる）
+        self.item_read_source_combo = QComboBox()
+        self.item_read_source_combo.addItem("画像認識（今まで）", "ocr")
+        self.item_read_source_combo.addItem("メモリ読み取り（試験中）", "memory")
+        dosukoi_form.addRow("店・持ち物の読み方", self.item_read_source_combo)
 
         self.dosukoi_alert_enabled_check = QCheckBox(self.ui.feature.dosukoi_alert_enabled)
         self.dosukoi_alert_threshold_spin = QSpinBox()
@@ -469,6 +474,8 @@ class ConfigDialog(QDialog):
         self.debug_mode_check.setChecked(self.config.debug_mode)
         self.dungeon_ocr_enabled_check.setChecked(self.config.dungeon_ocr_enabled)
         self.shop_ocr_enabled_check.setChecked(self.config.shop_ocr_enabled)
+        index = self.item_read_source_combo.findData(getattr(self.config, "item_read_source", "ocr"))
+        self.item_read_source_combo.setCurrentIndex(index if index >= 0 else 0)
         self.dosukoi_alert_enabled_check.setChecked(self.config.dosukoi_alert_enabled)
         volume_index = self.dosukoi_alert_volume_combo.findData(self.config.dosukoi_alert_volume)
         self.dosukoi_alert_volume_combo.setCurrentIndex(volume_index if volume_index >= 0 else 5)
@@ -560,6 +567,7 @@ class ConfigDialog(QDialog):
         set_debug_logging_enabled(self.config.debug_mode)
         self.config.dungeon_ocr_enabled = self.dungeon_ocr_enabled_check.isChecked()
         self.config.shop_ocr_enabled = self.shop_ocr_enabled_check.isChecked()
+        self.config.item_read_source = self.item_read_source_combo.currentData() or "ocr"
         self.config.dosukoi_alert_enabled = self.dosukoi_alert_enabled_check.isChecked()
         self.config.dosukoi_alert_volume = self.dosukoi_alert_volume_combo.currentData()
         self.config.dosukoi_alert_threshold = self.dosukoi_alert_threshold_spin.value()

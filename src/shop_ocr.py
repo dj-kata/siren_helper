@@ -39,6 +39,8 @@ class ShopPriceResult:
     category_hint_score: float = 0.0
     # 説明欄の名前の色: white / yellow / green（自分で名前を付けた未識別の道具）/ None
     name_color: str | None = None
+    # どこから読んだか: "ocr"（画面の文字読み取り）/ "memory"（ゲームのメモリ・試験中）
+    source: str = "ocr"
 
 
 def normalize_price_text(text: str) -> str:

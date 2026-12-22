@@ -129,7 +129,7 @@ startup_trace("imported src.obs_dialog")
 from src.obs_websocket_manager import OBSWebSocketManager
 startup_trace("imported src.obs_websocket_manager")
 from src.identification_book import IdentificationBook, capture_book_frame
-from src.shop_ocr import ShopOcrReader, is_cut_price
+from src.shop_ocr import ShopOcrReader, ShopPriceResult, is_cut_price
 from src.merchant_ocr import MerchantList
 startup_trace("imported src.shop_ocr")
 from src.status_ocr import StatusOcrReader
@@ -2533,8 +2533,12 @@ class MainWindow(MainWindowUI):
                 if self.auto_capture_enabled("adventure_result"):
                     result["adventure_result"] = detect_adventure_result(screen, live_mode)
             if self.config.shop_ocr_enabled and not book_mode:
-                # 店の名前・価格は細かい文字なので、縮める前の画像で読む
-                result["shop_result"] = self.read_shop_from_screen(frame.get("full") or screen, live_mode)
+                if self.config.item_read_source == "memory":
+                    # 試験中: ゲームのメモリから、説明欄に今描いている名前と値段を読む（OCR を通さない）
+                    result["shop_result"] = self.read_shop_from_memory()
+                else:
+                    # 店の名前・価格は細かい文字なので、縮める前の画像で読む
+                    result["shop_result"] = self.read_shop_from_screen(frame.get("full") or screen, live_mode)
             if self.config.dosukoi_alert_enabled:
                 result["manpuku_result"] = self.read_manpuku_from_screen(screen, live_mode)
             if live_exploration_mode_has_status(live_mode):
@@ -2781,6 +2785,55 @@ class MainWindow(MainWindowUI):
             self.handle_shop_ocr_result(result)
         else:
             self.hide_shop_price_state_if_stale()
+
+    def read_shop_from_memory(self):
+        """試験中: ゲームのメモリから、画面に描いている名前と値段だけを読んで ShopPriceResult にする。
+
+        本当の正体は src/memory_reader.py の中で落としてある。読めない時は理由をログに出して None（画像認識に戻さない）。
+        """
+        from src.memory_reader import MemoryReadError, ShirenMemoryReader
+
+        if getattr(self, "memory_reader", None) is None:
+            self.memory_reader = ShirenMemoryReader()
+        try:
+            view = self.memory_reader.read_inventory_view()
+        except MemoryReadError as exc:
+            logger.info("メモリ読み取り: 読めない（%s）", exc)
+            return None
+        except Exception:
+            logger.error(f"メモリ読み取りエラー: {traceback.format_exc()}")
+            return None
+        if view.list_open and view.panel and view.panel.price is not None and view.panel.label in ("売値", "買値"):
+            cursor = view.cursor
+            color = None
+            if cursor is not None:
+                color = "green" if cursor.named else ("yellow" if not cursor.identified else "white")
+            result = ShopPriceResult(
+                item_text=view.panel.name,
+                price=view.panel.price,
+                price_kind="sell" if view.panel.label == "売値" else "buy",
+                raw_texts=(view.panel.name, view.panel.label, str(view.panel.price)),
+                category_hint=cursor.category if cursor else None,
+                category_hint_score=1.0 if cursor and cursor.category else 0.0,
+                name_color=color,
+                source="memory",
+            )
+        elif view.floor_name and view.floor_price is not None:
+            submenu = view.submenu
+            result = ShopPriceResult(
+                item_text=view.floor_name,
+                price=view.floor_price,
+                price_kind="buy",
+                raw_texts=(view.floor_name, str(view.floor_price)),
+                category_hint=submenu.category if submenu else None,
+                category_hint_score=1.0 if submenu and submenu.category else 0.0,
+                name_color=None,
+                source="memory",
+            )
+        else:
+            return None
+        logger.info("メモリ読み取り: %s kind=%s price=%s category=%s color=%s", result.item_text, result.price_kind, result.price, result.category_hint, result.name_color)
+        return result
 
     def read_shop_from_screen(self, screen, live_mode=None):
         if not self.config.shop_ocr_enabled:
@@ -3913,6 +3966,8 @@ class MainWindow(MainWindowUI):
                 price_label = "売値"
         else:
             price_label = "買取価格" if result.price_kind == "sell" else "販売価格"
+        if getattr(result, "source", "ocr") == "memory":
+            price_label = f"{price_label}（メモリ・試験中）"
         category_label = ITEM_CATEGORY_LABELS.get(category, category or "判定不可")
         self.shop_price_visible = True
         self.last_shop_price_visible_time = time.monotonic()

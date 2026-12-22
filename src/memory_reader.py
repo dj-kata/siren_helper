@@ -45,7 +45,17 @@ class VisibleItem:
     display_name: str | None  # 識別済み: 本当の名前／名前を付けた: 付けた名前／未識別で名前なし: None
     identified: bool
     named: bool
-    value: int | None  # 識別済みの時だけ: 強化値・本数・杖の残り回数（未識別は None）
+    value: int | None  # 矢・石の本数だけ（ほかは画面に出ないことがあるので None）
+
+
+@dataclass(frozen=True)
+class PanelText:
+    """説明欄に今描いている文字（OCR を通さず、ゲームが描いた文字そのもの）。"""
+
+    name: str  # アイコン（私用領域の文字）を除いた名前（例: 「封印の杖[-4]」）
+    icons: tuple[int, ...]  # 名前の前のアイコンの文字番号（種類・未識別の印など）
+    label: str  # 「売値」「買値」、店でない時は空
+    price: int | None  # 値段の数字（出ていなければ None）
 
 
 @dataclass(frozen=True)
@@ -53,6 +63,9 @@ class InventoryView:
     list_open: bool
     cursor: VisibleItem | None
     submenu: VisibleItem | None
+    panel: PanelText | None = None  # 一覧が開いている時の説明欄
+    floor_name: str | None = None  # 足元の欄（サブメニュー）の名前
+    floor_price: int | None = None  # 足元の欄の値段（店の品物の時）
 
 
 class MemoryReadError(RuntimeError):
@@ -284,6 +297,47 @@ class ShirenMemoryReader:
             name, value = (text if named else None), None
         return VisibleItem(category=category, display_name=name, identified=identified, named=named, value=value)
 
+    def _tmp_chars(self, tmp):
+        """TextMeshPro が実際に描いている文字（m_textInfo の characterInfo）。"""
+        layout = self._profile["tmp"]
+        info = self._ptr(tmp + layout["text_info"]) if tmp else None
+        count = self._i32(info + layout["count"]) if info else None
+        chars = self._ptr(info + layout["chars"]) if info else None
+        if not chars or count is None or not 0 <= count <= 256:
+            return None
+        size = layout["char_size"]
+        raw = self._read(chars + 0x20, size * count) if count else b""
+        if raw is None:
+            return None
+        return "".join(chr(struct.unpack_from("<H", raw, size * i)[0]) for i in range(count))
+
+    def _panel(self, screen):
+        layout = self._profile.get("detail_panel")
+        panel = self._follow(screen, layout["path"]) if layout else None
+        if not panel:
+            return None
+        name = self._tmp_chars(self._ptr(panel + layout["name"]))
+        label = self._tmp_chars(self._ptr(panel + layout["label"]))
+        price_text = self._tmp_chars(self._ptr(panel + layout["price"]))
+        if name is None or label is None or price_text is None:
+            return None
+        icons = tuple(ord(c) for c in name if 0xE000 <= ord(c) <= 0xF8FF)
+        visible = "".join(c for c in name if not 0xE000 <= ord(c) <= 0xF8FF).strip()
+        digits = "".join(c for c in price_text if c.isdigit())
+        return PanelText(name=visible, icons=icons, label=label.strip(), price=int(digits) if digits else None)
+
+    def _floor_menu(self, screen):
+        layout = self._profile.get("floor_menu")
+        menu = self._follow(screen, layout["path"]) if layout else None
+        if not menu or not self._ptr(menu + layout["item"]):
+            return None, None
+        text = self._string(self._ptr(menu + layout["text"])) or ""
+        import re
+
+        name = re.sub(r"<[^>]+>", "", text).strip() or None
+        price = self._i32(menu + layout["price"])
+        return name, (price if price and price > 0 else None)
+
     def _read_once(self):
         screen = self._ptr(self._statics(self._profile["typeinfo"]["dsj_GeneralScreen"]) or 0)
         if not screen:
@@ -306,7 +360,9 @@ class ShirenMemoryReader:
                 cursor = self._visible(manager, item) if item else None
         submenu_item = self._follow(screen, self._profile["screen"]["submenu"])
         submenu = self._visible(manager, submenu_item) if submenu_item else None
-        return InventoryView(list_open=list_open, cursor=cursor, submenu=submenu)
+        panel = self._panel(screen) if list_open else None
+        floor_name, floor_price = self._floor_menu(screen) if submenu_item else (None, None)
+        return InventoryView(list_open=list_open, cursor=cursor, submenu=submenu, panel=panel, floor_name=floor_name, floor_price=floor_price)
 
     def read_inventory_view(self) -> InventoryView:
         """2 回読んで同じ時だけ返す。途中で変わった時は MemoryReadError（呼び出し側は次の回に読む）。"""
