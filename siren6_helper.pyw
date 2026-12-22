@@ -11,6 +11,7 @@ import json
 import math
 import os
 import re
+import unicodedata
 import sys
 import threading
 import traceback
@@ -3192,7 +3193,9 @@ class MainWindow(MainWindowUI):
         if exact:
             category, item = exact
             if result.price is not None:
-                candidates = self.find_item_price_candidates(item, result.price, result.price_kind)
+                candidates = self.filter_candidates_by_shown_capacity(
+                    self.find_item_price_candidates(item, result.price, result.price_kind), result.item_text
+                )
                 if item.default_get:
                     item.get = True
                 elif not item.get and category not in ("buki", "tate"):
@@ -3302,7 +3305,9 @@ class MainWindow(MainWindowUI):
             logger.info("店OCR: 武器・盾の名前が一致しないため候補を出さない ocr=%r price=%s", result.item_text, result.price)
             self.hide_shop_price_state()
             return
-        candidates = self.find_shop_price_candidates(category, result.price, result.price_kind)
+        candidates = self.filter_candidates_by_shown_capacity(
+            self.find_shop_price_candidates(category, result.price, result.price_kind), result.item_text
+        )
         candidates = self.add_named_item_candidates(candidates, named_item, category, result.price, result.price_kind)
         self.remember_shop_price_candidates(result, category, candidates)
         self.broadcast_shop_price_state(result, category, candidates)
@@ -3634,6 +3639,32 @@ class MainWindow(MainWindowUI):
                 return category
         logger.info("店OCR: 種別判定なし target=%r", target)
         return None
+
+    def filter_candidates_by_shown_capacity(self, candidates, item_text):
+        """名前に出ている回数・容量で候補を絞る。
+
+        「[3]」のように数が出ていれば、その数の候補だけ。「[-2]」なら 2 回使った後の残りなので、
+        最初の数の上限から 2 を引いた数まで。「[?]」や数の無い名前は絞らない。
+        """
+        text = unicodedata.normalize("NFKC", item_text or "")
+        exact = re.search(r"\[(\d+)\]", text)
+        used = re.search(r"\[-(\d+)\]", text)
+        if not exact and not used:
+            return candidates
+        kept = []
+        for candidate in candidates:
+            item, detail, _state = candidate
+            match = re.fullmatch(r"\[(\d+)\]", detail or "")
+            if not match:
+                kept.append(candidate)
+                continue
+            capacity = int(match.group(1))
+            if exact and capacity != int(exact.group(1)):
+                continue
+            if used and capacity > getattr(item, "capa_max", capacity) - int(used.group(1)):
+                continue
+            kept.append(candidate)
+        return kept
 
     def find_shop_price_candidates(self, category, price, price_kind):
         candidates = []
