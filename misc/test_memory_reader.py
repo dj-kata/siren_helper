@@ -164,7 +164,8 @@ class MemoryReaderTest(unittest.TestCase):
         self.assertTrue(view.list_open)
         self.assertEqual(view.cursor.display_name, "土塊の杖")
         self.assertEqual(view.cursor.category, "tue")
-        self.assertEqual(view.cursor.value, 6)
+        # 杖の残り回数は画面に [?] と出ることがあるので、識別済みでも返さない
+        self.assertIsNone(view.cursor.value)
 
     def test_unidentified_hides_true_identity(self):
         view = FakeReader(build(index=1, identified_ring=False)).read_inventory_view()
@@ -214,6 +215,22 @@ class MemoryReaderTest(unittest.TestCase):
         reader._read_once = read_once_then_move
         with self.assertRaises(MemoryReadError):
             reader.read_inventory_view()
+
+    def test_kind_table_unreadable_returns_nothing(self):
+        memory = build(index=1, identified_ring=False)
+        reader = FakeReader(memory)
+        original = reader._read
+
+        def broken(address, size):
+            # 道具番号ごとの表（24 バイト×件数）だけ読めなくする
+            if size == 48:
+                return None
+            return original(address, size)
+
+        reader._read = broken
+        view = reader.read_inventory_view()
+        self.assertIsNone(view.cursor)
+        self.assertNotIn("毒消し", repr(view))
 
     def test_missing_screen_root(self):
         memory = build()

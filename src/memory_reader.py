@@ -125,7 +125,11 @@ class ShirenMemoryReader:
         if not base:
             self._kernel.CloseHandle(handle)
             raise MemoryReadError("GameAssembly.dll が見つからない")
-        digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        try:
+            digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        except OSError as exc:
+            self._kernel.CloseHandle(handle)
+            raise MemoryReadError(f"GameAssembly.dll を読めない（{exc}）") from exc
         profile = next((p for p in self._profiles if p.get("game_assembly_sha256") == digest), None)
         if profile is None:
             self._kernel.CloseHandle(handle)
@@ -231,7 +235,7 @@ class ShirenMemoryReader:
                 return value
         return None
 
-    def _kind_info(self, manager, item_id):
+    def _kind_info(self, manager, item_id, category):
         """道具番号ごとの表（識別済みか・付けた名前）。(表示名, 識別済みか, 名前を付けたか) を返す。"""
         kinds = self._ptr(manager + self._profile["item_manager"]["kinds"]) if manager else None
         entries = self._ptr(kinds + 0x18) if kinds else None
@@ -239,19 +243,24 @@ class ShirenMemoryReader:
         if not entries or count is None or not 0 <= count <= 4096:
             return None
         layout = self._profile["kind_info"]
+        raw_all = self._read(entries + 0x20, 24 * count)
+        if raw_all is None:
+            # 表を読めない時は識別済みかが分からないので、何も返さない（未識別を識別済みと取り違えないため）
+            return None
         for index in range(count):
-            raw = self._read(entries + 0x20 + 24 * index, 24)
-            if not raw:
-                continue
-            hash_code, _next, key, _pad, value = struct.unpack("<iiIiQ", raw)
+            hash_code, _next, key, _pad, value = struct.unpack_from("<iiIiQ", raw_all, 24 * index)
             if hash_code < 0 or key != item_id:
                 continue
-            identified_id = struct.unpack("<I", self._read(value + layout["identified_id"], 4) or b"\0\0\0\0")[0]
+            identified_raw = self._read(value + layout["identified_id"], 4)
+            if identified_raw is None:
+                return None
+            identified = struct.unpack("<I", identified_raw)[0] == item_id
             text = self._string(self._ptr(value + layout["display_name"]))
-            identified = identified_id == item_id
             return text, identified, bool(text) and not identified
-        # 表に無い道具（食料・矢など、識別の無い物）は識別済みとして扱う
-        return None, True, False
+        # 表に無い道具は、識別の無い種類（矢・石・食料・ギタンなど）だけ識別済みとして扱う。ほかは分からないので返さない
+        if category in self._profile.get("always_identified", ("ya_ishi", "food", "gitan", "momoman")):
+            return None, True, False
+        return None
 
     def _visible(self, manager, item):
         layout = self._profile["item"]
@@ -260,13 +269,16 @@ class ShirenMemoryReader:
             return None
         item_id = struct.unpack_from("<I", raw, layout["id"])[0]
         category = self._profile["item_classes"].get(self._class_name(item) or "")
-        info = self._kind_info(manager, item_id)
+        info = self._kind_info(manager, item_id, category)
         if info is None:
             return None
         text, identified, named = info
         if identified:
             name = self._names.get(str(item_id)) or text
-            value = struct.unpack_from("<i", raw, layout["value"])[0]
+            # 画面にいつも数字が出る種類（矢・石の本数）だけ値を返す。
+            # 杖の残り回数・壺の容量・武器と盾の強化値は、種類が分かっていても画面に [?] や未表示のことがあり、
+            # 内部の値は本当の数なので返さない（画面の表示を読む方法が分かるまで）
+            value = struct.unpack_from("<i", raw, layout["value"])[0] if category == "ya_ishi" else None
         else:
             # 未識別: 本当の道具番号・名前・値は渡さない
             name, value = (text if named else None), None
