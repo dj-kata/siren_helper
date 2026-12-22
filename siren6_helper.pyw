@@ -2660,6 +2660,10 @@ class MainWindow(MainWindowUI):
             shop_result = result.get("shop_result")
             if shop_result:
                 self.handle_shop_ocr_result(shop_result)
+            elif self.config.item_read_source == "memory":
+                # メモリ読み取りでは「読めない・画面が閉じている」がはっきり分かるので、猶予を置かずに消す
+                self.hide_shop_price_state()
+                self.last_shop_result_signature = None
             else:
                 self.hide_shop_price_state_if_stale()
 
@@ -2793,9 +2797,9 @@ class MainWindow(MainWindowUI):
         """
         from src.memory_reader import MemoryReadError, ShirenMemoryReader
 
-        if getattr(self, "memory_reader", None) is None:
-            self.memory_reader = ShirenMemoryReader()
         try:
+            if getattr(self, "memory_reader", None) is None:
+                self.memory_reader = ShirenMemoryReader()
             view = self.memory_reader.read_inventory_view()
         except MemoryReadError as exc:
             logger.info("メモリ読み取り: 読めない（%s）", exc)
@@ -2805,9 +2809,12 @@ class MainWindow(MainWindowUI):
             return None
         if view.list_open and view.panel and view.panel.price is not None and view.panel.label in ("売値", "買値"):
             cursor = view.cursor
-            color = None
-            if cursor is not None:
-                color = "green" if cursor.named else ("yellow" if not cursor.identified else "white")
+            if cursor is None:
+                # カーソルの道具が読めない時は、名前の色（名付け・未識別）が分からず識別済みと取り違えうるので出さない
+                logger.info("メモリ読み取り: カーソルの道具を読めないので出さない（%s）", view.panel.name)
+                return None
+            # 名前の色は画面の色と同じ意味（緑＝名前を付けた、黄＝未識別、白＝識別済み）
+            color = "green" if cursor.named else ("yellow" if not cursor.identified else "white")
             result = ShopPriceResult(
                 item_text=view.panel.name,
                 price=view.panel.price,

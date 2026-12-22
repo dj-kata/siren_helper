@@ -17,6 +17,7 @@ import ctypes
 import ctypes.wintypes as wt
 import hashlib
 import json
+import re
 import struct
 from dataclasses import dataclass
 from pathlib import Path
@@ -55,7 +56,8 @@ class PanelText:
     name: str  # アイコン（私用領域の文字）を除いた名前（例: 「封印の杖[-4]」）
     icons: tuple[int, ...]  # 名前の前のアイコンの文字番号（種類・未識別の印など）
     label: str  # 「売値」「買値」、店でない時は空
-    price: int | None  # 値段の数字（出ていなければ None）
+    price: int | None  # 値段の数字（出ていない・書式が合わない時は None）
+    price_text: str = ""  # 値段の欄に描いている文字そのもの（2回読みの比べに使う）
 
 
 @dataclass(frozen=True)
@@ -131,6 +133,9 @@ class ShirenMemoryReader:
         pid = self._find_pid()
         if not pid:
             raise MemoryReadError("ゲームが動いていない")
+        if getattr(self, "_rejected_pid", None) == pid:
+            # 版が合わなかった同じプロセスは、開き直さず・ハッシュも取り直さない
+            raise MemoryReadError("ゲームの版が読み方の表に無い（更新された可能性）")
         handle = self._kernel.OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, False, pid)
         if not handle:
             raise MemoryReadError(f"ゲームを開けない（エラー {ctypes.get_last_error()}）")
@@ -146,6 +151,7 @@ class ShirenMemoryReader:
         profile = next((p for p in self._profiles if p.get("game_assembly_sha256") == digest), None)
         if profile is None:
             self._kernel.CloseHandle(handle)
+            self._rejected_pid = pid
             raise MemoryReadError("ゲームの版が読み方の表に無い（更新された可能性）")
         self._handle, self._pid, self._base, self._profile = handle, pid, base, profile
 
@@ -323,8 +329,10 @@ class ShirenMemoryReader:
             return None
         icons = tuple(ord(c) for c in name if 0xE000 <= ord(c) <= 0xF8FF)
         visible = "".join(c for c in name if not 0xE000 <= ord(c) <= 0xF8FF).strip()
-        digits = "".join(c for c in price_text if c.isdigit())
-        return PanelText(name=visible, icons=icons, label=label.strip(), price=int(digits) if digits else None)
+        shown = "".join(c for c in price_text if not 0xE000 <= ord(c) <= 0xF8FF).strip()
+        # 書式が「1,234」「25」の形の時だけ値段にする（「,160」のような欠けた描き方は使わない）
+        price = int(shown.replace(",", "")) if re.fullmatch(r"\d{1,3}(,\d{3})*|\d+", shown) else None
+        return PanelText(name=visible, icons=icons, label=label.strip(), price=price, price_text=shown)
 
     def _floor_menu(self, screen):
         layout = self._profile.get("floor_menu")
@@ -332,8 +340,6 @@ class ShirenMemoryReader:
         if not menu or not self._ptr(menu + layout["item"]):
             return None, None
         text = self._string(self._ptr(menu + layout["text"])) or ""
-        import re
-
         name = re.sub(r"<[^>]+>", "", text).strip() or None
         price = self._i32(menu + layout["price"])
         return name, (price if price and price > 0 else None)

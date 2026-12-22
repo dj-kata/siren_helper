@@ -20,6 +20,9 @@ PROFILE = {
     "screen": {"submenu": [0x98, 0x60, 0x40, 0x28], "list": [0x98, 0x60, 0x10]},
     "list": {"closed_flag": 0x28, "index": 0x70, "rows": 0xB8, "row_item": 0x40},
     "item_classes": {"ItemWand": "tue", "ItemBracelet": "udewa"},
+    "detail_panel": {"path": [0x98, 0x78, 0x28], "name": 0x40, "label": 0x60, "price": 0x68},
+    "tmp": {"text_info": 0x370, "count": 0x18, "chars": 0x38, "char_size": 0x178},
+    "floor_menu": {"path": [0x88, 0x10, 0x1D8], "item": 0xA8, "text": 0xB0, "price": 0xD0},
 }
 BASE = 0x10_0000_0000
 WAND_ID, RING_ID = 201393262, 712966458
@@ -50,7 +53,7 @@ class FakeMemory:
         return None
 
 
-def build(identified_ring=False, ring_name="", closed=0, index=0, rows=2):
+def build(identified_ring=False, ring_name="", closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25")):
     m = FakeMemory()
     m.mem[BASE] = bytearray(0x400)
 
@@ -125,6 +128,26 @@ def build(identified_ring=False, ring_name="", closed=0, index=0, rows=2):
     m.put(ewu + 0x10, "<Q", listing)
     eul = m.alloc()
     m.put(eul + 0x60, "<Q", ewu)
+
+    # 説明欄（TextMeshPro が描いている文字）
+    def tmp(text):
+        obj = m.alloc(0x400)
+        info = m.alloc()
+        chars = m.alloc(0x20 + 0x178 * max(1, len(text)))
+        for i, ch in enumerate(text):
+            m.put(chars + 0x20 + 0x178 * i, "<H", ord(ch))
+        m.put(info + 0x18, "<i", len(text))
+        m.put(info + 0x38, "<Q", chars)
+        m.put(obj + 0x370, "<Q", info)
+        return obj
+
+    fqy = m.alloc()
+    m.put(fqy + 0x40, "<Q", tmp(panel[0]))
+    m.put(fqy + 0x60, "<Q", tmp(panel[1]))
+    m.put(fqy + 0x68, "<Q", tmp(panel[2]))
+    ews = m.alloc()
+    m.put(ews + 0x28, "<Q", fqy)
+    m.put(eul + 0x78, "<Q", ews)
     screen = m.alloc()
     m.put(screen + 0x98, "<Q", eul)
     statics_s = m.alloc()
@@ -231,6 +254,62 @@ class MemoryReaderTest(unittest.TestCase):
         view = reader.read_inventory_view()
         self.assertIsNone(view.cursor)
         self.assertNotIn("毒消し", repr(view))
+
+    def test_panel_text_and_price(self):
+        view = FakeReader(build(index=1)).read_inventory_view()
+        self.assertEqual(view.panel.name, "混乱草")
+        self.assertEqual(view.panel.label, "売値")
+        self.assertEqual(view.panel.price, 25)
+
+    def test_panel_broken_price_is_dropped(self):
+        view = FakeReader(build(index=1, panel=("\ue11f混乱草", "売値", "\ue11e,160"))).read_inventory_view()
+        self.assertIsNone(view.panel.price)
+        self.assertEqual(view.panel.price_text, ",160")
+
+    def test_panel_price_with_comma(self):
+        view = FakeReader(build(index=1, panel=("\ue11f保存の壺[0]", "買値", "\ue11e1,680"))).read_inventory_view()
+        self.assertEqual(view.panel.price, 1680)
+
+    def test_real_attach_rejects_unknown_version(self):
+        import tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as folder:
+            dll = Path(folder) / "GameAssembly.dll"
+            dll.write_bytes(b"not the known build")
+            opened = []
+            closed = []
+
+            class Probe(ShirenMemoryReader):
+                def __init__(self):
+                    self._kernel = SimpleNamespace(
+                        OpenProcess=lambda *a: opened.append(a) or 77,
+                        CloseHandle=lambda h: closed.append(h),
+                        WaitForSingleObject=lambda h, t: 0,
+                    )
+                    self._profiles = [PROFILE]
+                    self._names = {}
+                    self._handle = self._pid = self._base = self._profile = None
+                    self._class_names = {}
+
+                def _find_pid(self):
+                    return 4242
+
+                def _find_module(self, pid):
+                    return BASE, str(dll)
+
+                def _read(self, address, size):
+                    raise AssertionError("版が合わないのにメモリを読んだ")
+
+            reader = Probe()
+            with self.assertRaises(MemoryReadError):
+                reader.read_inventory_view()
+            self.assertEqual(closed, [77])
+            # 同じプロセスでもう一度読もうとしても、開き直さない
+            with self.assertRaises(MemoryReadError):
+                reader.read_inventory_view()
+            self.assertEqual(len(opened), 1)
 
     def test_missing_screen_root(self):
         memory = build()
