@@ -173,6 +173,17 @@ class ShopOcrReader:
         price = extract_price(shop_texts[-1].text)
         if price is None:
             logger.info("店OCR: 店売り欄の価格抽出失敗 raw=%s", tuple(text.text for text in shop_texts))
+            if is_cut_price(shop_texts[-1].text):
+                # 「3,600」が「,600」と読まれた回。買値の欄だと分かる形で返し、直前の候補表示を保てるようにする
+                return ShopPriceResult(
+                    item_text=detail_item_text or shop_texts[0].text,
+                    price=None,
+                    price_kind="buy",
+                    raw_texts=tuple(text.text for text in my_texts + shop_texts),
+                    has_detail_text=has_detail_text,
+                    category_hint=category_hint,
+                    category_hint_score=category_hint_score,
+                )
             if detail_item_text:
                 logger.info(
                     "店OCR: 店売り欄価格抽出失敗のため詳細欄アイテム名のみでDB照合 item=%r raw=%s",

@@ -3107,7 +3107,16 @@ class MainWindow(MainWindowUI):
         self.apply_shop_price_result(result)
 
     def apply_shop_price_result(self, result):
-        exact = self.find_item_by_name(result.item_text)
+        exact = self.find_item_by_name(result.item_text, allow_partial=False)
+        if not exact:
+            # 名前の端が欠けた武器・盾の推定。値段が読めていて、その武器・盾の値段に合わない時は
+            # 他の種類の道具（「切りの」= 値切りの腕輪など）かもしれないので、種類別の値段検索へ進む
+            partial = self.find_equipment_by_partial_name(self.normalize_item_match_text(result.item_text))
+            if partial and (
+                result.price is None
+                or self.find_item_price_candidates(partial[1], result.price, result.price_kind)
+            ):
+                exact = partial
         if exact:
             category, item = exact
             if result.price is not None:
@@ -3327,7 +3336,7 @@ class MainWindow(MainWindowUI):
         self.last_shop_status_message = message
         self.statusBar().showMessage(message, timeout)
 
-    def find_item_by_name(self, text):
+    def find_item_by_name(self, text, *, allow_partial=True):
         target = self.normalize_item_match_text(text)
         if not target:
             logger.info("店OCR: アイテム名照合 targetなし text=%r", text)
@@ -3378,7 +3387,7 @@ class MainWindow(MainWindowUI):
                 best_score,
             )
             return best_match
-        partial_match = self.find_equipment_by_partial_name(target)
+        partial_match = self.find_equipment_by_partial_name(target) if allow_partial else None
         if partial_match:
             return partial_match
         if best_match:
