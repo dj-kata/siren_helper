@@ -3872,7 +3872,8 @@ class MainWindow(MainWindowUI):
             yield base, ""
             return
 
-        for capacity in range(item.capa_min, item.capa_max + 1):
+        # 使って減った杖・壺もあるので、最初の回数の下限ではなく 0 から数える
+        for capacity in range(0, item.capa_max + 1):
             yield base + unit * capacity, f"[{capacity}]"
 
     def get_equipment_base_power(self, item):
