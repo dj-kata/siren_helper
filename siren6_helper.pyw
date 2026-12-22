@@ -2828,14 +2828,17 @@ class MainWindow(MainWindowUI):
             )
         elif view.floor_name and view.floor_price is not None:
             submenu = view.submenu
+            if submenu is None:
+                logger.info("メモリ読み取り: 足元の道具を読めないので出さない（%s）", view.floor_name)
+                return None
             result = ShopPriceResult(
                 item_text=view.floor_name,
                 price=view.floor_price,
                 price_kind="buy",
                 raw_texts=(view.floor_name, str(view.floor_price)),
-                category_hint=submenu.category if submenu else None,
-                category_hint_score=1.0 if submenu and submenu.category else 0.0,
-                name_color=None,
+                category_hint=submenu.category,
+                category_hint_score=1.0 if submenu.category else 0.0,
+                name_color="green" if submenu.named else ("yellow" if not submenu.identified else "white"),
                 source="memory",
             )
         else:

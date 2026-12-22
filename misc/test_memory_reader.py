@@ -22,7 +22,7 @@ PROFILE = {
     "item_classes": {"ItemWand": "tue", "ItemBracelet": "udewa"},
     "detail_panel": {"path": [0x98, 0x78, 0x28], "name": 0x40, "label": 0x60, "price": 0x68},
     "tmp": {"text_info": 0x370, "count": 0x18, "chars": 0x38, "char_size": 0x178},
-    "floor_menu": {"path": [0x88, 0x10, 0x1D8], "item": 0xA8, "text": 0xB0, "price": 0xD0},
+    "floor_menu": {"path": [0x98, 0x78, 0x18], "name": 0x190, "price": 0x110},
 }
 BASE = 0x10_0000_0000
 WAND_ID, RING_ID = 201393262, 712966458
@@ -53,7 +53,7 @@ class FakeMemory:
         return None
 
 
-def build(identified_ring=False, ring_name="", closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25")):
+def build(identified_ring=False, ring_name="", closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
     m = FakeMemory()
     m.mem[BASE] = bytearray(0x400)
 
@@ -148,6 +148,15 @@ def build(identified_ring=False, ring_name="", closed=0, index=0, rows=2, panel=
     ews = m.alloc()
     m.put(ews + 0x28, "<Q", fqy)
     m.put(eul + 0x78, "<Q", ews)
+    if floor:
+        # 足元の窓と、サブメニューの道具（足元の品物）
+        fhx = m.alloc(0x200)
+        m.put(fhx + 0x190, "<Q", tmp(floor[0]))
+        m.put(fhx + 0x110, "<Q", tmp(floor[1]))
+        m.put(ews + 0x18, "<Q", fhx)
+        sub_ewu_item = m.alloc()
+        m.put(sub_ewu_item + 0x28, "<Q", ring)
+        m.put(ewu + 0x40, "<Q", sub_ewu_item)
     screen = m.alloc()
     m.put(screen + 0x98, "<Q", eul)
     statics_s = m.alloc()
@@ -310,6 +319,19 @@ class MemoryReaderTest(unittest.TestCase):
             with self.assertRaises(MemoryReadError):
                 reader.read_inventory_view()
             self.assertEqual(len(opened), 1)
+
+    def test_floor_window_price(self):
+        memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("\ue235あかりの巻物", "600"))
+        view = FakeReader(memory).read_inventory_view()
+        self.assertFalse(view.list_open)
+        self.assertEqual((view.floor_name, view.floor_price), ("あかりの巻物", 600))
+        self.assertIsNone(view.panel)
+
+    def test_floor_window_stale_name_is_dropped(self):
+        # 足元の窓が前の品物の文字を残している（説明欄の名前と違う）時は使わない
+        memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("\ue11f高飛び草", "100"))
+        view = FakeReader(memory).read_inventory_view()
+        self.assertEqual((view.floor_name, view.floor_price), (None, None))
 
     def test_missing_screen_root(self):
         memory = build()
