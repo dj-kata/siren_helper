@@ -3305,10 +3305,10 @@ class MainWindow(MainWindowUI):
             logger.info("店OCR: 武器・盾の名前が一致しないため候補を出さない ocr=%r price=%s", result.item_text, result.price)
             self.hide_shop_price_state()
             return
-        candidates = self.filter_candidates_by_shown_capacity(
-            self.find_shop_price_candidates(category, result.price, result.price_kind), result.item_text
-        )
+        candidates = self.find_shop_price_candidates(category, result.price, result.price_kind)
         candidates = self.add_named_item_candidates(candidates, named_item, category, result.price, result.price_kind)
+        # 名前の道具を足した後に、名前に出ている数で絞る（足した候補も同じ決まりで絞るため）
+        candidates = self.filter_candidates_by_shown_capacity(candidates, result.item_text)
         self.remember_shop_price_candidates(result, category, candidates)
         self.broadcast_shop_price_state(result, category, candidates)
         logger.info(
@@ -3434,6 +3434,7 @@ class MainWindow(MainWindowUI):
             if category:
                 found = self.find_shop_price_candidates(category, row.price, price_kind)
                 found = self.add_named_item_candidates(found, named_item, category, row.price, price_kind)
+                found = self.filter_candidates_by_shown_capacity(found, row.name)
             elif unidentified:
                 # 名前から種類が分からない（自分で名前を付けた等）時は、全部の種類から値段で探す
                 found = [
@@ -3444,6 +3445,7 @@ class MainWindow(MainWindowUI):
                 ]
                 if named_item is not None:
                     found = self.add_named_item_candidates(found, named_item, named_item.category.name, row.price, price_kind)
+                found = self.filter_candidates_by_shown_capacity(found, row.name)
                 category = "merchant"
             else:
                 return None
@@ -3454,7 +3456,7 @@ class MainWindow(MainWindowUI):
         if row.blue_icon and category in ("buki", "tate"):
             # 神器の値段の決まりはまだ確かめられていないので、補正値の代わりに「青神器」と書く（2026-12-19 青神器おにおおかみ+5 が買値 3,200）
             return entry(f"{item.name}（青神器）", category, item.buy, item.sell)
-        found = self.find_item_price_candidates(item, row.price, price_kind)
+        found = self.filter_candidates_by_shown_capacity(self.find_item_price_candidates(item, row.price, price_kind), row.name)
         if found:
             options = [self.format_shop_candidate(candidate) for candidate in found]
             return entry("・".join(options), category, item.buy, item.sell, options=options, candidates=found)
