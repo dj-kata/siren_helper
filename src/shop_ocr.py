@@ -131,6 +131,7 @@ class ShopOcrReader:
         category_hint, category_hint_score = self.detect_item_category(screen, live_mode)
 
         my_texts = self._read_crop(screen, PosMyItemPrice.get(live_mode), "PosMyItemPrice")
+        my_texts = self._fill_missing_name(screen, PosMyItemPrice.get(live_mode), my_texts)
         logger.info("店OCR: 手持ち欄 text_count=%s", len(my_texts))
         name_color = self._text_color("PosMyItemPrice", my_texts[0].box) if my_texts else None
         if name_color:
@@ -271,6 +272,20 @@ class ShopOcrReader:
             joined,
         )
         return matched, True
+
+    def _fill_missing_name(self, screen, crop_xywh, texts):
+        """欄全体を読むと名前を取りこぼし「売値」と値段だけになることがある（2026-12-22「かなしばりの杖[-4]」）。
+        その時は名前の部分（欄の左側）だけで読み直し、読めた名前を先頭に足す。左側は欄と同じ左上から切るので、
+        読めた位置はそのまま欄全体の画像の位置として使える（名前の色の判定用）。"""
+        if not texts or not any(mark in texts[0].text for mark in ("値", "值")) or len(texts[0].text) > 3:
+            return texts
+        x, y, width, height = crop_xywh
+        names = self._read_crop(screen, (x, y, round(width * 0.6), height), "PosMyItemName")
+        names = [text for text in names if not any(mark in text.text for mark in ("値", "值"))]
+        if not names:
+            return texts
+        logger.info("店OCR: 名前を取りこぼしたので左側で読み直した name=%r", names[0].text)
+        return [names[0], *texts]
 
     def _digit_price(self, screen, crop_xywh):
         """値段の欄の右側を、数字の見本と見比べて読む。読めなければ None（OCR に任せる）。"""
