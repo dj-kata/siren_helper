@@ -366,6 +366,7 @@ class ShirenMemoryReader:
         closed = self._i32(listing + layout["closed_flag"]) if listing else None
         list_open = closed == 0
         cursor = None
+        price_shown = False
         if list_open:
             rows = self._ptr(listing + layout["rows"])
             index = self._i32(listing + layout["index"])
@@ -374,12 +375,15 @@ class ShirenMemoryReader:
                 row = self._ptr(rows + 0x20 + 8 * index)
                 item = self._ptr(row + layout["row_item"]) if row else None
                 cursor = self._visible(manager, item) if item else None
+                # 行ごとの「値段を見せる」印（店の中だけ立つ）。説明欄は店で見た値段の文字を残すので、印が無ければ値段を使わない
+                flag = self._read(row + layout["row_price_display"], 1) if row and "row_price_display" in layout else None
+                price_shown = bool(flag and flag[0])
         submenu_item = self._follow(screen, self._profile["screen"]["submenu"])
         submenu = self._visible(manager, submenu_item) if submenu_item else None
         # 説明欄は、一覧が開いている時と、足元の窓（一覧は閉じてサブメニューだけ開いている）の時に読む
         panel = self._panel(screen) if (list_open or submenu_item) else None
         floor_name, floor_price = self._floor_menu(screen, panel) if (submenu_item and not list_open) else (None, None)
-        if not list_open:
+        if not list_open or not price_shown:
             panel = None
         return InventoryView(list_open=list_open, cursor=cursor, submenu=submenu, panel=panel, floor_name=floor_name, floor_price=floor_price)
 
