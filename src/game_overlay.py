@@ -354,14 +354,38 @@ class ShopPriceOverlayWindow(OverlayWindow):
             x = margin + column * (card_width + gap)
             y = header_height + row * (card_height + gap)
             rect = QRectF(x, y, card_width, card_height)
+            # ゲーム中で命名済みの種類は緑の背景と「命名済み」、識別済みの種類は灰色で「識別済み」（メモリ読み取りの時だけ付く）
+            mark = candidate.get("kind_mark", "")
+            mark_label = {"named": "命名済み", "identified": "識別済み"}.get(mark, "")
+            card_color = {"named": QColor(10, 70, 35, 230), "identified": QColor(45, 45, 45, 200)}.get(mark, QColor(10, 10, 35, 220))
+            bar_color = {"named": QColor("#3ddc84"), "identified": QColor("#777777")}.get(mark, QColor("#69db7c"))
+            text_color = QColor("#8a8a8a") if mark == "identified" else QColor("#ffffff")
             painter.setPen(Qt.NoPen)
-            painter.setBrush(QColor(10, 10, 35, 220))
+            painter.setBrush(card_color)
             painter.drawRoundedRect(rect, 5, 5)
-            painter.setBrush(QColor("#69db7c"))
+            painter.setBrush(bar_color)
             # 帯の太さは決めておき、文字はその右から書く（横幅いっぱいのカードで帯が文字にかぶらないように）
             bar_width = max(4, min(8, card_width * 0.025))
             painter.drawRoundedRect(QRectF(x, y, bar_width, card_height), 2, 2)
             text_rect = rect.adjusted(bar_width + 6, 2, -5, -2)
+            if mark_label:
+                # 札は右端に置き、名前はその左に収める（名前が長くても札が切れないように）
+                badge_font = QFont("Meiryo", max(7, round(card_height * 0.2)), QFont.Bold)
+                badge_width = QFontMetrics(badge_font).horizontalAdvance(mark_label) + 10
+                badge_height = QFontMetrics(badge_font).height() + 2
+                badge_rect = QRectF(
+                    text_rect.right() - badge_width,
+                    text_rect.center().y() - badge_height / 2,
+                    badge_width,
+                    badge_height,
+                )
+                painter.setPen(Qt.NoPen)
+                painter.setBrush(bar_color)
+                painter.drawRoundedRect(badge_rect, 4, 4)
+                painter.setFont(badge_font)
+                painter.setPen(QColor("#002410") if mark == "named" else QColor("#111111"))
+                painter.drawText(badge_rect, Qt.AlignCenter, mark_label)
+                text_rect = text_rect.adjusted(0, 0, -(badge_width + 6), 0)
             name = candidate.get("label") or candidate.get("name", "")
             # 長い名前は「…」で切る前に、収まるまで文字を小さくする（最小 7pt）
             font_size = max(7, round(card_height * 0.28))
@@ -370,7 +394,7 @@ class ShopPriceOverlayWindow(OverlayWindow):
                 font_size -= 1
                 font = QFont("Meiryo", font_size, QFont.Bold)
             painter.setFont(font)
-            painter.setPen(QColor("#ffffff"))
+            painter.setPen(text_color)
             painter.drawText(
                 text_rect,
                 Qt.AlignLeft | Qt.AlignVCenter,
