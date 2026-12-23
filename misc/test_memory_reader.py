@@ -18,7 +18,7 @@ PROFILE = {
     "kind_info": {"fake_name_id": 0x10, "display_name": 0x18, "identified_id": 0x20},
     "item": {"id": 0x10, "coord": 0x28, "base": 0x3C, "value": 0x40},
     "screen": {"submenu": [0x98, 0x60, 0x40, 0x28], "list": [0x98, 0x60, 0x10]},
-    "list": {"closed_flag": 0x28, "index": 0x70, "rows": 0xB8, "row_item": 0x40, "row_price_display": 0x38},
+    "list": {"closed_flag": 0x28, "index": 0x70, "rows": 0xB8, "row_item": 0x40},
     "item_classes": {"ItemWand": "tue", "ItemBracelet": "udewa"},
     "detail_panel": {"path": [0x98, 0x78, 0x28], "name": 0x40, "label": 0x60, "price": 0x68},
     "tmp": {"text_info": 0x370, "count": 0x18, "chars": 0x38, "char_size": 0x178},
@@ -53,7 +53,7 @@ class FakeMemory:
         return None
 
 
-def build(identified_ring=False, ring_name="", closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None, price_shown=True):
+def build(identified_ring=False, ring_name="", closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
     m = FakeMemory()
     m.mem[BASE] = bytearray(0x400)
 
@@ -118,7 +118,6 @@ def build(identified_ring=False, ring_name="", closed=0, index=0, rows=2, panel=
     for i, obj in enumerate([wand, ring][:rows]):
         row = m.alloc()
         m.put(row + 0x40, "<Q", obj)
-        m.put(row + 0x38, "<B", 1 if price_shown else 0)
         m.put(row_array + 0x20 + 8 * i, "<Q", row)
     listing = m.alloc()
     m.put(listing + 0x28, "<i", closed)
@@ -326,12 +325,15 @@ class MemoryReaderTest(unittest.TestCase):
                 reader.read_inventory_view()
             self.assertEqual(len(opened), 1)
 
-    def test_panel_ignored_outside_shop(self):
-        # 店の外では行の「値段を見せる」印が立たない。説明欄に店で見た値段の文字が残っていても使わない
-        view = FakeReader(build(price_shown=False)).read_inventory_view()
-        self.assertTrue(view.list_open)
+    def test_stale_panel_of_other_item_is_dropped(self):
+        # 店の外では説明欄が書き換わらず、店で最後に見た道具の名前と値段が残る。カーソルの道具（識別済みの土塊の杖）と名前が違えば使わない
+        view = FakeReader(build(index=0, panel=("\ue11f混乱草", "売値", "\ue11e25"))).read_inventory_view()
         self.assertIsNotNone(view.cursor)
         self.assertIsNone(view.panel)
+
+    def test_panel_of_cursor_item_is_kept(self):
+        view = FakeReader(build(index=0, panel=("\ue11f土塊の杖[3]", "売値", "\ue11e400"))).read_inventory_view()
+        self.assertEqual(view.panel.price, 400)
 
     def test_floor_window_price(self):
         memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("same", 600))

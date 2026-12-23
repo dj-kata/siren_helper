@@ -303,6 +303,21 @@ class ShirenMemoryReader:
             name, value = (text if named else None), None
         return VisibleItem(category=category, display_name=name, identified=identified, named=named, value=value)
 
+    def _panel_belongs_to(self, manager, item, cursor, panel):
+        """説明欄の名前が、一覧のカーソルの道具のものか。
+
+        説明欄は店の外では書き換わらず、店で最後に見た道具の名前と値段を残す。カーソルの道具の
+        画面に出る名前が分かる時（識別済み・名前を付けた・武器と盾）だけ照らし、違えば説明欄を使わない。
+        未識別で名前の無い道具は照らせないので、そのまま使う。
+        """
+        base = re.sub(r"(?:[+-]\d+|\[[^\]]*\]|\d+個)$", "", panel.name or "").strip()
+        expected = cursor.display_name if cursor and (cursor.identified or cursor.named) else None
+        if expected is None and cursor and cursor.category in ("buki", "tate"):
+            # 武器・盾の名前はいつも画面に出ているので、照らすためだけに道具番号から名前を引く（外へは渡さない）
+            raw = self._read(item + self._profile["item"]["id"], 4)
+            expected = self._names.get(str(struct.unpack("<I", raw)[0])) if raw else None
+        return expected is None or base == expected
+
     def _tmp_chars(self, tmp):
         """TextMeshPro が実際に描いている文字（m_textInfo の characterInfo）。"""
         layout = self._profile["tmp"]
@@ -363,7 +378,7 @@ class ShirenMemoryReader:
         closed = self._i32(listing + layout["closed_flag"]) if listing else None
         list_open = closed == 0
         cursor = None
-        price_shown = False
+        cursor_item = None
         if list_open:
             rows = self._ptr(listing + layout["rows"])
             index = self._i32(listing + layout["index"])
@@ -372,15 +387,16 @@ class ShirenMemoryReader:
                 row = self._ptr(rows + 0x20 + 8 * index)
                 item = self._ptr(row + layout["row_item"]) if row else None
                 cursor = self._visible(manager, item) if item else None
-                # 行ごとの「値段を見せる」印（店の中だけ立つ）。説明欄は店で見た値段の文字を残すので、印が無ければ値段を使わない
-                flag = self._read(row + layout["row_price_display"], 1) if row and "row_price_display" in layout else None
-                price_shown = bool(flag and flag[0])
+                cursor_item = item
+
         submenu_item = self._follow(screen, self._profile["screen"]["submenu"])
         submenu = self._visible(manager, submenu_item) if submenu_item else None
         # 説明欄は、一覧が開いている時と、足元の窓（一覧は閉じてサブメニューだけ開いている）の時に読む
         panel = self._panel(screen) if (list_open or submenu_item) else None
         floor_name, floor_price = self._floor_menu(screen, panel, submenu_item) if (submenu_item and not list_open) else (None, None)
-        if not list_open or not price_shown:
+        if not list_open:
+            panel = None
+        elif panel is not None and cursor_item and not self._panel_belongs_to(manager, cursor_item, cursor, panel):
             panel = None
         return InventoryView(list_open=list_open, cursor=cursor, submenu=submenu, panel=panel, floor_name=floor_name, floor_price=floor_price)
 

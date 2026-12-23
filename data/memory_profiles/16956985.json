@@ -48,8 +48,7 @@
   "closed_flag": 40,
   "index": 112,
   "rows": 184,
-  "row_item": 64,
-  "row_price_display": 56
+  "row_item": 64
  },
  "item_classes": {
   "ItemWeapon": "buki",
