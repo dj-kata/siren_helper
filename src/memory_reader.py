@@ -47,6 +47,7 @@ class VisibleItem:
     identified: bool
     named: bool
     value: int | None  # 矢・石の本数だけ（ほかは画面に出ないことがあるので None）
+    fake_named: bool = False  # 未識別で、画面には偽の名前で出ている（偽の名前の番号が付いている）
 
 
 @dataclass(frozen=True)
@@ -273,16 +274,17 @@ class ShirenMemoryReader:
             ids_raw = self._read(value + layout["fake_name_id"], layout["identified_id"] - layout["fake_name_id"] + 4)
             if ids_raw is None:
                 return None
+            fake_id = struct.unpack_from("<I", ids_raw, 0)[0]
             own_id = struct.unpack_from("<I", ids_raw, layout["identified_id"] - layout["fake_name_id"])[0]
             # 識別済みは自分の番号が入っている時だけ。偽の名前の番号が 0 の種類（このダンジョンの草・巻物など）は
             # 画面に本当の名前が「?」印付きで出るが、偽の名前を割り当てる前の状態と見分けられないので識別済みにしない
             # （名前は説明欄に描いている文字から取るので、候補には影響しない）
             identified = own_id == item_id
             text = self._string(self._ptr(value + layout["display_name"]))
-            return text, identified, bool(text) and not identified
+            return text, identified, bool(text) and not identified, fake_id != 0 and not identified
         # 表に無い道具は、識別の無い種類（矢・石・食料・ギタンなど）だけ識別済みとして扱う。ほかは分からないので返さない
         if category in self._profile.get("always_identified", ("ya_ishi", "food", "gitan", "momoman")):
-            return None, True, False
+            return None, True, False, False
         return None
 
     def _visible(self, manager, item):
@@ -295,7 +297,7 @@ class ShirenMemoryReader:
         info = self._kind_info(manager, item_id, category)
         if info is None:
             return None
-        text, identified, named = info
+        text, identified, named, fake_named = info
         if identified:
             name = self._names.get(str(item_id)) or text
             # 画面にいつも数字が出る種類（矢・石の本数）だけ値を返す。
@@ -305,7 +307,7 @@ class ShirenMemoryReader:
         else:
             # 未識別: 本当の道具番号・名前・値は渡さない
             name, value = (text if named else None), None
-        return VisibleItem(category=category, display_name=name, identified=identified, named=named, value=value)
+        return VisibleItem(category=category, display_name=name, identified=identified, named=named, value=value, fake_named=fake_named)
 
     def _panel_belongs_to(self, manager, item, cursor, panel):
         """説明欄の名前が、一覧のカーソルの道具のものか。
@@ -320,6 +322,9 @@ class ShirenMemoryReader:
             # 武器・盾の名前はいつも画面に出ているので、照らすためだけに道具番号から名前を引く（外へは渡さない）
             raw = self._read(item + self._profile["item"]["id"], 4)
             expected = self._names.get(str(struct.unpack("<I", raw)[0])) if raw else None
+        if expected is None and cursor and cursor.fake_named and not cursor.named and base in set(self._names.values()):
+            # 画面には偽の名前で出ている道具なのに、説明欄が本当の道具名を描いている＝別の道具の説明欄（手帳など）
+            return False
         return expected is None or base == expected
 
     def _tmp_chars(self, tmp):
@@ -403,7 +408,9 @@ class ShirenMemoryReader:
         submenu = self._visible(manager, submenu_item) if submenu_item else None
         # 説明欄は、一覧が開いている時と、足元の窓（一覧は閉じてサブメニューだけ開いている）の時に読む
         panel = self._panel(screen) if (list_open or submenu_item) else None
-        floor_name, floor_price = self._floor_menu(screen, panel, submenu_item) if (submenu_item and not list_open) else (None, None)
+        floor_name, floor_price = (None, None)
+        if submenu_item and not list_open and panel is not None and self._panel_belongs_to(manager, submenu_item, submenu, panel):
+            floor_name, floor_price = self._floor_menu(screen, panel, submenu_item)
         if not list_open:
             panel = None
         elif panel is not None and cursor_item and not self._panel_belongs_to(manager, cursor_item, cursor, panel):

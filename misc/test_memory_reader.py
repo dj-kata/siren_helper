@@ -344,6 +344,16 @@ class MemoryReaderTest(unittest.TestCase):
         self.assertFalse(view.cursor.identified)
         self.assertIsNone(view.cursor.display_name)
 
+    def test_panel_with_true_name_for_fake_named_item_is_dropped(self):
+        # 偽の名前で見えている腕輪にカーソルがあるのに、説明欄が本当の道具名（手帳で別の道具を見ている等）なら使わない
+        view = FakeReader(build(index=1, panel=("\ue008土塊の杖", "売値", "\ue11e400"))).read_inventory_view()
+        self.assertTrue(view.cursor.fake_named)
+        self.assertIsNone(view.panel)
+
+    def test_panel_with_fake_name_is_kept(self):
+        view = FakeReader(build(index=1, panel=("\ue008ムーンストーンの腕輪", "買値", "\ue11e4,000"))).read_inventory_view()
+        self.assertEqual(view.panel.price, 4000)
+
     def test_floor_window_price(self):
         memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("same", 600))
         view = FakeReader(memory).read_inventory_view()
