@@ -287,6 +287,42 @@ class ShirenMemoryReader:
             return None, True, False, False
         return None
 
+    def read_kind_marks(self):
+        """この冒険で識別済みの種類の名前と、名前を付けた（命名済み）名前を返す。(識別済みの名前の集合, 付けた名前の集合)。
+
+        どちらもプレイヤーの画面で分かること（識別済みの種類・自分で付けた名前）だけで、
+        未識別の道具がどの種類かは渡さない。読めない時は MemoryReadError。
+        """
+        self._attach()
+        manager = self._item_manager()
+        kinds = self._ptr(manager + self._profile["item_manager"]["kinds"]) if manager else None
+        entries = self._ptr(kinds + 0x18) if kinds else None
+        count = self._i32(kinds + 0x20) if kinds else None
+        if not entries or count is None or not 0 <= count <= 4096:
+            raise MemoryReadError("道具の種類の表に届かない")
+        raw_all = self._read(entries + 0x20, 24 * count)
+        if raw_all is None:
+            raise MemoryReadError("道具の種類の表を読めない")
+        layout = self._profile["kind_info"]
+        identified, named = set(), set()
+        for index in range(count):
+            hash_code, _next, key, _pad, value = struct.unpack_from("<iiIiQ", raw_all, 24 * index)
+            if hash_code < 0 or not value:
+                continue
+            raw = self._read(value + layout["display_name"], layout["identified_id"] - layout["display_name"] + 4)
+            if raw is None:
+                continue
+            own_id = struct.unpack_from("<I", raw, layout["identified_id"] - layout["display_name"])[0]
+            if own_id == key:
+                name = self._names.get(str(key))
+                if name:
+                    identified.add(name)
+                continue
+            text = self._string(struct.unpack_from("<Q", raw, 0)[0])
+            if text:
+                named.add(text.strip())
+        return identified, named
+
     def _visible(self, manager, item):
         layout = self._profile["item"]
         raw = self._read(item, 0x48)
@@ -412,6 +448,10 @@ class ShirenMemoryReader:
         if submenu_item and not list_open and panel is not None and self._panel_belongs_to(manager, submenu_item, submenu, panel):
             floor_name, floor_price = self._floor_menu(screen, panel, submenu_item)
         if not list_open:
+            panel = None
+        elif cursor and cursor.category in ("buki", "tate"):
+            # 一覧で武器・盾にカーソルがある時、画面に出るのは印の窓で、説明欄は隠れている。説明欄は名前だけ
+            # 書き換わり値段は前の道具のまま残るので使わない（2026-12-24 水斬りの剣が前のお香の売値 2,480 で「+29」になった）
             panel = None
         elif panel is not None and cursor_item and not self._panel_belongs_to(manager, cursor_item, cursor, panel):
             panel = None

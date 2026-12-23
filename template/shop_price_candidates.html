@@ -146,6 +146,52 @@ body.show-header .status {
   line-height: 1.2;
 }
 
+/* ゲーム中で命名済みの種類（自分で名前を付けた）: 背景の色を変えて「命名済み」 */
+.candidate.named {
+  border-left-color: #3ddc84;
+  background: rgba(10, 60, 30, 0.82);
+}
+
+/* ゲーム中で識別済みの種類: 灰色にして「識別済み」（未識別の道具の正体にはならない） */
+.candidate.identified {
+  border-left-color: #777;
+  background: rgba(30, 30, 30, 0.6);
+  opacity: 0.5;
+}
+
+.candidate-name.with-mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.candidate-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.candidate-mark {
+  flex-shrink: 0;
+  text-shadow: none;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: var(--candidate-detail-font-size);
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+.candidate.named .candidate-mark {
+  background: #3ddc84;
+  color: #002410;
+}
+
+.candidate.identified .candidate-mark {
+  background: #777;
+  color: #111;
+}
+
 body:not(.show-details) .candidate-detail {
   display: none;
 }
@@ -313,11 +359,27 @@ function hide() {
 
 function createCandidate(candidate, priceKind) {
   const node = document.createElement("article");
-  node.className = "candidate";
+  const marks = { named: "命名済み", identified: "識別済み" };
+  const mark = marks[candidate.kind_mark] ? candidate.kind_mark : "";
+  node.className = mark ? `candidate ${mark}` : "candidate";
 
   const name = document.createElement("div");
   name.className = "candidate-name";
-  name.textContent = formatCandidateName(candidate.label || candidate.name || "");
+  const nameText = formatCandidateName(candidate.label || candidate.name || "");
+  if (!mark) {
+    name.textContent = nameText;
+  } else {
+    // 印は名前が長くても切れないよう、名前の右に縮まない札として置く
+    name.classList.add("with-mark");
+    const text = document.createElement("span");
+    text.className = "candidate-name-text";
+    text.textContent = nameText;
+    name.appendChild(text);
+    const badge = document.createElement("span");
+    badge.className = "candidate-mark";
+    badge.textContent = marks[mark];
+    name.appendChild(badge);
+  }
   node.appendChild(name);
 
   const detail = document.createElement("div");

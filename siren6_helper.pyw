@@ -3310,10 +3310,14 @@ class MainWindow(MainWindowUI):
             logger.info("店OCR: 武器・盾の名前が一致しないため候補を出さない ocr=%r price=%s", result.item_text, result.price)
             self.hide_shop_price_state()
             return
-        candidates = self.find_shop_price_candidates(category, result.price, result.price_kind)
+        marks = self.read_memory_kind_marks() if getattr(result, "source", "ocr") == "memory" else None
+        candidates = self.find_shop_price_candidates(
+            category, result.price, result.price_kind, include_identified=marks is not None
+        )
         candidates = self.add_named_item_candidates(candidates, named_item, category, result.price, result.price_kind)
         # 名前の道具を足した後に、名前に出ている数で絞る（足した候補も同じ決まりで絞るため）
         candidates = self.filter_candidates_by_shown_capacity(candidates, result.item_text)
+        candidates = self.order_candidates_by_kind_marks(candidates, marks)
         self.remember_shop_price_candidates(result, category, candidates)
         self.broadcast_shop_price_state(result, category, candidates)
         logger.info(
@@ -3673,10 +3677,40 @@ class MainWindow(MainWindowUI):
             kept.append(candidate)
         return kept
 
-    def find_shop_price_candidates(self, category, price, price_kind):
+    def read_memory_kind_marks(self):
+        """ゲームのメモリから、この冒険で識別済みの種類の名前と、付けた名前を読む。読めない時は None（今までの並べ方）。"""
+        from src.memory_reader import MemoryReadError, ShirenMemoryReader
+
+        try:
+            if getattr(self, "memory_reader", None) is None:
+                self.memory_reader = ShirenMemoryReader()
+            return self.memory_reader.read_kind_marks()
+        except (MemoryReadError, OSError) as error:
+            logger.info("メモリ読み取り: 識別済み・命名済みを読めない（%s）", error)
+            return None
+
+    def order_candidates_by_kind_marks(self, candidates, marks):
+        """メモリ読み取りの時、候補を「どちらでもない → 命名済み → 識別済み」の順に並べ、印を覚える。
+
+        識別済み・命名済みはゲームのメモリ（この冒険の状態）から決め、ヘルパーの手の印は使わない。
+        命名済みは、ゲームで付けた名前が候補の名前と文字どおり同じ時だけ（名前を付ける一覧から選んだ名前）。
+        """
+        self.shop_candidate_marks = {}
+        if marks is None:
+            return candidates
+        identified, named = marks
+        rank = {"": 0, "named": 1, "identified": 2}
+        for item, _detail, _state in candidates:
+            if item.name in identified:
+                self.shop_candidate_marks[item.name] = "identified"
+            elif item.name in named:
+                self.shop_candidate_marks[item.name] = "named"
+        return sorted(candidates, key=lambda candidate: rank[self.shop_candidate_marks.get(candidate[0].name, "")])
+
+    def find_shop_price_candidates(self, category, price, price_kind, include_identified=False):
         candidates = []
         for item in self.get_target_items(category):
-            if item.get or item.default_get:
+            if item.default_get or (item.get and not include_identified):
                 continue
             candidates.extend(self.find_item_price_candidates(item, price, price_kind))
         return self.sort_shop_price_candidates(candidates)
@@ -4000,6 +4034,7 @@ class MainWindow(MainWindowUI):
             "sell": item.sell,
             "detail": detail,
             "price_state": price_state,
+            "kind_mark": getattr(self, "shop_candidate_marks", {}).get(item.name, ""),
             "label": self.format_shop_candidate(candidate),
         }
 
@@ -4042,6 +4077,8 @@ class MainWindow(MainWindowUI):
             candidate_names = []
             for candidate in candidates:
                 name = candidate[0].name
+                if getattr(self, "shop_candidate_marks", {}).get(name) == "identified":
+                    continue
                 if name not in candidate_names:
                     candidate_names.append(name)
             self.voice_guidance.announce(

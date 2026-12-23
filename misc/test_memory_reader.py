@@ -19,7 +19,7 @@ PROFILE = {
     "item": {"id": 0x10, "coord": 0x28, "base": 0x3C, "value": 0x40},
     "screen": {"submenu": [0x98, 0x60, 0x40, 0x28], "list": [0x98, 0x60, 0x10]},
     "list": {"closed_flag": 0x28, "index": 0x70, "rows": 0xB8, "row_item": 0x40},
-    "item_classes": {"ItemWand": "tue", "ItemBracelet": "udewa"},
+    "item_classes": {"ItemWand": "tue", "ItemBracelet": "udewa", "ItemWeapon": "buki"},
     "detail_panel": {"path": [0x98, 0x78, 0x28], "name": 0x40, "label": 0x60, "price": 0x68},
     "tmp": {"text_info": 0x370, "count": 0x18, "chars": 0x38, "char_size": 0x178},
     "floor_menu": {"path": [0x98, 0x70, 0x10, 0xC8], "pool_path": [0x170, 0x10, 0xA8, 0xB8], "item": 0xA8, "price": 0xD0},
@@ -53,7 +53,7 @@ class FakeMemory:
         return None
 
 
-def build(identified_ring=False, ring_name="", ring_fake_id=None, closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
+def build(first_class="ItemWand", identified_ring=False, ring_name="", ring_fake_id=None, closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
     m = FakeMemory()
     m.mem[BASE] = bytearray(0x400)
 
@@ -111,7 +111,7 @@ def build(identified_ring=False, ring_name="", ring_fake_id=None, closed=0, inde
         m.put(obj + 0x40, "<i", value)
         return obj
 
-    wand = item("ItemWand", WAND_ID, 6)
+    wand = item(first_class, WAND_ID, 6)
     ring = item("ItemBracelet", RING_ID, 0)
 
     # 画面 → 一覧
@@ -353,6 +353,12 @@ class MemoryReaderTest(unittest.TestCase):
     def test_panel_with_fake_name_is_kept(self):
         view = FakeReader(build(index=1, panel=("\ue008ムーンストーンの腕輪", "買値", "\ue11e4,000"))).read_inventory_view()
         self.assertEqual(view.panel.price, 4000)
+
+    def test_weapon_cursor_ignores_hidden_panel(self):
+        # 一覧で武器にカーソルがある時、説明欄は隠れていて値段は前の道具のまま。使わない
+        view = FakeReader(build(first_class="ItemWeapon", index=0, panel=("\ue2c1土塊の杖", "売値", "\ue11e2,480"))).read_inventory_view()
+        self.assertEqual(view.cursor.category, "buki")
+        self.assertIsNone(view.panel)
 
     def test_floor_window_price(self):
         memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("same", 600))
