@@ -356,10 +356,18 @@ class ShirenMemoryReader:
         同じ時だけ今の物として使う（前に開いた時の組が残っていることがあるため）。名前は説明欄に描いている文字。
         """
         layout = self._profile.get("floor_menu")
-        menu = self._follow(screen, layout["path"]) if layout else None
-        if not menu or panel is None or not submenu_item:
+        if not layout or panel is None or not submenu_item:
             return None, None
-        if self._ptr(menu + layout["item"]) != submenu_item:
+        # 組の置き場は開くたびに変わる（足元のメニューの欄か、メニューの項目を使い回す入れ物の中のどれか）ので、
+        # 道具がサブメニューの道具と同じ組を探す
+        candidates = [self._follow(screen, layout["path"])]
+        pool = self._follow(screen, layout["pool_path"]) if "pool_path" in layout else None
+        size = self._i32(pool + 0x18) if pool else None
+        if pool and size is not None and 0 <= size <= 512:
+            raw = self._read(pool + 0x20, 8 * size) or b""
+            candidates += [struct.unpack_from("<Q", raw, 8 * i)[0] for i in range(len(raw) // 8)]
+        menu = next((c for c in candidates if c and self._ptr(c + layout["item"]) == submenu_item), None)
+        if not menu:
             return None, None
         price = self._i32(menu + layout["price"])
         if not panel.name or not price or price <= 0:

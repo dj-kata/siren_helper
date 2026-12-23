@@ -22,7 +22,7 @@ PROFILE = {
     "item_classes": {"ItemWand": "tue", "ItemBracelet": "udewa"},
     "detail_panel": {"path": [0x98, 0x78, 0x28], "name": 0x40, "label": 0x60, "price": 0x68},
     "tmp": {"text_info": 0x370, "count": 0x18, "chars": 0x38, "char_size": 0x178},
-    "floor_menu": {"path": [0x98, 0x70, 0x10, 0xC8], "item": 0xA8, "price": 0xD0},
+    "floor_menu": {"path": [0x98, 0x70, 0x10, 0xC8], "pool_path": [0x170, 0x10, 0xA8, 0xB8], "item": 0xA8, "price": 0xD0},
 }
 BASE = 0x10_0000_0000
 WAND_ID, RING_ID = 201393262, 712966458
@@ -169,6 +169,7 @@ def build(identified_ring=False, ring_name="", closed=0, index=0, rows=2, panel=
     k_s = m.alloc()
     m.put(k_s + 0xB8, "<Q", statics_s)
     m.put(BASE + 0x200, "<Q", k_s)
+    m.ring, m.screen = ring, screen
     return m
 
 
@@ -347,6 +348,24 @@ class MemoryReaderTest(unittest.TestCase):
         memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("other", 100))
         view = FakeReader(memory).read_inventory_view()
         self.assertEqual((view.floor_name, view.floor_price), (None, None))
+
+    def test_floor_pair_found_in_pool(self):
+        # 足元のメニューの欄に前の組が残り、今の組はメニューの項目を使い回す入れ物の中にある時
+        memory = build(closed=1, panel=("\ue2a5金食い虫の盾", "売値", "\ue11e25"), floor=("other", 0))
+        ring = memory.ring
+        entry = memory.alloc(0x100)
+        memory.put(entry + 0xA8, "<Q", ring)
+        memory.put(entry + 0xD0, "<i", 6300)
+        pool = memory.alloc(0x40)
+        memory.put(pool + 0x18, "<i", 2)
+        memory.put(pool + 0x20, "<Q", memory.alloc(0x100))
+        memory.put(pool + 0x28, "<Q", entry)
+        efx = memory.alloc(0x100); memory.put(efx + 0xB8, "<Q", pool)
+        efj = memory.alloc(0x100); memory.put(efj + 0xA8, "<Q", efx)
+        ebk = memory.alloc(); memory.put(ebk + 0x10, "<Q", efj)
+        memory.put(memory.screen + 0x170, "<Q", ebk)
+        view = FakeReader(memory).read_inventory_view()
+        self.assertEqual((view.floor_name, view.floor_price), ("金食い虫の盾", 6300))
 
     def test_floor_zero_price_ignored(self):
         memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("same", 0))
