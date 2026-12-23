@@ -19,7 +19,7 @@ import hashlib
 import json
 import re
 import struct
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -115,6 +115,8 @@ class ShirenMemoryReader:
         self._base = None
         self._profile = None
         self._class_names: dict[int, str] = {}
+        self._last_panel = None  # 前に読んだ説明欄の (名前, 値段の文字)
+        self._stale_panel = None  # 値段が前の道具のまま残っていると決めた説明欄の (名前, 値段の文字)
 
     # --- プロセス ---------------------------------------------------------------
 
@@ -454,10 +456,6 @@ class ShirenMemoryReader:
             floor_name, floor_price = self._floor_menu(screen, panel, submenu_item)
         if not list_open:
             panel = None
-        elif cursor and cursor.category in ("buki", "tate"):
-            # 一覧で武器・盾にカーソルがある時、画面に出るのは印の窓で、説明欄は隠れている。説明欄は名前だけ
-            # 書き換わり値段は前の道具のまま残るので使わない（2026-12-24 水斬りの剣が前のお香の売値 2,480 で「+29」になった）
-            panel = None
         elif panel is not None and cursor_item and not self._panel_belongs_to(manager, cursor_item, cursor, panel):
             panel = None
         return InventoryView(list_open=list_open, cursor=cursor, submenu=submenu, panel=panel, floor_name=floor_name, floor_price=floor_price)
@@ -469,4 +467,26 @@ class ShirenMemoryReader:
         second = self._read_once()
         if first != second:
             raise MemoryReadError("読んでいる途中で画面が変わった")
-        return first
+        return self._drop_stale_price(first)
+
+    def _drop_stale_price(self, view):
+        """説明欄の名前だけが変わり、値段の文字が前の道具のまま残っている時は説明欄を使わない。
+
+        値段の行が画面に出ない道具（店の品物を手に持った時・印の窓が出る時など）では、説明欄の名前は
+        書き換わるが値段の文字は前の道具のまま残る（2026-12-24 水斬りの剣が前のお香の売値 2,480 で「+29」、
+        店の品物の腕輪が前の杖の売値 400 で読めた）。前の道具と同じ値段の道具に移った時も出さなくなるが、
+        取り違えを出すよりよい。
+        """
+        panel = view.panel
+        if panel is None:
+            return view
+        key = (panel.name, panel.price_text)
+        previous = self._last_panel
+        self._last_panel = key
+        if key == self._stale_panel:
+            return replace(view, panel=None)
+        if previous and panel.name != previous[0] and panel.price_text == previous[1]:
+            self._stale_panel = key
+            return replace(view, panel=None)
+        self._stale_panel = None
+        return view

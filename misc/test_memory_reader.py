@@ -183,6 +183,8 @@ class FakeReader(ShirenMemoryReader):
         self._base = BASE
         self._memory = memory
         self._class_names = {}
+        self._last_panel = None
+        self._stale_panel = None
         self.attach_error = None
         self.flip = None
 
@@ -354,11 +356,13 @@ class MemoryReaderTest(unittest.TestCase):
         view = FakeReader(build(index=1, panel=("\ue008ムーンストーンの腕輪", "買値", "\ue11e4,000"))).read_inventory_view()
         self.assertEqual(view.panel.price, 4000)
 
-    def test_weapon_cursor_ignores_hidden_panel(self):
-        # 一覧で武器にカーソルがある時、説明欄は隠れていて値段は前の道具のまま。使わない
-        view = FakeReader(build(first_class="ItemWeapon", index=0, panel=("\ue2c1土塊の杖", "売値", "\ue11e2,480"))).read_inventory_view()
-        self.assertEqual(view.cursor.category, "buki")
-        self.assertIsNone(view.panel)
+    def test_price_left_from_previous_item_is_dropped(self):
+        # 名前だけ変わって値段の文字が前の道具のまま（値段の行が画面に出ない道具）なら使わない
+        reader = FakeReader(build(index=0, panel=("\ue11f土塊の杖[3]", "売値", "\ue11e2,480")))
+        self.assertIsNotNone(reader.read_inventory_view().panel)
+        reader._memory = build(first_class="ItemWeapon", index=0, panel=("\ue2c1水斬りの剣", "売値", "\ue11e2,480"))
+        self.assertIsNone(reader.read_inventory_view().panel)
+        self.assertIsNone(reader.read_inventory_view().panel)
 
     def test_floor_window_price(self):
         memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("same", 600))
