@@ -53,7 +53,7 @@ class FakeMemory:
         return None
 
 
-def build(first_row_price=None, first_unpaid=False, first_class="ItemWand", identified_ring=False, ring_name="", ring_fake_id=None, closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
+def build(ring_chosen_id=None, first_row_price=None, first_unpaid=False, first_class="ItemWand", identified_ring=False, ring_name="", ring_fake_id=None, closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
     m = FakeMemory()
     m.mem[BASE] = bytearray(0x400)
 
@@ -86,18 +86,19 @@ def build(first_row_price=None, first_unpaid=False, first_class="ItemWand", iden
     m.put(BASE + 0x100, "<Q", k_gt)
 
     # 道具番号ごとの表
-    def kind(item_id, identified, name, fake_id=None):
+    def kind(item_id, identified, name, fake_id=None, chosen_id=None):
         info = m.alloc()
         # 未識別の種類には偽の名前の番号が付く（付いていない種類は、ゲームが本当の名前をそのまま出す）
         m.put(info + 0x10, "<I", (12345 if fake_id is None else fake_id) if not identified else 0)
-        m.put(info + 0x20, "<I", item_id if identified else 0)
+        # +0x20 は名前を付ける一覧で選んだ道具の番号（識別した時も自分の番号が入る）
+        m.put(info + 0x20, "<I", item_id if identified else (chosen_id or 0))
         if name:
             m.put(info + 0x18, "<Q", string(name))
         return info
 
     kind_entries = m.alloc()
     m.put(kind_entries + 0x20, "<iiIiQ", 1, -1, WAND_ID, 0, kind(WAND_ID, True, ""))
-    m.put(kind_entries + 0x38, "<iiIiQ", 1, -1, RING_ID, 0, kind(RING_ID, identified_ring, ring_name, ring_fake_id))
+    m.put(kind_entries + 0x38, "<iiIiQ", 1, -1, RING_ID, 0, kind(RING_ID, identified_ring, ring_name, ring_fake_id, ring_chosen_id))
     kinds = m.alloc()
     m.put(kinds + 0x18, "<Q", kind_entries)
     m.put(kinds + 0x20, "<i", 2)
@@ -380,6 +381,14 @@ class MemoryReaderTest(unittest.TestCase):
         self.assertIsNotNone(view.cursor)
         self.assertIsNone(view.panel)
 
+    def test_name_chosen_from_list_is_not_identification(self):
+        # 一覧から本当の名前を選んで付けても（+0x20 が自分の番号になる）、識別済みにしない。
+        # 識別済みにすると、付けた名前が当たっていることを先に教えてしまう
+        view = FakeReader(build(index=1, ring_name="毒消しの腕輪", ring_chosen_id=RING_ID)).read_inventory_view()
+        self.assertFalse(view.cursor.identified)
+        self.assertTrue(view.cursor.named)
+        self.assertEqual(view.cursor.display_name, "毒消しの腕輪")
+
     def test_unpaid_shop_item_uses_row_buy_price(self):
         # 手に持った店の品物は、一覧のその行の右に出ている買値を使う
         view = FakeReader(build(first_row_price="\ue11e3,300", first_unpaid=True, index=0, panel=("\ue11f土塊の杖[3]", "売値", "\ue11e2,480"))).read_inventory_view()

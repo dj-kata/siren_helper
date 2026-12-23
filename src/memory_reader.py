@@ -278,15 +278,13 @@ class ShirenMemoryReader:
             if ids_raw is None:
                 return None
             fake_id = struct.unpack_from("<I", ids_raw, 0)[0]
-            own_id = struct.unpack_from("<I", ids_raw, layout["identified_id"] - layout["fake_name_id"])[0]
-            # 識別済みの印は 2 通りある: 自分の番号が入っている（識別の巻物などで識別）か、偽の名前の番号が 0
-            # （使って識別した種類・はじめから識別済みの種類は偽の名前を持たない）。偽の名前の番号が 0 の種類は
-            # ゲームが画面に本当の名前を出すので、本当の名前を先に渡すことにはならない
-            # （2026-12-24 本人が使って識別した耐炎耐爆のお香・守りのお香は偽の名前の番号が 0、
-            #  未識別のカモミールのお香[3] の正体の候補になる目配り・山彦・攻めのお香だけが 0 でなかった）
-            identified = own_id == item_id or fake_id == 0
+            # 識別済みは偽の名前の番号が 0 の時だけ（使って識別した・はじめから識別済みの種類は偽の名前を持たない）。
+            # +0x20 の番号は「名前を付ける一覧で選んだ道具の番号」で、正しい名前を選ぶと自分の番号になる。
+            # これを識別済みと読むと、付けた名前が当たっているかを先に教えてしまう（2026-12-24 本人が一覧から
+            # しあわせの腕輪と付けたら白い名前・候補 1 つになった）ので使わない
+            identified = fake_id == 0
             text = self._string(self._ptr(value + layout["display_name"]))
-            return text, identified, bool(text) and not identified, fake_id != 0 and not identified
+            return text, identified, bool(text) and not identified, not identified
         # 表に無い道具は、識別の無い種類（矢・石・食料・ギタンなど）だけ識別済みとして扱う。ほかは分からないので返さない
         if category in self._profile.get("always_identified", ("ya_ishi", "food", "gitan", "momoman")):
             return None, True, False, False
@@ -320,8 +318,7 @@ class ShirenMemoryReader:
                 # 1 件でも読めなければ、識別済みを並べ損ねる（灰色にならず上に出る）ので全体を読めない扱いにする
                 raise MemoryReadError("道具の種類の表の項目を読めない")
             fake_id = struct.unpack_from("<I", raw, 0)[0]
-            own_id = struct.unpack_from("<I", raw, layout["identified_id"] - start)[0]
-            if own_id == key or fake_id == 0:
+            if fake_id == 0:
                 name = self._names.get(str(key))
                 if name:
                     identified.add(name)
