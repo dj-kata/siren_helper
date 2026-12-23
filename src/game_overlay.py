@@ -372,6 +372,10 @@ class ShopPriceOverlayWindow(OverlayWindow):
                 # 札は右端に置き、名前はその左に収める（名前が長くても札が切れないように）
                 badge_font = QFont("Meiryo", max(7, round(card_height * 0.2)), QFont.Bold)
                 badge_width = QFontMetrics(badge_font).horizontalAdvance(mark_label) + 10
+                if text_rect.width() < badge_width * 3:
+                    # 表示が小さい時は札を 1 文字にして、名前の幅を残す
+                    mark_label = {"named": "名", "identified": "済"}[mark]
+                    badge_width = QFontMetrics(badge_font).horizontalAdvance(mark_label) + 8
                 badge_height = QFontMetrics(badge_font).height() + 2
                 badge_rect = QRectF(
                     text_rect.right() - badge_width,
