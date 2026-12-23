@@ -59,6 +59,7 @@ class PanelText:
     label: str  # 「売値」「買値」、店でない時は空
     price: int | None  # 値段の数字（出ていない・書式が合わない時は None）
     price_text: str = ""  # 値段の欄に描いている文字そのもの（2回読みの比べに使う）
+    from_row: bool = False  # 値段を説明欄でなく一覧の行の右（手に持った店の品物の買値）から読んだ
 
 
 @dataclass(frozen=True)
@@ -502,7 +503,7 @@ class ShirenMemoryReader:
                 panel = None
             else:
                 price = int(price_text.replace(",", "")) if re.fullmatch(r"\d{1,3}(,\d{3})*|\d+", price_text) else None
-                panel = replace(panel, label="買値", price=price, price_text=price_text) if price else None
+                panel = replace(panel, label="買値", price=price, price_text=price_text, from_row=True) if price else None
         elif panel is not None and cursor_item and not self._panel_belongs_to(manager, cursor_item, cursor, panel):
             panel = None
         return InventoryView(list_open=list_open, cursor=cursor, submenu=submenu, panel=panel, floor_name=floor_name, floor_price=floor_price)
@@ -525,7 +526,8 @@ class ShirenMemoryReader:
         取り違えを出すよりよい。
         """
         panel = view.panel
-        if panel is None:
+        if panel is None or panel.from_row:
+            # 一覧の行の買値は説明欄の残りではないので、比べにも履歴にも入れない
             return view
         key = (panel.name, panel.price_text)
         previous = self._last_panel
