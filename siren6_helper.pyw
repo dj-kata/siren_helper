@@ -2816,6 +2816,11 @@ class MainWindow(MainWindowUI):
                 logger.info("メモリ読み取り: カーソルの道具を読めないので出さない（%s）", view.panel.name)
                 return None
             # 名前の色は画面の色と同じ意味（緑＝名前を付けた、黄＝未識別、白＝識別済み）
+            # 説明欄は店の外では前に見た道具の文字を残す。名前から分かる種類がカーソルの道具の種類と違えば、前の道具の説明欄なので出さない
+            shown_category = self.detect_shop_item_category(view.panel.name)
+            if shown_category and cursor.category and shown_category != cursor.category:
+                logger.info("メモリ読み取り: 説明欄の種類がカーソルの道具と違うので出さない（%s）", view.panel.name)
+                return None
             color = "green" if cursor.named else ("yellow" if not cursor.identified else "white")
             result = ShopPriceResult(
                 item_text=view.panel.name,
