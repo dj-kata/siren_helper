@@ -338,11 +338,11 @@ class MemoryReaderTest(unittest.TestCase):
         view = FakeReader(build(index=0, panel=("\ue11f土塊の杖[3]", "売値", "\ue11e400"))).read_inventory_view()
         self.assertEqual(view.panel.price, 400)
 
-    def test_kind_without_fake_name_stays_unidentified(self):
-        # 偽の名前の番号が 0 でも、自分の番号が入っていなければ識別済みにしない（本当の名前を渡さない）
+    def test_kind_without_fake_name_is_identified(self):
+        # 偽の名前の番号が 0 の種類（使って識別した等）は、ゲームが本当の名前を出すので識別済み
         view = FakeReader(build(index=1, identified_ring=False, ring_fake_id=0)).read_inventory_view()
-        self.assertFalse(view.cursor.identified)
-        self.assertIsNone(view.cursor.display_name)
+        self.assertTrue(view.cursor.identified)
+        self.assertEqual(view.cursor.display_name, "毒消しの腕輪")
 
     def test_panel_with_true_name_for_fake_named_item_is_dropped(self):
         # 偽の名前で見えている腕輪にカーソルがあるのに、説明欄が本当の道具名（手帳で別の道具を見ている等）なら使わない

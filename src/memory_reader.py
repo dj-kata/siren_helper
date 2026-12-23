@@ -276,10 +276,12 @@ class ShirenMemoryReader:
                 return None
             fake_id = struct.unpack_from("<I", ids_raw, 0)[0]
             own_id = struct.unpack_from("<I", ids_raw, layout["identified_id"] - layout["fake_name_id"])[0]
-            # 識別済みは自分の番号が入っている時だけ。偽の名前の番号が 0 の種類（このダンジョンの草・巻物など）は
-            # 画面に本当の名前が「?」印付きで出るが、偽の名前を割り当てる前の状態と見分けられないので識別済みにしない
-            # （名前は説明欄に描いている文字から取るので、候補には影響しない）
-            identified = own_id == item_id
+            # 識別済みの印は 2 通りある: 自分の番号が入っている（識別の巻物などで識別）か、偽の名前の番号が 0
+            # （使って識別した種類・はじめから識別済みの種類は偽の名前を持たない）。偽の名前の番号が 0 の種類は
+            # ゲームが画面に本当の名前を出すので、本当の名前を先に渡すことにはならない
+            # （2026-12-24 本人が使って識別した耐炎耐爆のお香・守りのお香は偽の名前の番号が 0、
+            #  未識別のカモミールのお香[3] の正体の候補になる目配り・山彦・攻めのお香だけが 0 でなかった）
+            identified = own_id == item_id or fake_id == 0
             text = self._string(self._ptr(value + layout["display_name"]))
             return text, identified, bool(text) and not identified, fake_id != 0 and not identified
         # 表に無い道具は、識別の無い種類（矢・石・食料・ギタンなど）だけ識別済みとして扱う。ほかは分からないので返さない
@@ -309,17 +311,19 @@ class ShirenMemoryReader:
             hash_code, _next, key, _pad, value = struct.unpack_from("<iiIiQ", raw_all, 24 * index)
             if hash_code < 0 or not value:
                 continue
-            raw = self._read(value + layout["display_name"], layout["identified_id"] - layout["display_name"] + 4)
+            start = layout["fake_name_id"]
+            raw = self._read(value + start, layout["identified_id"] - start + 4)
             if raw is None:
                 # 1 件でも読めなければ、識別済みを並べ損ねる（灰色にならず上に出る）ので全体を読めない扱いにする
                 raise MemoryReadError("道具の種類の表の項目を読めない")
-            own_id = struct.unpack_from("<I", raw, layout["identified_id"] - layout["display_name"])[0]
-            if own_id == key:
+            fake_id = struct.unpack_from("<I", raw, 0)[0]
+            own_id = struct.unpack_from("<I", raw, layout["identified_id"] - start)[0]
+            if own_id == key or fake_id == 0:
                 name = self._names.get(str(key))
                 if name:
                     identified.add(name)
                 continue
-            text = self._string(struct.unpack_from("<Q", raw, 0)[0])
+            text = self._string(struct.unpack_from("<Q", raw, layout["display_name"] - start)[0])
             if text:
                 named.add(text.strip())
         return identified, named
