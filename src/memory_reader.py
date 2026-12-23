@@ -370,6 +370,44 @@ class ShirenMemoryReader:
             return False
         return expected is None or base == expected
 
+    def _row_price_text(self, listing, item):
+        """一覧で、その道具の行の右に描いている値段の文字（払っていない店の品物の買値）。見つからなければ None。"""
+        layout = self._profile["list"]
+        if "views" not in layout:
+            return None
+        views = self._ptr(listing + layout["views"])
+        array = self._ptr(views + 0x10) if views else None
+        size = self._i32(views + 0x18) if views else None
+        if not array or size is None or not 0 <= size <= 64:
+            return None
+        raw = self._read(array + 0x20, 8 * size) or b""
+        for index in range(len(raw) // 8):
+            view = struct.unpack_from("<Q", raw, 8 * index)[0]
+            if view and self._ptr(view + layout["view_item"]) == item:
+                text = self._tmp_chars(self._ptr(view + layout["view_price"]))
+                return "".join(c for c in text if not 0xE000 <= ord(c) <= 0xF8FF).strip() if text else None
+        return None
+
+    def _is_unpaid(self, item):
+        """店の品物をまだ払わずに持っている道具か（道具の印の並び BitArray の 7 番目。2026-12-24 手に持った店の品物 5 つだけが立っていた）。
+
+        この道具では画面に売値の欄が出ず（一覧の右に買値が出る）、説明欄の値段は前の道具のまま残る。
+        読めない時は True（説明欄を使わない側）にする。
+        """
+        layout = self._profile["item"]
+        if "flags" not in layout:
+            return False
+        bits = self._ptr(item + layout["flags"])
+        words = self._ptr(bits + 0x10) if bits else None
+        length = self._i32(bits + 0x18) if bits else None
+        bit = layout["unpaid_bit"]
+        if not words or length is None or not bit < length:
+            return True
+        raw = self._read(words + 0x20 + 4 * (bit // 32), 4)
+        if raw is None:
+            return True
+        return bool(struct.unpack("<I", raw)[0] >> (bit % 32) & 1)
+
     def _tmp_chars(self, tmp):
         """TextMeshPro が実際に描いている文字（m_textInfo の characterInfo）。"""
         layout = self._profile["tmp"]
@@ -456,6 +494,15 @@ class ShirenMemoryReader:
             floor_name, floor_price = self._floor_menu(screen, panel, submenu_item)
         if not list_open:
             panel = None
+        elif panel is not None and cursor_item and self._is_unpaid(cursor_item):
+            # 手に持った店の品物は、売値の欄が画面に出ず、説明欄の値段は前の道具のまま（2026-12-24 水斬りの剣「+29」）。
+            # 画面では一覧のその行の右に買値が出ているので、行の値段を読む。名前は説明欄（名前は書き換わる）
+            price_text = self._row_price_text(listing, cursor_item)
+            if price_text is None or not self._panel_belongs_to(manager, cursor_item, cursor, panel):
+                panel = None
+            else:
+                price = int(price_text.replace(",", "")) if re.fullmatch(r"\d{1,3}(,\d{3})*|\d+", price_text) else None
+                panel = replace(panel, label="買値", price=price, price_text=price_text) if price else None
         elif panel is not None and cursor_item and not self._panel_belongs_to(manager, cursor_item, cursor, panel):
             panel = None
         return InventoryView(list_open=list_open, cursor=cursor, submenu=submenu, panel=panel, floor_name=floor_name, floor_price=floor_price)

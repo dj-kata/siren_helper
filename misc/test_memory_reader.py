@@ -16,9 +16,9 @@ PROFILE = {
     "registry": {"instances": 0x08, "entry_size": 24, "item_manager_class": "ItemManagerSingleton"},
     "item_manager": {"items": 0x20, "kinds": 0x60},
     "kind_info": {"fake_name_id": 0x10, "display_name": 0x18, "identified_id": 0x20},
-    "item": {"id": 0x10, "coord": 0x28, "base": 0x3C, "value": 0x40},
+    "item": {"id": 0x10, "flags": 0x20, "unpaid_bit": 7, "coord": 0x28, "base": 0x3C, "value": 0x40},
     "screen": {"submenu": [0x98, 0x60, 0x40, 0x28], "list": [0x98, 0x60, 0x10]},
-    "list": {"closed_flag": 0x28, "index": 0x70, "rows": 0xB8, "row_item": 0x40},
+    "list": {"closed_flag": 0x28, "index": 0x70, "rows": 0xB8, "row_item": 0x40, "views": 0x60, "view_item": 0x50, "view_price": 0x60},
     "item_classes": {"ItemWand": "tue", "ItemBracelet": "udewa", "ItemWeapon": "buki"},
     "detail_panel": {"path": [0x98, 0x78, 0x28], "name": 0x40, "label": 0x60, "price": 0x68},
     "tmp": {"text_info": 0x370, "count": 0x18, "chars": 0x38, "char_size": 0x178},
@@ -53,7 +53,7 @@ class FakeMemory:
         return None
 
 
-def build(first_class="ItemWand", identified_ring=False, ring_name="", ring_fake_id=None, closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
+def build(first_row_price=None, first_unpaid=False, first_class="ItemWand", identified_ring=False, ring_name="", ring_fake_id=None, closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
     m = FakeMemory()
     m.mem[BASE] = bytearray(0x400)
 
@@ -104,14 +104,21 @@ def build(first_class="ItemWand", identified_ring=False, ring_name="", ring_fake
     m.put(manager + 0x60, "<Q", kinds)
 
     # 道具
-    def item(cls, item_id, value):
+    def item(cls, item_id, value, unpaid=False):
         obj = m.alloc()
         m.put(obj, "<Q", klass(cls))
         m.put(obj + 0x10, "<I", item_id)
         m.put(obj + 0x40, "<i", value)
+        # 道具の印の並び（BitArray）。7 番目が「払っていない店の品物」
+        words = m.alloc(0x40)
+        m.put(words + 0x20, "<I", (1 << 7) if unpaid else (1 << 14))
+        bits = m.alloc(0x40)
+        m.put(bits + 0x10, "<Q", words)
+        m.put(bits + 0x18, "<i", 36)
+        m.put(obj + 0x20, "<Q", bits)
         return obj
 
-    wand = item(first_class, WAND_ID, 6)
+    wand = item(first_class, WAND_ID, 6, first_unpaid)
     ring = item("ItemBracelet", RING_ID, 0)
 
     # 画面 → 一覧
@@ -164,6 +171,17 @@ def build(first_class="ItemWand", identified_ring=False, ring_name="", ring_fake
         sub_ewu_item = m.alloc()
         m.put(sub_ewu_item + 0x28, "<Q", ring)
         m.put(ewu + 0x40, "<Q", sub_ewu_item)
+    if first_row_price is not None:
+        # 一覧の行の見た目（行の道具と、行の右に描いている値段）
+        view = m.alloc()
+        m.put(view + 0x50, "<Q", wand)
+        m.put(view + 0x60, "<Q", tmp(first_row_price))
+        view_array = m.alloc()
+        m.put(view_array + 0x20, "<Q", view)
+        views = m.alloc()
+        m.put(views + 0x10, "<Q", view_array)
+        m.put(views + 0x18, "<i", 1)
+        m.put(listing + 0x60, "<Q", views)
     screen = m.alloc()
     m.put(screen + 0x98, "<Q", eul)
     statics_s = m.alloc()
@@ -356,13 +374,26 @@ class MemoryReaderTest(unittest.TestCase):
         view = FakeReader(build(index=1, panel=("\ue008ムーンストーンの腕輪", "買値", "\ue11e4,000"))).read_inventory_view()
         self.assertEqual(view.panel.price, 4000)
 
+    def test_unpaid_shop_item_ignores_panel(self):
+        # 店の品物をまだ払わずに持っている時は、売値の欄が画面に出ず、説明欄の値段は前の道具のまま。使わない
+        view = FakeReader(build(first_unpaid=True, index=0, panel=("\ue11f土塊の杖[3]", "売値", "\ue11e2,480"))).read_inventory_view()
+        self.assertIsNotNone(view.cursor)
+        self.assertIsNone(view.panel)
+
+    def test_unpaid_shop_item_uses_row_buy_price(self):
+        # 手に持った店の品物は、一覧のその行の右に出ている買値を使う
+        view = FakeReader(build(first_row_price="\ue11e3,300", first_unpaid=True, index=0, panel=("\ue11f土塊の杖[3]", "売値", "\ue11e2,480"))).read_inventory_view()
+        self.assertEqual((view.panel.label, view.panel.price), ("買値", 3300))
+
     def test_price_left_from_previous_item_is_dropped(self):
-        # 名前だけ変わって値段の文字が前の道具のまま（値段の行が画面に出ない道具）なら使わない
-        reader = FakeReader(build(index=0, panel=("\ue11f土塊の杖[3]", "売値", "\ue11e2,480")))
+        # 名前だけ変わって値段の文字が前の道具のまま残っている時は使わない。値段も変われば使う
+        names = {str(WAND_ID): "水斬りの剣", str(RING_ID): "毒消しの腕輪"}
+        reader = FakeReader(build(index=1, identified_ring=True, panel=("\ue008毒消しの腕輪", "売値", "\ue11e2,480")), names=names)
         self.assertIsNotNone(reader.read_inventory_view().panel)
         reader._memory = build(first_class="ItemWeapon", index=0, panel=("\ue2c1水斬りの剣", "売値", "\ue11e2,480"))
         self.assertIsNone(reader.read_inventory_view().panel)
-        self.assertIsNone(reader.read_inventory_view().panel)
+        reader._memory = build(first_class="ItemWeapon", index=0, panel=("\ue2c1水斬りの剣", "売値", "\ue11e1,320"))
+        self.assertEqual(reader.read_inventory_view().panel.price, 1320)
 
     def test_floor_window_price(self):
         memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("same", 600))

@@ -29,7 +29,9 @@
   "id": 16,
   "coord": 40,
   "base": 60,
-  "value": 64
+  "value": 64,
+  "flags": 32,
+  "unpaid_bit": 7
  },
  "screen": {
   "submenu": [
@@ -48,7 +50,10 @@
   "closed_flag": 40,
   "index": 112,
   "rows": 184,
-  "row_item": 64
+  "row_item": 64,
+  "views": 96,
+  "view_item": 80,
+  "view_price": 96
  },
  "item_classes": {
   "ItemWeapon": "buki",
