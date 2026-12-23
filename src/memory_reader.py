@@ -334,25 +334,22 @@ class ShirenMemoryReader:
         price = int(shown.replace(",", "")) if re.fullmatch(r"\d{1,3}(,\d{3})*|\d+", shown) else None
         return PanelText(name=visible, icons=icons, label=label.strip(), price=price, price_text=shown)
 
-    def _floor_menu(self, screen, panel):
-        """足元の欄（店の品物の上で決定した時の「足元」の窓）に描いている名前と値段。
+    def _floor_menu(self, screen, panel, submenu_item):
+        """足元の窓（店の品物の上で決定した時の「足元」の窓）の名前と値段。
 
-        この部品は前に開いた時の文字を残すので、説明欄（panel）の名前と同じ時だけ今の物として使う。
+        値段は、足元のメニューが持つ「今の道具」と「値段」の組から読む。組の道具がサブメニューの道具と
+        同じ時だけ今の物として使う（前に開いた時の組が残っていることがあるため）。名前は説明欄に描いている文字。
         """
         layout = self._profile.get("floor_menu")
-        window = self._follow(screen, layout["path"]) if layout else None
-        if not window or panel is None:
+        menu = self._follow(screen, layout["path"]) if layout else None
+        if not menu or panel is None or not submenu_item:
             return None, None
-        name_text = self._tmp_chars(self._ptr(window + layout["name"]))
-        price_text = self._tmp_chars(self._ptr(window + layout["price"]))
-        if name_text is None or price_text is None:
+        if self._ptr(menu + layout["item"]) != submenu_item:
             return None, None
-        name = "".join(c for c in name_text if not 0xE000 <= ord(c) <= 0xF8FF).strip()
-        if not name or name != panel.name:
+        price = self._i32(menu + layout["price"])
+        if not panel.name or not price or price <= 0:
             return None, None
-        shown = "".join(c for c in price_text if not 0xE000 <= ord(c) <= 0xF8FF).strip()
-        price = int(shown.replace(",", "")) if re.fullmatch(r"\d{1,3}(,\d{3})*|\d+", shown) else None
-        return name, (price if price else None)
+        return panel.name, price
 
     def _read_once(self):
         screen = self._ptr(self._statics(self._profile["typeinfo"]["dsj_GeneralScreen"]) or 0)
@@ -382,7 +379,7 @@ class ShirenMemoryReader:
         submenu = self._visible(manager, submenu_item) if submenu_item else None
         # 説明欄は、一覧が開いている時と、足元の窓（一覧は閉じてサブメニューだけ開いている）の時に読む
         panel = self._panel(screen) if (list_open or submenu_item) else None
-        floor_name, floor_price = self._floor_menu(screen, panel) if (submenu_item and not list_open) else (None, None)
+        floor_name, floor_price = self._floor_menu(screen, panel, submenu_item) if (submenu_item and not list_open) else (None, None)
         if not list_open or not price_shown:
             panel = None
         return InventoryView(list_open=list_open, cursor=cursor, submenu=submenu, panel=panel, floor_name=floor_name, floor_price=floor_price)
