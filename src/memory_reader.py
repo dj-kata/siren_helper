@@ -366,10 +366,8 @@ class ShirenMemoryReader:
         if pool and size is not None and 0 <= size <= 512:
             raw = self._read(pool + 0x20, 8 * size) or b""
             candidates += [struct.unpack_from("<Q", raw, 8 * i)[0] for i in range(len(raw) // 8)]
-        menu = next((c for c in candidates if c and self._ptr(c + layout["item"]) == submenu_item), None)
-        if not menu:
-            return None, None
-        price = self._i32(menu + layout["price"])
+        prices = [self._i32(c + layout["price"]) for c in candidates if c and self._ptr(c + layout["item"]) == submenu_item]
+        price = next((p for p in prices if p and p > 0), None)
         if not panel.name or not price or price <= 0:
             return None, None
         return panel.name, price
