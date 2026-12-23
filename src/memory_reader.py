@@ -311,7 +311,8 @@ class ShirenMemoryReader:
                 continue
             raw = self._read(value + layout["display_name"], layout["identified_id"] - layout["display_name"] + 4)
             if raw is None:
-                continue
+                # 1 件でも読めなければ、識別済みを並べ損ねる（灰色にならず上に出る）ので全体を読めない扱いにする
+                raise MemoryReadError("道具の種類の表の項目を読めない")
             own_id = struct.unpack_from("<I", raw, layout["identified_id"] - layout["display_name"])[0]
             if own_id == key:
                 name = self._names.get(str(key))

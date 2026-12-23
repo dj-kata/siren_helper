@@ -3185,6 +3185,8 @@ class MainWindow(MainWindowUI):
         self.apply_shop_price_result(result)
 
     def apply_shop_price_result(self, result):
+        # 識別済み・命名済みの札は、未識別の道具の候補を並べる時だけ付け直す（前の候補の札を残さない）
+        self.shop_candidate_marks = {}
         exact = self.find_item_by_name(result.item_text)
         # 緑の名前は、自分で名前を付けた未識別の道具か、装備している道具（2026-12-19 装備中のバトルカウンター・道具感知の腕輪も緑）。
         # 名前だけでは本物か分からないので識別済みにせず、値段の候補にその名前の道具も入れる。
@@ -3716,6 +3718,8 @@ class MainWindow(MainWindowUI):
         return self.sort_shop_price_candidates(candidates)
 
     def find_manual_shop_price_candidates(self, category, price, price_kind):
+        # 手での検索には、メモリの識別済み・命名済みの札を付けない（前の検索の札を残さない）
+        self.shop_candidate_marks = {}
         candidates = []
         seen = set()
         price_kinds = ("buy", "sell") if price_kind == "manual" else (price_kind,)
