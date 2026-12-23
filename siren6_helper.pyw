@@ -2809,7 +2809,7 @@ class MainWindow(MainWindowUI):
         except Exception:
             logger.error(f"メモリ読み取りエラー: {traceback.format_exc()}")
             return None
-        if view.list_open and view.panel and view.panel.price is not None and view.panel.label in ("売値", "買値"):
+        if view.list_open and view.panel and view.panel.price and view.panel.price > 0 and view.panel.label in ("売値", "買値"):
             cursor = view.cursor
             if cursor is None:
                 # カーソルの道具が読めない時は、名前の色（名付け・未識別）が分からず識別済みと取り違えうるので出さない

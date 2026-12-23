@@ -270,10 +270,14 @@ class ShirenMemoryReader:
             hash_code, _next, key, _pad, value = struct.unpack_from("<iiIiQ", raw_all, 24 * index)
             if hash_code < 0 or key != item_id:
                 continue
-            identified_raw = self._read(value + layout["identified_id"], 4)
-            if identified_raw is None:
+            ids_raw = self._read(value + layout["fake_name_id"], layout["identified_id"] - layout["fake_name_id"] + 4)
+            if ids_raw is None:
                 return None
-            identified = struct.unpack("<I", identified_raw)[0] == item_id
+            fake_id = struct.unpack_from("<I", ids_raw, 0)[0]
+            own_id = struct.unpack_from("<I", ids_raw, layout["identified_id"] - layout["fake_name_id"])[0]
+            # 識別済み、または偽の名前が割り当てられていない（ゲームが本当の名前をそのまま画面に出す。
+            # ダンジョンによって草・巻物などは偽の名前を使わない）時は、画面に本当の名前が出ている
+            identified = own_id == item_id or fake_id == 0
             text = self._string(self._ptr(value + layout["display_name"]))
             return text, identified, bool(text) and not identified
         # 表に無い道具は、識別の無い種類（矢・石・食料・ギタンなど）だけ識別済みとして扱う。ほかは分からないので返さない

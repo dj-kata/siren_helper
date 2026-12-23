@@ -53,7 +53,7 @@ class FakeMemory:
         return None
 
 
-def build(identified_ring=False, ring_name="", closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
+def build(identified_ring=False, ring_name="", ring_fake_id=None, closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
     m = FakeMemory()
     m.mem[BASE] = bytearray(0x400)
 
@@ -86,8 +86,10 @@ def build(identified_ring=False, ring_name="", closed=0, index=0, rows=2, panel=
     m.put(BASE + 0x100, "<Q", k_gt)
 
     # 道具番号ごとの表
-    def kind(item_id, identified, name):
+    def kind(item_id, identified, name, fake_id=None):
         info = m.alloc()
+        # 未識別の種類には偽の名前の番号が付く（付いていない種類は、ゲームが本当の名前をそのまま出す）
+        m.put(info + 0x10, "<I", (12345 if fake_id is None else fake_id) if not identified else 0)
         m.put(info + 0x20, "<I", item_id if identified else 0)
         if name:
             m.put(info + 0x18, "<Q", string(name))
@@ -95,7 +97,7 @@ def build(identified_ring=False, ring_name="", closed=0, index=0, rows=2, panel=
 
     kind_entries = m.alloc()
     m.put(kind_entries + 0x20, "<iiIiQ", 1, -1, WAND_ID, 0, kind(WAND_ID, True, ""))
-    m.put(kind_entries + 0x38, "<iiIiQ", 1, -1, RING_ID, 0, kind(RING_ID, identified_ring, ring_name))
+    m.put(kind_entries + 0x38, "<iiIiQ", 1, -1, RING_ID, 0, kind(RING_ID, identified_ring, ring_name, ring_fake_id))
     kinds = m.alloc()
     m.put(kinds + 0x18, "<Q", kind_entries)
     m.put(kinds + 0x20, "<i", 2)
@@ -335,6 +337,12 @@ class MemoryReaderTest(unittest.TestCase):
     def test_panel_of_cursor_item_is_kept(self):
         view = FakeReader(build(index=0, panel=("\ue11f土塊の杖[3]", "売値", "\ue11e400"))).read_inventory_view()
         self.assertEqual(view.panel.price, 400)
+
+    def test_kind_without_fake_name_shows_true_name(self):
+        # 偽の名前が割り当てられていない種類（ダンジョンによって草・巻物など）は、画面に本当の名前が出ている
+        view = FakeReader(build(index=1, identified_ring=False, ring_fake_id=0)).read_inventory_view()
+        self.assertTrue(view.cursor.identified)
+        self.assertEqual(view.cursor.display_name, "毒消しの腕輪")
 
     def test_floor_window_price(self):
         memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("same", 600))
