@@ -273,11 +273,11 @@ class ShirenMemoryReader:
             ids_raw = self._read(value + layout["fake_name_id"], layout["identified_id"] - layout["fake_name_id"] + 4)
             if ids_raw is None:
                 return None
-            fake_id = struct.unpack_from("<I", ids_raw, 0)[0]
             own_id = struct.unpack_from("<I", ids_raw, layout["identified_id"] - layout["fake_name_id"])[0]
-            # 識別済み、または偽の名前が割り当てられていない（ゲームが本当の名前をそのまま画面に出す。
-            # ダンジョンによって草・巻物などは偽の名前を使わない）時は、画面に本当の名前が出ている
-            identified = own_id == item_id or fake_id == 0
+            # 識別済みは自分の番号が入っている時だけ。偽の名前の番号が 0 の種類（このダンジョンの草・巻物など）は
+            # 画面に本当の名前が「?」印付きで出るが、偽の名前を割り当てる前の状態と見分けられないので識別済みにしない
+            # （名前は説明欄に描いている文字から取るので、候補には影響しない）
+            identified = own_id == item_id
             text = self._string(self._ptr(value + layout["display_name"]))
             return text, identified, bool(text) and not identified
         # 表に無い道具は、識別の無い種類（矢・石・食料・ギタンなど）だけ識別済みとして扱う。ほかは分からないので返さない

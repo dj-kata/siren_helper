@@ -338,11 +338,11 @@ class MemoryReaderTest(unittest.TestCase):
         view = FakeReader(build(index=0, panel=("\ue11f土塊の杖[3]", "売値", "\ue11e400"))).read_inventory_view()
         self.assertEqual(view.panel.price, 400)
 
-    def test_kind_without_fake_name_shows_true_name(self):
-        # 偽の名前が割り当てられていない種類（ダンジョンによって草・巻物など）は、画面に本当の名前が出ている
+    def test_kind_without_fake_name_stays_unidentified(self):
+        # 偽の名前の番号が 0 でも、自分の番号が入っていなければ識別済みにしない（本当の名前を渡さない）
         view = FakeReader(build(index=1, identified_ring=False, ring_fake_id=0)).read_inventory_view()
-        self.assertTrue(view.cursor.identified)
-        self.assertEqual(view.cursor.display_name, "毒消しの腕輪")
+        self.assertFalse(view.cursor.identified)
+        self.assertIsNone(view.cursor.display_name)
 
     def test_floor_window_price(self):
         memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("same", 600))
