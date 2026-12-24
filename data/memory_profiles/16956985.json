@@ -91,7 +91,8 @@
   "text_info": 880,
   "count": 24,
   "chars": 56,
-  "char_size": 376
+  "char_size": 376,
+  "alpha": 1816
  },
  "floor_menu": {
   "list": [

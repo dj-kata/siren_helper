@@ -433,6 +433,18 @@ class ShirenMemoryReader:
             return True
         return bool(struct.unpack("<I", raw)[0] >> (bit % 32) & 1)
 
+    def _tmp_visible(self, tmp):
+        """TextMeshPro の文字が画面に見えているか（濃さが 0 より大きいか）。
+
+        2026-12-24 宿場町で印の窓が出ている時、名前は 1.0、売値・値段・説明は 0.0。店で値段が出ていた時の値段は 0.75。
+        濃さの置き場が無いプロファイル・読めない時は見えている扱い（今までどおり）。
+        """
+        key = self._profile["tmp"].get("alpha")
+        if key is None or not tmp:
+            return True
+        raw = self._read(tmp + key, 4)
+        return raw is None or struct.unpack("<f", raw)[0] > 0.0
+
     def _tmp_chars(self, tmp):
         """TextMeshPro が実際に描いている文字（m_textInfo の characterInfo）。"""
         layout = self._profile["tmp"]
@@ -462,6 +474,9 @@ class ShirenMemoryReader:
         shown = "".join(c for c in price_text if not 0xE000 <= ord(c) <= 0xF8FF).strip()
         # 書式が「1,234」「25」の形の時だけ値段にする（「,160」のような欠けた描き方は使わない）
         price = int(shown.replace(",", "")) if re.fullmatch(r"\d{1,3}(,\d{3})*|\d+", shown) else None
+        if not self._tmp_visible(self._ptr(panel + layout["price"])):
+            # 値段の文字が画面に見えていない（店の外・印の窓が出ている時など）。文字は前の道具のまま残っているので使わない
+            price = None
         return PanelText(
             name=visible, icons=icons, label=label.strip(), price=price, price_text=shown, jinki=self._is_jinki_icon(icons)
         )

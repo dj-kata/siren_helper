@@ -21,7 +21,7 @@ PROFILE = {
     "list": {"closed_flag": 0x28, "index": 0x70, "rows": 0xB8, "row_item": 0x40, "views": 0x60, "view_item": 0x50, "view_price": 0x60, "view_name": 0x58},
     "item_classes": {"ItemWand": "tue", "ItemBracelet": "udewa", "ItemWeapon": "buki"},
     "detail_panel": {"path": [0x98, 0x78, 0x28], "name": 0x40, "label": 0x60, "price": 0x68},
-    "tmp": {"text_info": 0x370, "count": 0x18, "chars": 0x38, "char_size": 0x178},
+    "tmp": {"text_info": 0x370, "count": 0x18, "chars": 0x38, "char_size": 0x178, "alpha": 0x3F0},
     "floor_menu": {"list": [0x98, 0x70, 0x10]},
 }
 BASE = 0x10_0000_0000
@@ -53,7 +53,7 @@ class FakeMemory:
         return None
 
 
-def build(pot_row_name=None, pot_closed=None, ring_chosen_id=None, first_row_price=None, first_unpaid=False, first_class="ItemWand", identified_ring=False, ring_name="", ring_fake_id=None, closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
+def build(price_alpha=0.75, pot_row_name=None, pot_closed=None, ring_chosen_id=None, first_row_price=None, first_unpaid=False, first_class="ItemWand", identified_ring=False, ring_name="", ring_fake_id=None, closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
     m = FakeMemory()
     m.mem[BASE] = bytearray(0x400)
 
@@ -154,8 +154,9 @@ def build(pot_row_name=None, pot_closed=None, ring_chosen_id=None, first_row_pri
         m.put(eul + 0x68, "<Q", ewp)
 
     # 説明欄（TextMeshPro が描いている文字）
-    def tmp(text):
+    def tmp(text, alpha=1.0):
         obj = m.alloc(0x400)
+        m.put(obj + 0x3F0, "<f", alpha)
         info = m.alloc()
         chars = m.alloc(0x20 + 0x178 * max(1, len(text)))
         for i, ch in enumerate(text):
@@ -168,7 +169,7 @@ def build(pot_row_name=None, pot_closed=None, ring_chosen_id=None, first_row_pri
     fqy = m.alloc()
     m.put(fqy + 0x40, "<Q", tmp(panel[0]))
     m.put(fqy + 0x60, "<Q", tmp(panel[1]))
-    m.put(fqy + 0x68, "<Q", tmp(panel[2]))
+    m.put(fqy + 0x68, "<Q", tmp(panel[2], price_alpha))
     ews = m.alloc()
     m.put(ews + 0x28, "<Q", fqy)
     m.put(eul + 0x78, "<Q", ews)
@@ -410,14 +411,14 @@ class MemoryReaderTest(unittest.TestCase):
         self.assertIsNotNone(view.cursor)
         self.assertIsNone(view.panel)
 
-    def test_name_chosen_from_list_is_not_identification(self):
-        # 一覧から本当の名前を選んで付けても（+0x20 が自分の番号になる）、識別済みにしない。
-        # 識別済みにすると、付けた名前が当たっていることを先に教えてしまう
-        view = FakeReader(build(index=1, ring_name="毒消しの腕輪", ring_chosen_id=RING_ID)).read_inventory_view()
-        self.assertFalse(view.cursor.identified)
-        self.assertTrue(view.cursor.named)
-        self.assertEqual(view.cursor.display_name, "毒消しの腕輪")
-
+    def test_name_chosen_from_list_is_not_identification(self):
+        # 一覧から本当の名前を選んで付けても（+0x20 が自分の番号になる）、識別済みにしない。
+        # 識別済みにすると、付けた名前が当たっていることを先に教えてしまう
+        view = FakeReader(build(index=1, ring_name="毒消しの腕輪", ring_chosen_id=RING_ID)).read_inventory_view()
+        self.assertFalse(view.cursor.identified)
+        self.assertTrue(view.cursor.named)
+        self.assertEqual(view.cursor.display_name, "毒消しの腕輪")
+
     def test_pot_contents_cursor(self):
         # 壺の中の一覧の行に、説明欄と同じ名前が描いてあれば、カーソルは壺の中の道具
         panel = ("\ue008カルサイトの腕輪", "売値", "\ue11e1,000")
@@ -431,11 +432,17 @@ class MemoryReaderTest(unittest.TestCase):
         self.assertEqual(view.cursor.category, "tue")
         self.assertEqual(FakeReader(build(index=0, pot_closed=1)).read_inventory_view().cursor.category, "tue")
 
-    def test_unpaid_shop_item_uses_row_buy_price(self):
-        # 手に持った店の品物は、一覧のその行の右に出ている買値を使う
-        view = FakeReader(build(first_row_price="\ue11e3,300", first_unpaid=True, index=0, panel=("\ue11f土塊の杖[3]", "売値", "\ue11e2,480"))).read_inventory_view()
-        self.assertEqual((view.panel.label, view.panel.price), ("買値", 3300))
-
+    def test_hidden_price_text_is_not_used(self):
+        # 値段の文字が画面に見えていない（濃さ 0）時は、残っている前の道具の値段を使わない
+        view = FakeReader(build(index=1, price_alpha=0.0)).read_inventory_view()
+        self.assertIsNotNone(view.panel)
+        self.assertIsNone(view.panel.price)
+
+    def test_unpaid_shop_item_uses_row_buy_price(self):
+        # 手に持った店の品物は、一覧のその行の右に出ている買値を使う
+        view = FakeReader(build(first_row_price="\ue11e3,300", first_unpaid=True, index=0, panel=("\ue11f土塊の杖[3]", "売値", "\ue11e2,480"))).read_inventory_view()
+        self.assertEqual((view.panel.label, view.panel.price), ("買値", 3300))
+
     def test_floor_window_price(self):
         # 足元の窓の行に描いている名前（強化値も）と値段を読む。説明欄が前の道具のままでも関係ない
         memory = build(closed=1, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=("same", "\ue2a5トドよけの盾+1", "\ue11e2,700"))
