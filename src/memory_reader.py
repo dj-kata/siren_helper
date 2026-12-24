@@ -72,6 +72,7 @@ class InventoryView:
     floor_name: str | None = None  # 足元の欄（サブメニュー）の名前
     floor_price: int | None = None  # 足元の欄の値段（店の品物の時）
     floor_jinki: bool = False  # 足元の品物の名前の前に神器のアイコンが出ている
+    place_name: str | None = None  # 画面左上に出ている場所の名前（ダンジョン名・宿場町の名前など）
 
 
 class MemoryReadError(RuntimeError):
@@ -558,7 +559,10 @@ class ShirenMemoryReader:
                 panel = replace(panel, label="買値", price=price, price_text=price_text, from_row=True) if price else None
         elif panel is not None and cursor_item and not self._panel_belongs_to(manager, cursor_item, cursor, panel):
             panel = None
-        return InventoryView(list_open=list_open, cursor=cursor, submenu=submenu, panel=panel, floor_name=floor_name, floor_price=floor_price, floor_jinki=floor_jinki)
+        place_path = self._profile["screen"].get("place_name")
+        place_text = self._tmp_chars(self._follow(screen, place_path)) if place_path else None
+        place_name = "".join(c for c in place_text if not 0xE000 <= ord(c) <= 0xF8FF).strip() if place_text else None
+        return InventoryView(place_name=place_name or None, list_open=list_open, cursor=cursor, submenu=submenu, panel=panel, floor_name=floor_name, floor_price=floor_price, floor_jinki=floor_jinki)
 
     def read_inventory_view(self) -> InventoryView:
         """2 回読んで同じ時だけ返す。途中で変わった時は MemoryReadError（呼び出し側は次の回に読む）。"""

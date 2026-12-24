@@ -2809,6 +2809,9 @@ class MainWindow(MainWindowUI):
         except Exception:
             logger.error(f"メモリ読み取りエラー: {traceback.format_exc()}")
             return None
+        if view.place_name and not self.is_dungeon_place_name(view.place_name):
+            # ダンジョンの外（宿場町・あずかり屋など）は全部識別済みなので、値段から絞り込む意味がない
+            return None
         if view.list_open and view.panel and view.panel.price and view.panel.price > 0 and view.panel.label in ("売値", "買値"):
             cursor = view.cursor
             if cursor is None:
@@ -3698,6 +3701,17 @@ class MainWindow(MainWindowUI):
                 continue
             kept.append(candidate)
         return kept
+
+    def is_dungeon_place_name(self, place_name):
+        """画面左上の場所の名前が、ダンジョン名かダンジョンの中の場所の名前か（データの一覧で照らす）。"""
+        names = getattr(self, "_dungeon_place_names", None)
+        if names is None:
+            names = set()
+            for dungeon in self.dungeons:
+                names.add(dungeon["name"])
+                names.update(dungeon.get("place_names") or [])
+            self._dungeon_place_names = names
+        return place_name in names
 
     def read_memory_kind_marks(self):
         """ゲームのメモリから、この冒険で識別済みの種類の名前と、付けた名前を読む。読めない時は None（今までの並べ方）。"""
