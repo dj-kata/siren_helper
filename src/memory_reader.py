@@ -8,7 +8,6 @@ data/memory_profiles/<ビルドID>.json にあり、GameAssembly.dll のハッ�
 - 道具の表示名は、識別済みなら本当の名前、名前を付けた物は付けた名前、未識別で名前なしは None
 - 未識別の道具の本当の道具番号・正体は返さない（呼び出し側の候補計算に渡らないように、ここで落とす）
 
-読み方の調べた記録は C:/claude-workspace/siren/knowledge/memory-read/findings.md（このプロジェクトの外）。
 """
 
 from __future__ import annotations
