@@ -22,7 +22,7 @@ PROFILE = {
     "item_classes": {"ItemWand": "tue", "ItemBracelet": "udewa", "ItemWeapon": "buki"},
     "detail_panel": {"path": [0x98, 0x78, 0x28], "name": 0x40, "label": 0x60, "price": 0x68},
     "tmp": {"text_info": 0x370, "count": 0x18, "chars": 0x38, "char_size": 0x178},
-    "floor_menu": {"path": [0x98, 0x70, 0x10, 0xC8], "pool_path": [0x170, 0x10, 0xA8, 0xB8], "item": 0xA8, "price": 0xD0},
+    "floor_menu": {"list": [0x98, 0x70, 0x10]},
 }
 BASE = 0x10_0000_0000
 WAND_ID, RING_ID = 201393262, 712966458
@@ -173,13 +173,19 @@ def build(pot_row_name=None, pot_closed=None, ring_chosen_id=None, first_row_pri
     m.put(ews + 0x28, "<Q", fqy)
     m.put(eul + 0x78, "<Q", ews)
     if floor:
-        # 足元のメニュー（道具と値段の組）と、サブメニューの道具（足元の品物）
-        floor_item, floor_price = floor
-        menu = m.alloc(0x100)
-        m.put(menu + 0xA8, "<Q", ring if floor_item == "same" else m.alloc())
-        m.put(menu + 0xD0, "<i", floor_price)
+        # 足元の窓（一覧の作り。行に名前と値段を描く）と、サブメニューの道具（足元の品物）
+        floor_item, floor_name, floor_price = floor
+        floor_view = m.alloc()
+        m.put(floor_view + 0x50, "<Q", ring if floor_item == "same" else m.alloc())
+        m.put(floor_view + 0x58, "<Q", tmp(floor_name))
+        m.put(floor_view + 0x60, "<Q", tmp(floor_price))
+        floor_view_array = m.alloc()
+        m.put(floor_view_array + 0x20, "<Q", floor_view)
+        floor_views = m.alloc()
+        m.put(floor_views + 0x10, "<Q", floor_view_array)
+        m.put(floor_views + 0x18, "<i", 1)
         ewe = m.alloc(0x100)
-        m.put(ewe + 0xC8, "<Q", menu)
+        m.put(ewe + 0x60, "<Q", floor_views)
         ewm = m.alloc()
         m.put(ewm + 0x10, "<Q", ewe)
         m.put(eul + 0x70, "<Q", ewm)
@@ -431,38 +437,20 @@ class MemoryReaderTest(unittest.TestCase):
         self.assertEqual((view.panel.label, view.panel.price), ("買値", 3300))
 
     def test_floor_window_price(self):
-        memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("same", 600))
+        # 足元の窓の行に描いている名前（強化値も）と値段を読む。説明欄が前の道具のままでも関係ない
+        memory = build(closed=1, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=("same", "\ue2a5トドよけの盾+1", "\ue11e2,700"))
         view = FakeReader(memory).read_inventory_view()
         self.assertFalse(view.list_open)
-        self.assertEqual((view.floor_name, view.floor_price), ("あかりの巻物", 600))
+        self.assertEqual((view.floor_name, view.floor_price), ("トドよけの盾+1", 2700))
         self.assertIsNone(view.panel)
 
-    def test_floor_window_stale_name_is_dropped(self):
-        # 足元のメニューに前の品物の組が残っている（道具がサブメニューの道具と違う）時は使わない
-        memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("other", 100))
-        view = FakeReader(memory).read_inventory_view()
-        self.assertEqual((view.floor_name, view.floor_price), (None, None))
-
-    def test_floor_pair_found_in_pool(self):
-        # 足元のメニューの欄に前の組が残り、今の組はメニューの項目を使い回す入れ物の中にある時
-        memory = build(closed=1, panel=("\ue2a5金食い虫の盾", "売値", "\ue11e25"), floor=("other", 0))
-        ring = memory.ring
-        entry = memory.alloc(0x100)
-        memory.put(entry + 0xA8, "<Q", ring)
-        memory.put(entry + 0xD0, "<i", 6300)
-        pool = memory.alloc(0x40)
-        memory.put(pool + 0x18, "<i", 2)
-        memory.put(pool + 0x20, "<Q", memory.alloc(0x100))
-        memory.put(pool + 0x28, "<Q", entry)
-        efx = memory.alloc(0x100); memory.put(efx + 0xB8, "<Q", pool)
-        efj = memory.alloc(0x100); memory.put(efj + 0xA8, "<Q", efx)
-        ebk = memory.alloc(); memory.put(ebk + 0x10, "<Q", efj)
-        memory.put(memory.screen + 0x170, "<Q", ebk)
-        view = FakeReader(memory).read_inventory_view()
-        self.assertEqual((view.floor_name, view.floor_price), ("金食い虫の盾", 6300))
+    def test_floor_window_row_of_other_item_is_dropped(self):
+        # 足元の窓に前の品物の行が残っている（行の道具がサブメニューの道具と違う）時は使わない
+        memory = build(closed=1, floor=("other", "\ue11f高飛び草", "\ue11e100"))
+        self.assertEqual((FakeReader(memory).read_inventory_view().floor_name, None)[0], None)
 
     def test_floor_zero_price_ignored(self):
-        memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("same", 0))
+        memory = build(closed=1, floor=("same", "\ue235あかりの巻物", "0"))
         view = FakeReader(memory).read_inventory_view()
         self.assertEqual((view.floor_name, view.floor_price), (None, None))
 

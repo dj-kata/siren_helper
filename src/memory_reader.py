@@ -458,28 +458,22 @@ class ShirenMemoryReader:
         price = int(shown.replace(",", "")) if re.fullmatch(r"\d{1,3}(,\d{3})*|\d+", shown) else None
         return PanelText(name=visible, icons=icons, label=label.strip(), price=price, price_text=shown)
 
-    def _floor_menu(self, screen, panel, submenu_item):
-        """足元の窓（店の品物の上で決定した時の「足元」の窓）の名前と値段。
+    def _floor_menu(self, screen, submenu_item):
+        """足元の窓（店の品物の上で決定した時の「足元」の窓）に描いている名前と値段。
 
-        値段は、足元のメニューが持つ「今の道具」と「値段」の組から読む。組の道具がサブメニューの道具と
-        同じ時だけ今の物として使う（前に開いた時の組が残っていることがあるため）。名前は説明欄に描いている文字。
+        足元の窓は持ち物と同じ作りの一覧で、行に画面どおりの名前（強化値も含む）と値段を描いている。
+        サブメニューの道具の行だけを読む（前に開いた時の行が残っていても、道具が違えば読まない）。
         """
         layout = self._profile.get("floor_menu")
-        if not layout or panel is None or not submenu_item:
+        listing = self._follow(screen, layout["list"]) if layout and submenu_item else None
+        if not listing:
             return None, None
-        # 組の置き場は開くたびに変わる（足元のメニューの欄か、メニューの項目を使い回す入れ物の中のどれか）ので、
-        # 道具がサブメニューの道具と同じ組を探す
-        candidates = [self._follow(screen, layout["path"])]
-        pool = self._follow(screen, layout["pool_path"]) if "pool_path" in layout else None
-        size = self._i32(pool + 0x18) if pool else None
-        if pool and size is not None and 0 <= size <= 512:
-            raw = self._read(pool + 0x20, 8 * size) or b""
-            candidates += [struct.unpack_from("<Q", raw, 8 * i)[0] for i in range(len(raw) // 8)]
-        prices = [self._i32(c + layout["price"]) for c in candidates if c and self._ptr(c + layout["item"]) == submenu_item]
-        price = next((p for p in prices if p and p > 0), None)
-        if not panel.name or not price or price <= 0:
+        name = self._row_name(listing, submenu_item)
+        price_text = self._row_price_text(listing, submenu_item)
+        if not name or not price_text or not re.fullmatch(r"\d{1,3}(,\d{3})*|\d+", price_text):
             return None, None
-        return panel.name, price
+        price = int(price_text.replace(",", ""))
+        return (name, price) if price > 0 else (None, None)
 
     def _read_once(self):
         screen = self._ptr(self._statics(self._profile["typeinfo"]["dsj_GeneralScreen"]) or 0)
@@ -523,15 +517,7 @@ class ShirenMemoryReader:
             panel = self._panel(screen) if submenu_item else None
         floor_name, floor_price = (None, None)
         if submenu_item and not list_open:
-            floor_panel = panel if panel is not None and self._panel_belongs_to(manager, submenu_item, submenu, panel) else None
-            if floor_panel is None and submenu and submenu.category in ("buki", "tate"):
-                # 武器・盾は画面に印の窓が出て説明欄は前の道具のまま残ることがある。武器・盾の名前はいつも画面に
-                # 出ているので、道具番号から名前を引いて使う（強化値は付けない。値段から候補を出す）
-                raw = self._read(submenu_item + self._profile["item"]["id"], 4)
-                name = self._names.get(str(struct.unpack("<I", raw)[0])) if raw else None
-                floor_panel = PanelText(name=name, icons=(), label="買値", price=None) if name else None
-            if floor_panel is not None:
-                floor_name, floor_price = self._floor_menu(screen, floor_panel, submenu_item)
+            floor_name, floor_price = self._floor_menu(screen, submenu_item)
         if not list_open:
             panel = None
         elif panel is not None and cursor_item and self._is_unpaid(cursor_item):
