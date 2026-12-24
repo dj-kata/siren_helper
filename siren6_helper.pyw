@@ -3164,6 +3164,7 @@ class MainWindow(MainWindowUI):
             result.price,
             getattr(result, "category_hint", None),
             getattr(result, "name_color", None),
+            getattr(result, "jinki", False),
             self.selected_dungeon_key,
             self.item_identification_revision,
         )
@@ -3206,6 +3207,8 @@ class MainWindow(MainWindowUI):
                 # 強化値は出さず、神器だとだけ出す（2026-12-24 本人「+26 とかになるのは不快だから、それはやめろ」）
                 logger.info("店OCR: 神器なので強化値を出さない item=%s price=%s", item.name, result.price)
                 self.broadcast_shop_price_state(result, category, [(item, "（神器）", "")], exact_item=item)
+                price_label = "売値" if result.price_kind == "sell" else "買値"
+                self.show_shop_status_message(f"店OCR: {item.name}（神器） {price_label}{result.price}", 4000)
                 return
             if result.price is not None:
                 candidates = self.filter_candidates_by_shown_capacity(
