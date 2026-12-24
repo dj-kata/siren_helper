@@ -527,7 +527,8 @@ class ShirenMemoryReader:
         if not list_open:
             panel = self._panel(screen) if submenu_item else None
         floor_name, floor_price, floor_jinki = (None, None, False)
-        if submenu_item and not list_open:
+        if submenu_item and not list_open and submenu and submenu.category:
+            # 足元が道具の時だけ（階段などの上でも足元の窓は開き、行の値段の欄には前の品物の値段が残っている）
             floor_name, floor_price, floor_jinki = self._floor_menu(screen, submenu_item)
         if not list_open:
             panel = None
