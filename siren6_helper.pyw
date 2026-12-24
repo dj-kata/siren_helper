@@ -2831,6 +2831,7 @@ class MainWindow(MainWindowUI):
                 category_hint_score=1.0 if cursor and cursor.category else 0.0,
                 name_color=color,
                 source="memory",
+                jinki=view.panel.jinki,
             )
         elif view.floor_name and view.floor_price is not None:
             submenu = view.submenu
@@ -2846,6 +2847,7 @@ class MainWindow(MainWindowUI):
                 category_hint_score=1.0 if submenu.category else 0.0,
                 name_color="green" if submenu.named else ("yellow" if not submenu.identified else "white"),
                 source="memory",
+                jinki=view.floor_jinki,
             )
         else:
             return None
@@ -3199,6 +3201,12 @@ class MainWindow(MainWindowUI):
             exact = None
         if exact:
             category, item = exact
+            if result.price is not None and getattr(result, "jinki", False) and category in ("buki", "tate"):
+                # 神器（青・金）は値段の決まりが普通と違い、値段から強化値を当てると「+26」のような外れた値になる。
+                # 強化値は出さず、神器だとだけ出す（2026-12-24 本人「+26 とかになるのは不快だから、それはやめろ」）
+                logger.info("店OCR: 神器なので強化値を出さない item=%s price=%s", item.name, result.price)
+                self.broadcast_shop_price_state(result, category, [(item, "（神器）", "")], exact_item=item)
+                return
             if result.price is not None:
                 candidates = self.filter_candidates_by_shown_capacity(
                     self.find_item_price_candidates(item, result.price, result.price_kind), result.item_text

@@ -60,6 +60,7 @@ class PanelText:
     price: int | None  # 値段の数字（出ていない・書式が合わない時は None）
     price_text: str = ""  # 値段の欄に描いている文字そのもの（2回読みの比べに使う）
     from_row: bool = False  # 値段を説明欄でなく一覧の行の右（手に持った店の品物の買値）から読んだ
+    jinki: bool = False  # 名前の前に神器（青・金）のアイコンが出ている（値段の決まりが普通の武器・盾と違う）
 
 
 @dataclass(frozen=True)
@@ -70,6 +71,7 @@ class InventoryView:
     panel: PanelText | None = None  # 一覧が開いている時の説明欄
     floor_name: str | None = None  # 足元の欄（サブメニュー）の名前
     floor_price: int | None = None  # 足元の欄の値段（店の品物の時）
+    floor_jinki: bool = False  # 足元の品物の名前の前に神器のアイコンが出ている
 
 
 class MemoryReadError(RuntimeError):
@@ -366,6 +368,10 @@ class ShirenMemoryReader:
             return False
         return expected is None or base == expected
 
+    def _is_jinki_icon(self, icons):
+        """名前の前のアイコンが神器（武器・盾の、普通とは別のアイコン。2026-12-24 秘剣カブラステギ・螺旋風魔の盾・トドよけの盾で確かめた）か。"""
+        return bool(icons) and icons[0] in set(self._profile.get("jinki_icons", ()))
+
     def _cursor_item(self, listing):
         """一覧のカーソルの行の道具。"""
         layout = self._profile["list"]
@@ -456,7 +462,9 @@ class ShirenMemoryReader:
         shown = "".join(c for c in price_text if not 0xE000 <= ord(c) <= 0xF8FF).strip()
         # 書式が「1,234」「25」の形の時だけ値段にする（「,160」のような欠けた描き方は使わない）
         price = int(shown.replace(",", "")) if re.fullmatch(r"\d{1,3}(,\d{3})*|\d+", shown) else None
-        return PanelText(name=visible, icons=icons, label=label.strip(), price=price, price_text=shown)
+        return PanelText(
+            name=visible, icons=icons, label=label.strip(), price=price, price_text=shown, jinki=self._is_jinki_icon(icons)
+        )
 
     def _floor_menu(self, screen, submenu_item):
         """足元の窓（店の品物の上で決定した時の「足元」の窓）に描いている名前と値段。
@@ -467,13 +475,16 @@ class ShirenMemoryReader:
         layout = self._profile.get("floor_menu")
         listing = self._follow(screen, layout["list"]) if layout and submenu_item else None
         if not listing:
-            return None, None
-        name = self._row_name(listing, submenu_item)
+            return None, None, False
+        view = self._row_view(listing, submenu_item)
+        text = self._tmp_chars(self._ptr(view + self._profile["list"]["view_name"])) if view else None
+        name = "".join(c for c in text if not 0xE000 <= ord(c) <= 0xF8FF).strip() if text else None
+        icons = tuple(ord(c) for c in text if 0xE000 <= ord(c) <= 0xF8FF) if text else ()
         price_text = self._row_price_text(listing, submenu_item)
         if not name or not price_text or not re.fullmatch(r"\d{1,3}(,\d{3})*|\d+", price_text):
-            return None, None
+            return None, None, False
         price = int(price_text.replace(",", ""))
-        return (name, price) if price > 0 else (None, None)
+        return (name, price, self._is_jinki_icon(icons)) if price > 0 else (None, None, False)
 
     def _read_once(self):
         screen = self._ptr(self._statics(self._profile["typeinfo"]["dsj_GeneralScreen"]) or 0)
@@ -515,9 +526,9 @@ class ShirenMemoryReader:
         # 説明欄は、一覧が開いている時と、足元の窓（一覧は閉じてサブメニューだけ開いている）の時に読む
         if not list_open:
             panel = self._panel(screen) if submenu_item else None
-        floor_name, floor_price = (None, None)
+        floor_name, floor_price, floor_jinki = (None, None, False)
         if submenu_item and not list_open:
-            floor_name, floor_price = self._floor_menu(screen, submenu_item)
+            floor_name, floor_price, floor_jinki = self._floor_menu(screen, submenu_item)
         if not list_open:
             panel = None
         elif panel is not None and cursor_item and self._is_unpaid(cursor_item):
@@ -531,7 +542,7 @@ class ShirenMemoryReader:
                 panel = replace(panel, label="買値", price=price, price_text=price_text, from_row=True) if price else None
         elif panel is not None and cursor_item and not self._panel_belongs_to(manager, cursor_item, cursor, panel):
             panel = None
-        return InventoryView(list_open=list_open, cursor=cursor, submenu=submenu, panel=panel, floor_name=floor_name, floor_price=floor_price)
+        return InventoryView(list_open=list_open, cursor=cursor, submenu=submenu, panel=panel, floor_name=floor_name, floor_price=floor_price, floor_jinki=floor_jinki)
 
     def read_inventory_view(self) -> InventoryView:
         """2 回読んで同じ時だけ返す。途中で変わった時は MemoryReadError（呼び出し側は次の回に読む）。"""

@@ -41,6 +41,8 @@ class ShopPriceResult:
     name_color: str | None = None
     # どこから読んだか: "ocr"（画面の文字読み取り）/ "memory"（ゲームのメモリ・試験中）
     source: str = "ocr"
+    # 名前の前に神器（青・金）のアイコンが出ている（メモリ読み取りの時だけ分かる。値段の決まりが普通と違う）
+    jinki: bool = False
 
 
 def normalize_price_text(text: str) -> str:
