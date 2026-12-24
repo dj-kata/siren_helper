@@ -58,7 +58,8 @@
   "row_item": 64,
   "views": 96,
   "view_item": 80,
-  "view_price": 96
+  "view_price": 96,
+  "view_name": 88
  },
  "item_classes": {
   "ItemWeapon": "buki",

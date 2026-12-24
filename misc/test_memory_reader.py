@@ -18,7 +18,7 @@ PROFILE = {
     "kind_info": {"fake_name_id": 0x10, "display_name": 0x18, "identified_id": 0x20},
     "item": {"id": 0x10, "flags": 0x20, "unpaid_bit": 7, "coord": 0x28, "base": 0x3C, "value": 0x40},
     "screen": {"submenu": [0x98, 0x60, 0x40, 0x28], "list": [0x98, 0x60, 0x10], "pot_list": [0x98, 0x68, 0x10]},
-    "list": {"closed_flag": 0x28, "index": 0x70, "rows": 0xB8, "row_item": 0x40, "views": 0x60, "view_item": 0x50, "view_price": 0x60},
+    "list": {"closed_flag": 0x28, "index": 0x70, "rows": 0xB8, "row_item": 0x40, "views": 0x60, "view_item": 0x50, "view_price": 0x60, "view_name": 0x58},
     "item_classes": {"ItemWand": "tue", "ItemBracelet": "udewa", "ItemWeapon": "buki"},
     "detail_panel": {"path": [0x98, 0x78, 0x28], "name": 0x40, "label": 0x60, "price": 0x68},
     "tmp": {"text_info": 0x370, "count": 0x18, "chars": 0x38, "char_size": 0x178},
@@ -53,7 +53,7 @@ class FakeMemory:
         return None
 
 
-def build(pot_closed=None, ring_chosen_id=None, first_row_price=None, first_unpaid=False, first_class="ItemWand", identified_ring=False, ring_name="", ring_fake_id=None, closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
+def build(pot_row_name=None, pot_closed=None, ring_chosen_id=None, first_row_price=None, first_unpaid=False, first_class="ItemWand", identified_ring=False, ring_name="", ring_fake_id=None, closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
     m = FakeMemory()
     m.mem[BASE] = bytearray(0x400)
 
@@ -186,6 +186,17 @@ def build(pot_closed=None, ring_chosen_id=None, first_row_price=None, first_unpa
         sub_ewu_item = m.alloc()
         m.put(sub_ewu_item + 0x28, "<Q", ring)
         m.put(ewu + 0x40, "<Q", sub_ewu_item)
+    if pot_closed is not None and pot_row_name is not None:
+        # 壺の中の一覧の行の見た目（腕輪の行に描いている名前）
+        pot_view = m.alloc()
+        m.put(pot_view + 0x50, "<Q", ring)
+        m.put(pot_view + 0x58, "<Q", tmp(pot_row_name))
+        pot_view_array = m.alloc()
+        m.put(pot_view_array + 0x20, "<Q", pot_view)
+        pot_views = m.alloc()
+        m.put(pot_views + 0x10, "<Q", pot_view_array)
+        m.put(pot_views + 0x18, "<i", 1)
+        m.put(pot_listing + 0x60, "<Q", pot_views)
     if first_row_price is not None:
         # 一覧の行の見た目（行の道具と、行の右に描いている値段）
         view = m.alloc()
@@ -402,8 +413,16 @@ class MemoryReaderTest(unittest.TestCase):
         self.assertEqual(view.cursor.display_name, "毒消しの腕輪")
 
     def test_pot_contents_cursor(self):
-        # 壺の中の一覧が開いている時は、カーソルは壺の中の道具。閉じていれば持ち物の一覧のカーソル
-        self.assertEqual(FakeReader(build(index=0, pot_closed=0)).read_inventory_view().cursor.category, "udewa")
+        # 壺の中の一覧の行に、説明欄と同じ名前が描いてあれば、カーソルは壺の中の道具
+        panel = ("\ue008カルサイトの腕輪", "売値", "\ue11e1,000")
+        view = FakeReader(build(index=0, pot_closed=0, pot_row_name="\ue008カルサイトの腕輪", panel=panel)).read_inventory_view()
+        self.assertEqual(view.cursor.category, "udewa")
+        self.assertEqual(view.panel.price, 1000)
+
+    def test_pot_preview_without_focus_uses_inventory_cursor(self):
+        # 持ち物の一覧で壺にカーソルを当てただけでも壺の中の一覧は開く。名前が合わなければ持ち物の一覧のカーソル
+        view = FakeReader(build(index=0, pot_closed=0, pot_row_name="\ue008カルサイトの腕輪")).read_inventory_view()
+        self.assertEqual(view.cursor.category, "tue")
         self.assertEqual(FakeReader(build(index=0, pot_closed=1)).read_inventory_view().cursor.category, "tue")
 
     def test_unpaid_shop_item_uses_row_buy_price(self):

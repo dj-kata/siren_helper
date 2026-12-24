@@ -366,8 +366,19 @@ class ShirenMemoryReader:
             return False
         return expected is None or base == expected
 
-    def _row_price_text(self, listing, item):
-        """一覧で、その道具の行の右に描いている値段の文字（払っていない店の品物の買値）。見つからなければ None。"""
+    def _cursor_item(self, listing):
+        """一覧のカーソルの行の道具。"""
+        layout = self._profile["list"]
+        rows = self._ptr(listing + layout["rows"])
+        index = self._i32(listing + layout["index"])
+        size = self._i32(rows + 0x18) if rows else None
+        if not rows or index is None or size is None or not 0 <= index < size:
+            return None
+        row = self._ptr(rows + 0x20 + 8 * index)
+        return self._ptr(row + layout["row_item"]) if row else None
+
+    def _row_view(self, listing, item):
+        """一覧で、その道具を描いている行の見た目（画面に出ている行だけ）。"""
         layout = self._profile["list"]
         if "views" not in layout:
             return None
@@ -380,9 +391,21 @@ class ShirenMemoryReader:
         for index in range(len(raw) // 8):
             view = struct.unpack_from("<Q", raw, 8 * index)[0]
             if view and self._ptr(view + layout["view_item"]) == item:
-                text = self._tmp_chars(self._ptr(view + layout["view_price"]))
-                return "".join(c for c in text if not 0xE000 <= ord(c) <= 0xF8FF).strip() if text else None
+                return view
         return None
+
+    def _row_name(self, listing, item):
+        """一覧で、その道具の行に描いている名前（アイコンを除く）。"""
+        view = self._row_view(listing, item)
+        key = self._profile["list"].get("view_name")
+        text = self._tmp_chars(self._ptr(view + key)) if view and key else None
+        return "".join(c for c in text if not 0xE000 <= ord(c) <= 0xF8FF).strip() if text else None
+
+    def _row_price_text(self, listing, item):
+        """一覧で、その道具の行の右に描いている値段の文字（払っていない店の品物の買値）。見つからなければ None。"""
+        view = self._row_view(listing, item)
+        text = self._tmp_chars(self._ptr(view + self._profile["list"]["view_price"])) if view else None
+        return "".join(c for c in text if not 0xE000 <= ord(c) <= 0xF8FF).strip() if text else None
 
     def _is_unpaid(self, item):
         """店の品物をまだ払わずに持っている道具か（道具の印の並び BitArray の 7 番目。2026-12-24 手に持った店の品物 5 つだけが立っていた）。
@@ -469,30 +492,46 @@ class ShirenMemoryReader:
         listing = self._follow(screen, self._profile["screen"]["list"])
         closed = self._i32(listing + layout["closed_flag"]) if listing else None
         list_open = closed == 0
-        # 壺の中の一覧（持ち物の一覧の右に開く）。開いている時は、カーソルはこちらにある（並びは持ち物の一覧と同じ）
+        # 壺の中の一覧（持ち物の一覧の右に開く）。持ち物の一覧で壺にカーソルを当てただけでも開くので、
+        # 開いているだけではどちらにカーソルがあるか決まらない。説明欄の名前と同じ名前を行に描いている方の
+        # カーソルを今見ている道具にする（どちらとも合わない時は持ち物の一覧）
+        panel = self._panel(screen) if list_open else None
+        choices = []
         pot_path = self._profile["screen"].get("pot_list")
         pot_listing = self._follow(screen, pot_path) if pot_path and list_open else None
         if pot_listing and self._i32(pot_listing + layout["closed_flag"]) == 0:
-            listing = pot_listing
+            choices.append(pot_listing)
+        choices.append(listing)
         cursor = None
         cursor_item = None
         if list_open:
-            rows = self._ptr(listing + layout["rows"])
-            index = self._i32(listing + layout["index"])
-            size = self._i32(rows + 0x18) if rows else None
-            if rows and index is not None and size is not None and 0 <= index < size:
-                row = self._ptr(rows + 0x20 + 8 * index)
-                item = self._ptr(row + layout["row_item"]) if row else None
-                cursor = self._visible(manager, item) if item else None
-                cursor_item = item
+            picked = None
+            for candidate in choices:
+                item = self._cursor_item(candidate)
+                if item and panel is not None and self._row_name(candidate, item) == panel.name:
+                    picked = (candidate, item)
+                    break
+            if picked is None:
+                picked = (listing, self._cursor_item(listing))
+            listing, cursor_item = picked
+            cursor = self._visible(manager, cursor_item) if cursor_item else None
 
         submenu_item = self._follow(screen, self._profile["screen"]["submenu"])
         submenu = self._visible(manager, submenu_item) if submenu_item else None
         # 説明欄は、一覧が開いている時と、足元の窓（一覧は閉じてサブメニューだけ開いている）の時に読む
-        panel = self._panel(screen) if (list_open or submenu_item) else None
+        if not list_open:
+            panel = self._panel(screen) if submenu_item else None
         floor_name, floor_price = (None, None)
-        if submenu_item and not list_open and panel is not None and self._panel_belongs_to(manager, submenu_item, submenu, panel):
-            floor_name, floor_price = self._floor_menu(screen, panel, submenu_item)
+        if submenu_item and not list_open:
+            floor_panel = panel if panel is not None and self._panel_belongs_to(manager, submenu_item, submenu, panel) else None
+            if floor_panel is None and submenu and submenu.category in ("buki", "tate"):
+                # 武器・盾は画面に印の窓が出て説明欄は前の道具のまま残ることがある。武器・盾の名前はいつも画面に
+                # 出ているので、道具番号から名前を引いて使う（強化値は付けない。値段から候補を出す）
+                raw = self._read(submenu_item + self._profile["item"]["id"], 4)
+                name = self._names.get(str(struct.unpack("<I", raw)[0])) if raw else None
+                floor_panel = PanelText(name=name, icons=(), label="買値", price=None) if name else None
+            if floor_panel is not None:
+                floor_name, floor_price = self._floor_menu(screen, floor_panel, submenu_item)
         if not list_open:
             panel = None
         elif panel is not None and cursor_item and self._is_unpaid(cursor_item):
