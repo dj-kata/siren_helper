@@ -11,6 +11,7 @@ import json
 import math
 import os
 import re
+import unicodedata
 import sys
 import threading
 import traceback
@@ -129,7 +130,8 @@ startup_trace("imported src.obs_dialog")
 from src.obs_websocket_manager import OBSWebSocketManager
 startup_trace("imported src.obs_websocket_manager")
 from src.identification_book import IdentificationBook, capture_book_frame
-from src.shop_ocr import ShopOcrReader, is_cut_price
+from src.shop_ocr import ShopOcrReader, ShopPriceResult, is_cut_price
+from src.merchant_ocr import MerchantList
 startup_trace("imported src.shop_ocr")
 from src.status_ocr import StatusOcrReader
 startup_trace("imported src.status_ocr")
@@ -215,9 +217,12 @@ ITEM_CATEGORY_LABELS = {
     "tate": "盾",
     "shokuryo": "食料",
     "momoman": "桃まん",
+    "merchant": "ナゾの行商人",
 }
 # 識別の対象外で、名前で分かる道具。食料・桃まんは値段で呪い・祝福だけ出し、矢・石は何も出さない
 STATE_ONLY_ITEM_CATEGORIES = ("shokuryo", "momoman")
+# 行商人の説明欄のアイコンで種類を決める一致度の下限（2026-12-19 の実画面で正解は 0.93〜0.97）
+MERCHANT_ICON_MIN_SCORE = 0.9
 # OCR が旧字体・中国の簡体字で読む字（実ログ: 連擊刀・钝足の杖・売值）
 OCR_VARIANT_KANJI = str.maketrans({"擊": "撃", "钝": "鈍", "值": "値", "壳": "売", "黃": "黄"})
 NO_DISPLAY_ITEM_CATEGORIES = ("ya_ishi",)
@@ -2529,8 +2534,12 @@ class MainWindow(MainWindowUI):
                 if self.auto_capture_enabled("adventure_result"):
                     result["adventure_result"] = detect_adventure_result(screen, live_mode)
             if self.config.shop_ocr_enabled and not book_mode:
-                # 店の名前・価格は細かい文字なので、縮める前の画像で読む
-                result["shop_result"] = self.read_shop_from_screen(frame.get("full") or screen, live_mode)
+                if self.config.item_read_source == "memory":
+                    # 試験中: ゲームのメモリから、説明欄に今描いている名前と値段を読む（OCR を通さない）
+                    result["shop_result"] = self.read_shop_from_memory()
+                else:
+                    # 店の名前・価格は細かい文字なので、縮める前の画像で読む
+                    result["shop_result"] = self.read_shop_from_screen(frame.get("full") or screen, live_mode)
             if self.config.dosukoi_alert_enabled:
                 result["manpuku_result"] = self.read_manpuku_from_screen(screen, live_mode)
             if live_exploration_mode_has_status(live_mode):
@@ -2653,6 +2662,11 @@ class MainWindow(MainWindowUI):
             shop_result = result.get("shop_result")
             if shop_result:
                 self.handle_shop_ocr_result(shop_result)
+            elif self.config.item_read_source == "memory" and getattr(self, "shop_price_source", "") == "memory":
+                # メモリ読み取りの候補は「読めない・画面が閉じている」がはっきり分かるので、猶予を置かずに消す
+                # （手動検索などメモリ以外で出した候補は、今までどおり猶予を置く）
+                self.hide_shop_price_state()
+                self.last_shop_result_signature = None
             else:
                 self.hide_shop_price_state_if_stale()
 
@@ -2778,6 +2792,71 @@ class MainWindow(MainWindowUI):
             self.handle_shop_ocr_result(result)
         else:
             self.hide_shop_price_state_if_stale()
+
+    def read_shop_from_memory(self):
+        """試験中: ゲームのメモリから、画面に描いている名前と値段だけを読んで ShopPriceResult にする。
+
+        本当の正体は src/memory_reader.py の中で落としてある。読めない時は理由をログに出して None（画像認識に戻さない）。
+        """
+        from src.memory_reader import MemoryReadError, ShirenMemoryReader
+
+        try:
+            if getattr(self, "memory_reader", None) is None:
+                self.memory_reader = ShirenMemoryReader()
+            view = self.memory_reader.read_inventory_view()
+        except MemoryReadError as exc:
+            logger.info("メモリ読み取り: 読めない（%s）", exc)
+            return None
+        except Exception:
+            logger.error(f"メモリ読み取りエラー: {traceback.format_exc()}")
+            return None
+        if view.place_name and not self.is_dungeon_place_name(view.place_name):
+            # ダンジョンの外（宿場町・あずかり屋など）は全部識別済みなので、値段から絞り込む意味がない
+            return None
+        if view.list_open and view.panel and view.panel.price and view.panel.price > 0 and view.panel.label in ("売値", "買値"):
+            cursor = view.cursor
+            if cursor is None:
+                # カーソルの道具が読めない時は、名前の色（名付け・未識別）が分からず識別済みと取り違えうるので出さない
+                logger.info("メモリ読み取り: カーソルの道具を読めないので出さない（%s）", view.panel.name)
+                return None
+            # 名前の色は画面の色と同じ意味（緑＝名前を付けた、黄＝未識別、白＝識別済み）
+            # 説明欄は店の外では前に見た道具の文字を残す。名前から分かる種類がカーソルの道具の種類と違えば、前の道具の説明欄なので出さない
+            shown_category = self.detect_shop_item_category(view.panel.name)
+            if shown_category and cursor.category and shown_category != cursor.category:
+                logger.info("メモリ読み取り: 説明欄の種類がカーソルの道具と違うので出さない（%s）", view.panel.name)
+                return None
+            color = "green" if cursor.named else ("yellow" if not cursor.identified else "white")
+            result = ShopPriceResult(
+                item_text=view.panel.name,
+                price=view.panel.price,
+                price_kind="sell" if view.panel.label == "売値" else "buy",
+                raw_texts=(view.panel.name, view.panel.label, str(view.panel.price)),
+                category_hint=cursor.category if cursor else None,
+                category_hint_score=1.0 if cursor and cursor.category else 0.0,
+                name_color=color,
+                source="memory",
+                jinki=view.panel.jinki,
+            )
+        elif view.floor_name and view.floor_price is not None:
+            submenu = view.submenu
+            if submenu is None:
+                logger.info("メモリ読み取り: 足元の道具を読めないので出さない（%s）", view.floor_name)
+                return None
+            result = ShopPriceResult(
+                item_text=view.floor_name,
+                price=view.floor_price,
+                price_kind="buy",
+                raw_texts=(view.floor_name, str(view.floor_price)),
+                category_hint=submenu.category,
+                category_hint_score=1.0 if submenu.category else 0.0,
+                name_color="green" if submenu.named else ("yellow" if not submenu.identified else "white"),
+                source="memory",
+                jinki=view.floor_jinki,
+            )
+        else:
+            return None
+        logger.info("メモリ読み取り: %s kind=%s price=%s category=%s color=%s", result.item_text, result.price_kind, result.price, result.category_hint, result.name_color)
+        return result
 
     def read_shop_from_screen(self, screen, live_mode=None):
         if not self.config.shop_ocr_enabled:
@@ -3051,6 +3130,9 @@ class MainWindow(MainWindowUI):
         self.manpuku_warning_status_message = ""
 
     def handle_shop_ocr_result(self, result):
+        if isinstance(result, MerchantList):
+            self.apply_merchant_list(result)
+            return
         if isinstance(result, IdentificationBook):
             self.hide_shop_price_state()
             self.last_shop_result_signature = None
@@ -3085,6 +3167,8 @@ class MainWindow(MainWindowUI):
             result.price_kind,
             result.price,
             getattr(result, "category_hint", None),
+            getattr(result, "name_color", None),
+            getattr(result, "jinki", False),
             self.selected_dungeon_key,
             self.item_identification_revision,
         )
@@ -3111,6 +3195,8 @@ class MainWindow(MainWindowUI):
             self.last_shop_result_signature = (*signature[:-1], self.item_identification_revision)
 
     def apply_shop_price_result(self, result):
+        # 識別済み・命名済みの札は、未識別の道具の候補を並べる時だけ付け直す（前の候補の札を残さない）
+        self.shop_candidate_marks = {}
         exact = self.find_item_by_name(result.item_text, allow_partial=False)
         if not exact:
             # 名前の端が欠けた武器・盾の推定。値段が読めていて、その武器・盾の値段に合わない時は
@@ -3121,10 +3207,29 @@ class MainWindow(MainWindowUI):
                 or self.find_item_price_candidates(partial[1], result.price, result.price_kind)
             ):
                 exact = partial
+        # 緑の名前は、自分で名前を付けた未識別の道具か、装備している道具（2026-12-19 装備中のバトルカウンター・道具感知の腕輪も緑）。
+        # 名前だけでは本物か分からないので識別済みにせず、値段の候補にその名前の道具も入れる。
+        # 武器・盾は名前が本物なので今までどおり（装備中の武器・盾の値段の候補を出すため）
+        named = getattr(result, "name_color", None) == "green"
+        named_item = None
+        if exact and named and exact[0] not in ("buki", "tate"):
+            logger.info("店OCR: 緑の名前なので識別済みにしない ocr=%r price=%s", result.item_text, result.price)
+            named_item = exact[1]
+            exact = None
         if exact:
             category, item = exact
+            if result.price is not None and getattr(result, "jinki", False) and category in ("buki", "tate"):
+                # 神器（青・金）は値段の決まりが普通と違い、値段から強化値を当てると「+26」のような外れた値になる。
+                # 強化値は出さず、神器だとだけ出す（2026-12-24 本人「+26 とかになるのは不快だから、それはやめろ」）
+                logger.info("店OCR: 神器なので強化値を出さない item=%s price=%s", item.name, result.price)
+                self.broadcast_shop_price_state(result, category, [(item, "（神器）", "")], exact_item=item)
+                price_label = "売値" if result.price_kind == "sell" else "買値"
+                self.show_shop_status_message(f"店OCR: {item.name}（神器） {price_label}{result.price}", 4000)
+                return
             if result.price is not None:
-                candidates = self.find_item_price_candidates(item, result.price, result.price_kind)
+                candidates = self.filter_candidates_by_shown_capacity(
+                    self.find_item_price_candidates(item, result.price, result.price_kind), result.item_text
+                )
                 if item.default_get:
                     item.get = True
                 elif not item.get and category not in ("buki", "tate"):
@@ -3179,7 +3284,7 @@ class MainWindow(MainWindowUI):
             self.show_shop_status_message(f"OCR識別済: {item.name}", 4000)
             return
 
-        if self.apply_non_target_item(result):
+        if not named and self.apply_non_target_item(result):
             return
 
         if result.price is None:
@@ -3205,7 +3310,8 @@ class MainWindow(MainWindowUI):
 
         text_category = self.detect_shop_item_category(result.item_text)
         icon_category = getattr(result, "category_hint", None)
-        category = text_category or icon_category
+        # 自分で付けた名前は種類の手がかりにならないことがある（未識別の巻物に「壺増大」と付ける等）ので、アイコンを先に使う
+        category = (icon_category or text_category) if named else (text_category or icon_category)
         if not category:
             logger.info(
                 "店OCR: 種別判定失敗 ocr=%r normalized=%r price=%s kind=%s icon_category=%s icon_score=%.4f",
@@ -3233,7 +3339,14 @@ class MainWindow(MainWindowUI):
             logger.info("店OCR: 武器・盾の名前が一致しないため候補を出さない ocr=%r price=%s", result.item_text, result.price)
             self.hide_shop_price_state()
             return
-        candidates = self.find_shop_price_candidates(category, result.price, result.price_kind)
+        marks = self.read_memory_kind_marks() if getattr(result, "source", "ocr") == "memory" else None
+        candidates = self.find_shop_price_candidates(
+            category, result.price, result.price_kind, include_identified=marks is not None
+        )
+        candidates = self.add_named_item_candidates(candidates, named_item, category, result.price, result.price_kind)
+        # 名前の道具を足した後に、名前に出ている数で絞る（足した候補も同じ決まりで絞るため）
+        candidates = self.filter_candidates_by_shown_capacity(candidates, result.item_text)
+        candidates = self.order_candidates_by_kind_marks(candidates, marks)
         self.remember_shop_price_candidates(result, category, candidates)
         self.broadcast_shop_price_state(result, category, candidates)
         logger.info(
@@ -3261,6 +3374,133 @@ class MainWindow(MainWindowUI):
                 f"店OCR候補なし: {category_label} {price_label}{result.price}",
                 5000,
             )
+
+    def apply_merchant_list(self, merchant):
+        """ナゾの行商人の一覧のうち、カーソルを当てている行の候補だけを出す。
+
+        一覧は最大12行あり、全行を並べると文字が小さくなりすぎるため（2026-12-19 本人の指摘）。
+        識別済みの印は付けない。
+        """
+        selected = next((row for row in merchant.rows if row.selected and row.price is not None), None)
+        signature = (
+            "merchant",
+            merchant.price_kind,
+            selected,
+            merchant.selected_color,
+            merchant.icon_category,
+            self.item_identification_revision,
+        )
+        if signature == self.last_shop_result_signature:
+            if self.shop_price_visible:
+                self.last_shop_price_visible_time = time.monotonic()
+            return
+        self.last_shop_result_signature = signature
+
+        # アイコンの一致度が低い時は種類を決めない（全部の種類から値段で探す）
+        icon_category = merchant.icon_category if merchant.icon_category_score >= MERCHANT_ICON_MIN_SCORE else None
+        entry = (
+            self.merchant_row_entry(selected, merchant.price_kind, merchant.selected_color, icon_category)
+            if selected
+            else None
+        )
+        if not entry:
+            logger.info("行商人: kind=%s 選択行=%s 表示なし", merchant.price_kind, selected.name if selected else None)
+            self.hide_shop_price_state()
+            return
+        options = getattr(entry[0], "options", ()) or (entry[0].name,)
+        # 候補が実際の道具なら、そのまま渡す（配信画面に買値・売値も出せる）
+        cards = list(getattr(entry[0], "candidates", ())) or [entry]
+        logger.info("行商人: kind=%s 選択行=%s 価格=%s 候補=%s", merchant.price_kind, selected.name, selected.price, options)
+        result = SimpleNamespace(
+            item_text=selected.name,
+            price=selected.price,
+            price_kind=merchant.price_kind,
+            raw_texts=list(selected.raw_texts),
+        )
+        self.broadcast_shop_price_state(result, "merchant", cards)
+        self.show_shop_status_message(f"行商人: {selected.name} {selected.price} -> " + "、".join(options), 15000)
+
+    def merchant_text_entry(self, text, category, buy=0, sell=0, options=(), candidates=()):
+        item = SimpleNamespace(
+            name=text,
+            category=SimpleNamespace(name=category, ja=ITEM_CATEGORY_LABELS.get(category, category)),
+            buy=buy,
+            sell=sell,
+            options=tuple(options),
+            candidates=tuple(candidates),
+        )
+        return (item, "", "")
+
+    def merchant_row_entry(self, row, price_kind, name_color=None, icon_category=None):
+        """行商人の1行を、表示用の (道具, "", "") にまとめる。出さない行は None。
+
+        name_color が green（自分で名前を付けた）の時は、名前が本物の道具名と同じでも
+        その道具とは扱わない（武器・盾は名前が本物なので除く）。
+        yellow の名前は、本物の道具名と同じならその道具として値段を当てる（2026-12-19 ワクワクもののけ道の
+        行商人で、黄色い「命の草 500」「ちからの草 700」「混乱草 売値25」「土塊の杖[?] 1300」が全部その道具自身の値段と
+        合った。黄色でも本物の名前ならその道具で、未識別の偽の名前〔こうはくの草 等〕は本物の名前と一致しない）。
+        """
+        entry = self.merchant_text_entry
+        unidentified = name_color in ("yellow", "green")
+        named = name_color == "green"
+
+        exact = self.find_item_by_name(row.name)
+        named_item = None
+        if exact and named and exact[0] not in ("buki", "tate"):
+            named_item = exact[1]
+            exact = None
+        if not exact:
+            # 食料・矢は最初から識別済みなので、自分で名前を付けた物（緑）は当てない
+            other = None if named else self.find_non_target_item(row.name)
+            if other:
+                category, name, buy, sell = other
+                base = buy if price_kind == "buy" else sell
+                if category in NO_DISPLAY_ITEM_CATEGORIES or not base:
+                    return None
+                states = [state for state, value in (("", base), ("祝福", base * 2), ("呪い", base * 87 // 100)) if value == row.price]
+                # ほかの候補と同じ書き方（ふつうは名前だけ、呪い・祝福は括弧で付ける）
+                options = [f"{name}({state})" if state else name for state in states]
+                return entry("・".join(options) or f"{name} 値段が合わない", category, buy, sell, options=options)
+            if name_color == "green":
+                # 自分で付けた名前は種類の手がかりにならない（未識別の巻物に「壺増大」と付けることもある）ので、
+                # 説明欄のアイコンで種類を決める
+                category = icon_category if icon_category in ITEM_CATEGORIES else None
+            else:
+                category = self.detect_shop_item_category(row.name)
+            if category in ("buki", "tate"):
+                return None
+            if category:
+                found = self.find_shop_price_candidates(category, row.price, price_kind)
+                found = self.add_named_item_candidates(found, named_item, category, row.price, price_kind)
+                found = self.filter_candidates_by_shown_capacity(found, row.name)
+            elif unidentified:
+                # 名前から種類が分からない（自分で名前を付けた等）時は、全部の種類から値段で探す
+                found = [
+                    candidate
+                    for target in ITEM_CATEGORIES
+                    if target not in ("buki", "tate")
+                    for candidate in self.find_shop_price_candidates(target, row.price, price_kind)
+                ]
+                if named_item is not None:
+                    found = self.add_named_item_candidates(found, named_item, named_item.category.name, row.price, price_kind)
+                found = self.filter_candidates_by_shown_capacity(found, row.name)
+                category = "merchant"
+            else:
+                return None
+            options = [self.format_shop_candidate(candidate) for candidate in found]
+            return entry(f"{row.name} → " + ("・".join(options) or "候補なし"), category, options=options, candidates=found)
+
+        category, item = exact
+        if row.blue_icon and category in ("buki", "tate"):
+            # 神器の値段の決まりはまだ確かめられていないので、補正値の代わりに「青神器」と書く（2026-12-19 青神器おにおおかみ+5 が買値 3,200）
+            return entry(f"{item.name}（青神器）", category, item.buy, item.sell)
+        found = self.filter_candidates_by_shown_capacity(self.find_item_price_candidates(item, row.price, price_kind), row.name)
+        if found:
+            options = [self.format_shop_candidate(candidate) for candidate in found]
+            return entry("・".join(options), category, item.buy, item.sell, options=options, candidates=found)
+        if category in ("buki", "tate"):
+            return entry(f"{item.name} 値段が合わない", category, item.buy, item.sell)
+        return entry(item.name, category, item.buy, item.sell)
 
     def non_target_items(self):
         """識別の対象外の道具（食料・桃まん・矢・石）を、名前の正規化 -> (分類, 名前, 買値, 売値) で返す。"""
@@ -3440,15 +3680,93 @@ class MainWindow(MainWindowUI):
         logger.info("店OCR: 種別判定なし target=%r", target)
         return None
 
-    def find_shop_price_candidates(self, category, price, price_kind):
+    def filter_candidates_by_shown_capacity(self, candidates, item_text):
+        """名前に出ている回数・容量で候補を絞る。
+
+        「[3]」のように数が出ていれば、その数の候補だけ。「[-2]」なら 2 回使った後の残りなので、
+        最初の数の上限から 2 を引いた数まで。「[?]」や数の無い名前は絞らない。
+        """
+        text = unicodedata.normalize("NFKC", item_text or "")
+        exact = re.search(r"\[(\d+)\]", text)
+        used = re.search(r"\[-(\d+)\]", text)
+        # 武器・盾は、名前に強化値が出ている時だけその強化値の候補に絞る。数が出ていない時は強化値が
+        # 分からない（店の品物など）ので、値段から強化値を当てる今までどおりにする
+        plus = re.search(r"([+-]\d+)$", text.strip())
+        shown_plus = f"{'+' if plus.group(1).startswith('+') else ''}{int(plus.group(1))}" if plus else None
+        kept = []
+        for candidate in candidates:
+            item, detail, _state = candidate
+            if item.category.name in ("buki", "tate"):
+                if shown_plus is None or detail == shown_plus:
+                    kept.append(candidate)
+                continue
+            if not exact and not used:
+                kept.append(candidate)
+                continue
+            match = re.fullmatch(r"\[(\d+)\]", detail or "")
+            if not match:
+                kept.append(candidate)
+                continue
+            capacity = int(match.group(1))
+            if exact and capacity != int(exact.group(1)):
+                continue
+            if used and capacity > getattr(item, "capa_max", capacity) - int(used.group(1)):
+                continue
+            kept.append(candidate)
+        return kept
+
+    def is_dungeon_place_name(self, place_name):
+        """画面左上の場所の名前が、ダンジョン名かダンジョンの中の場所の名前か（データの一覧で照らす）。"""
+        names = getattr(self, "_dungeon_place_names", None)
+        if names is None:
+            names = set()
+            for dungeon in self.dungeons:
+                names.add(dungeon["name"])
+                names.update(dungeon.get("place_names") or [])
+            self._dungeon_place_names = names
+        return place_name in names
+
+    def read_memory_kind_marks(self):
+        """ゲームのメモリから、この冒険で識別済みの種類の名前と、付けた名前を読む。読めない時は None（今までの並べ方）。"""
+        from src.memory_reader import MemoryReadError, ShirenMemoryReader
+
+        try:
+            if getattr(self, "memory_reader", None) is None:
+                self.memory_reader = ShirenMemoryReader()
+            return self.memory_reader.read_kind_marks()
+        except (MemoryReadError, OSError) as error:
+            logger.info("メモリ読み取り: 識別済み・命名済みを読めない（%s）", error)
+            return None
+
+    def order_candidates_by_kind_marks(self, candidates, marks):
+        """メモリ読み取りの時、候補を「どちらでもない → 命名済み → 識別済み」の順に並べ、印を覚える。
+
+        識別済み・命名済みはゲームのメモリ（この冒険の状態）から決め、ヘルパーの手の印は使わない。
+        命名済みは、ゲームで付けた名前が候補の名前と文字どおり同じ時だけ（名前を付ける一覧から選んだ名前）。
+        """
+        self.shop_candidate_marks = {}
+        if marks is None:
+            return candidates
+        identified, named = marks
+        rank = {"": 0, "named": 1, "identified": 2}
+        for item, _detail, _state in candidates:
+            if item.name in identified:
+                self.shop_candidate_marks[item.name] = "identified"
+            elif item.name in named:
+                self.shop_candidate_marks[item.name] = "named"
+        return sorted(candidates, key=lambda candidate: rank[self.shop_candidate_marks.get(candidate[0].name, "")])
+
+    def find_shop_price_candidates(self, category, price, price_kind, include_identified=False):
         candidates = []
         for item in self.get_target_items(category):
-            if item.get or item.default_get:
+            if item.default_get or (item.get and not include_identified):
                 continue
             candidates.extend(self.find_item_price_candidates(item, price, price_kind))
         return self.sort_shop_price_candidates(candidates)
 
     def find_manual_shop_price_candidates(self, category, price, price_kind):
+        # 手での検索には、メモリの識別済み・命名済みの札を付けない（前の検索の札を残さない）
+        self.shop_candidate_marks = {}
         candidates = []
         seen = set()
         price_kinds = ("buy", "sell") if price_kind == "manual" else (price_kind,)
@@ -3694,6 +4012,17 @@ class MainWindow(MainWindowUI):
         price_state_text = f"({price_state})" if price_state else ""
         return f"{item.name}{price_state_text}"
 
+    def add_named_item_candidates(self, candidates, named_item, category, price, price_kind):
+        """緑の名前（名前を付けた・装備中）の道具が識別済みで候補から外れていても、値段が合えば候補に入れる。"""
+        if named_item is None or price is None or named_item.category.name != category:
+            return candidates
+        extra = [
+            candidate
+            for candidate in self.find_item_price_candidates(named_item, price, price_kind)
+            if candidate not in candidates
+        ]
+        return self.sort_shop_price_candidates(list(candidates) + extra) if extra else candidates
+
     def find_item_price_candidates(self, item, price, price_kind):
         candidates = []
         can_be_blessed = item.category.name not in NON_BLESSABLE_ITEM_CATEGORIES
@@ -3731,7 +4060,8 @@ class MainWindow(MainWindowUI):
             yield base, ""
             return
 
-        for capacity in range(item.capa_min, item.capa_max + 1):
+        # 使って減った杖・壺もあるので、最初の回数の下限ではなく 0 から数える
+        for capacity in range(0, item.capa_max + 1):
             yield base + unit * capacity, f"[{capacity}]"
 
     def get_equipment_base_power(self, item):
@@ -3755,6 +4085,7 @@ class MainWindow(MainWindowUI):
             "sell": item.sell,
             "detail": detail,
             "price_state": price_state,
+            "kind_mark": getattr(self, "shop_candidate_marks", {}).get(item.name, ""),
             "label": self.format_shop_candidate(candidate),
         }
 
@@ -3771,8 +4102,11 @@ class MainWindow(MainWindowUI):
                 price_label = "売値"
         else:
             price_label = "買取価格" if result.price_kind == "sell" else "販売価格"
+        if getattr(result, "source", "ocr") == "memory":
+            price_label = f"{price_label}（メモリ・試験中）"
         category_label = ITEM_CATEGORY_LABELS.get(category, category or "判定不可")
         self.shop_price_visible = True
+        self.shop_price_source = "manual" if getattr(result, "manual", False) else getattr(result, "source", "ocr")
         self.last_shop_price_visible_time = time.monotonic()
         payload = {
             "visible": True,
@@ -3794,6 +4128,8 @@ class MainWindow(MainWindowUI):
             candidate_names = []
             for candidate in candidates:
                 name = candidate[0].name
+                if getattr(self, "shop_candidate_marks", {}).get(name) == "identified":
+                    continue
                 if name not in candidate_names:
                     candidate_names.append(name)
             self.voice_guidance.announce(

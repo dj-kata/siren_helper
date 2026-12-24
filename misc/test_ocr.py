@@ -523,7 +523,7 @@ def main():
             adventure_result_data["label"] = adventure_result.label
         shop_result = shop_reader.read(image, live_mode)
         book = shop_result if isinstance(shop_result, IdentificationBook) else None
-        if book is not None:
+        if book is not None or type(shop_result).__name__ == "MerchantList":
             shop_result = None
         candidate_info = resolve_candidates(itemlist, shop_result, matched_dungeon)
 

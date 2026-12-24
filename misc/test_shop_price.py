@@ -33,6 +33,9 @@ def read_shop(shop_texts, my_texts=("ドレインバスター",)):
     with (
         patch("src.shop_ocr.read_book", return_value=None),
         patch.object(reader, "detect_shop_message_state", return_value=(True, True)),
+        # 数字の見本で読む方式は画像が要るので、この試験では使わない（文字の読み取りの結果だけで判定する）
+        patch.object(reader, "_digit_price", return_value=None),
+        patch.object(reader, "_keep_digit_sample", return_value=None),
         patch.object(reader, "detect_item_category", return_value=("buki", 0.9)),
         patch.object(
             reader, "_read_crop",
