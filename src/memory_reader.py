@@ -116,8 +116,6 @@ class ShirenMemoryReader:
         self._base = None
         self._profile = None
         self._class_names: dict[int, str] = {}
-        self._last_panel = None  # 前に読んだ説明欄の (名前, 値段の文字)
-        self._stale_panel = None  # 値段が前の道具のまま残っていると決めた説明欄の (名前, 値段の文字)
 
     # --- プロセス ---------------------------------------------------------------
 
@@ -512,27 +510,4 @@ class ShirenMemoryReader:
         second = self._read_once()
         if first != second:
             raise MemoryReadError("読んでいる途中で画面が変わった")
-        return self._drop_stale_price(first)
-
-    def _drop_stale_price(self, view):
-        """説明欄の名前だけが変わり、値段の文字が前の道具のまま残っている時は説明欄を使わない。
-
-        値段の行が画面に出ない道具（店の品物を手に持った時・印の窓が出る時など）では、説明欄の名前は
-        書き換わるが値段の文字は前の道具のまま残る（2026-12-24 水斬りの剣が前のお香の売値 2,480 で「+29」、
-        店の品物の腕輪が前の杖の売値 400 で読めた）。前の道具と同じ値段の道具に移った時も出さなくなるが、
-        取り違えを出すよりよい。
-        """
-        panel = view.panel
-        if panel is None or panel.from_row:
-            # 一覧の行の買値は説明欄の残りではないので、比べにも履歴にも入れない
-            return view
-        key = (panel.name, panel.price_text)
-        previous = self._last_panel
-        self._last_panel = key
-        if key == self._stale_panel:
-            return replace(view, panel=None)
-        if previous and panel.name != previous[0] and panel.price_text == previous[1]:
-            self._stale_panel = key
-            return replace(view, panel=None)
-        self._stale_panel = None
-        return view
+        return first

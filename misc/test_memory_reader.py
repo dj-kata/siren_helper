@@ -202,8 +202,6 @@ class FakeReader(ShirenMemoryReader):
         self._base = BASE
         self._memory = memory
         self._class_names = {}
-        self._last_panel = None
-        self._stale_panel = None
         self.attach_error = None
         self.flip = None
 
@@ -394,16 +392,6 @@ class MemoryReaderTest(unittest.TestCase):
         view = FakeReader(build(first_row_price="\ue11e3,300", first_unpaid=True, index=0, panel=("\ue11f土塊の杖[3]", "売値", "\ue11e2,480"))).read_inventory_view()
         self.assertEqual((view.panel.label, view.panel.price), ("買値", 3300))
 
-    def test_price_left_from_previous_item_is_dropped(self):
-        # 名前だけ変わって値段の文字が前の道具のまま残っている時は使わない。値段も変われば使う
-        names = {str(WAND_ID): "水斬りの剣", str(RING_ID): "毒消しの腕輪"}
-        reader = FakeReader(build(index=1, identified_ring=True, panel=("\ue008毒消しの腕輪", "売値", "\ue11e2,480")), names=names)
-        self.assertIsNotNone(reader.read_inventory_view().panel)
-        reader._memory = build(first_class="ItemWeapon", index=0, panel=("\ue2c1水斬りの剣", "売値", "\ue11e2,480"))
-        self.assertIsNone(reader.read_inventory_view().panel)
-        reader._memory = build(first_class="ItemWeapon", index=0, panel=("\ue2c1水斬りの剣", "売値", "\ue11e1,320"))
-        self.assertEqual(reader.read_inventory_view().panel.price, 1320)
-
     def test_floor_window_price(self):
         memory = build(closed=1, panel=("\ue235あかりの巻物", "売値", "\ue11e25"), floor=("same", 600))
         view = FakeReader(memory).read_inventory_view()
