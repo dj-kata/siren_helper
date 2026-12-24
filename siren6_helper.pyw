@@ -2556,7 +2556,8 @@ class MainWindow(MainWindowUI):
         frame = {}
 
         def capture(*, detail=False):
-            if not self.config.shop_ocr_enabled:
+            # OBS 経由では、毎回の取得を元の解像度にすると OBS 側の画像作りが重くなるので、今までどおり縮めた画像で撮る
+            if not self.config.shop_ocr_enabled or self.config.capture_mode == CAPTURE_MODE_OBS:
                 return self.capture_game_screen(detail=detail)
             if "full" not in frame:
                 frame["full"] = self.capture_game_screen(detail=True)

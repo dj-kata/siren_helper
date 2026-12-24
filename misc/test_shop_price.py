@@ -88,6 +88,18 @@ class ShopPriceTest(unittest.TestCase):
         ))
         return self.shown[-1]
 
+    def test_obs_capture_keeps_previous_resolution(self):
+        # OBS 経由では毎回の取得を元の解像度にしない（OBS 側の画像作りの負荷を上げないため）
+        app = self.app
+        window = app.MainWindow.__new__(app.MainWindow)
+        calls = []
+        window.capture_game_screen = lambda *, detail=False: calls.append(detail) or "image"
+        window.config = Mock(shop_ocr_enabled=True, capture_mode=app.CAPTURE_MODE_OBS)
+        capture, frame = window.make_frame_capture()
+        self.assertEqual(capture(), "image")
+        self.assertEqual(calls, [False])
+        self.assertNotIn("full", frame)
+
     def test_partial_equipment_name_falls_back_when_price_does_not_match(self):
         category, names = self.apply("切りの", 3500, "udewa")
         self.assertEqual(category, "udewa")
