@@ -469,6 +469,11 @@ class ShirenMemoryReader:
         listing = self._follow(screen, self._profile["screen"]["list"])
         closed = self._i32(listing + layout["closed_flag"]) if listing else None
         list_open = closed == 0
+        # 壺の中の一覧（持ち物の一覧の右に開く）。開いている時は、カーソルはこちらにある（並びは持ち物の一覧と同じ）
+        pot_path = self._profile["screen"].get("pot_list")
+        pot_listing = self._follow(screen, pot_path) if pot_path and list_open else None
+        if pot_listing and self._i32(pot_listing + layout["closed_flag"]) == 0:
+            listing = pot_listing
         cursor = None
         cursor_item = None
         if list_open:

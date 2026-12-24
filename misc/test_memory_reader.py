@@ -17,7 +17,7 @@ PROFILE = {
     "item_manager": {"items": 0x20, "kinds": 0x60},
     "kind_info": {"fake_name_id": 0x10, "display_name": 0x18, "identified_id": 0x20},
     "item": {"id": 0x10, "flags": 0x20, "unpaid_bit": 7, "coord": 0x28, "base": 0x3C, "value": 0x40},
-    "screen": {"submenu": [0x98, 0x60, 0x40, 0x28], "list": [0x98, 0x60, 0x10]},
+    "screen": {"submenu": [0x98, 0x60, 0x40, 0x28], "list": [0x98, 0x60, 0x10], "pot_list": [0x98, 0x68, 0x10]},
     "list": {"closed_flag": 0x28, "index": 0x70, "rows": 0xB8, "row_item": 0x40, "views": 0x60, "view_item": 0x50, "view_price": 0x60},
     "item_classes": {"ItemWand": "tue", "ItemBracelet": "udewa", "ItemWeapon": "buki"},
     "detail_panel": {"path": [0x98, 0x78, 0x28], "name": 0x40, "label": 0x60, "price": 0x68},
@@ -53,7 +53,7 @@ class FakeMemory:
         return None
 
 
-def build(ring_chosen_id=None, first_row_price=None, first_unpaid=False, first_class="ItemWand", identified_ring=False, ring_name="", ring_fake_id=None, closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
+def build(pot_closed=None, ring_chosen_id=None, first_row_price=None, first_unpaid=False, first_class="ItemWand", identified_ring=False, ring_name="", ring_fake_id=None, closed=0, index=0, rows=2, panel=("\ue11f混乱草", "売値", "\ue11e25"), floor=None):
     m = FakeMemory()
     m.mem[BASE] = bytearray(0x400)
 
@@ -138,6 +138,20 @@ def build(ring_chosen_id=None, first_row_price=None, first_unpaid=False, first_c
     m.put(ewu + 0x10, "<Q", listing)
     eul = m.alloc()
     m.put(eul + 0x60, "<Q", ewu)
+    if pot_closed is not None:
+        # 壺の中の一覧（中身は腕輪 1 つ、カーソルはその腕輪）
+        pot_rows = m.alloc()
+        m.put(pot_rows + 0x18, "<i", 1)
+        pot_row = m.alloc()
+        m.put(pot_row + 0x40, "<Q", ring)
+        m.put(pot_rows + 0x20, "<Q", pot_row)
+        pot_listing = m.alloc()
+        m.put(pot_listing + 0x28, "<i", pot_closed)
+        m.put(pot_listing + 0x70, "<i", 0)
+        m.put(pot_listing + 0xB8, "<Q", pot_rows)
+        ewp = m.alloc()
+        m.put(ewp + 0x10, "<Q", pot_listing)
+        m.put(eul + 0x68, "<Q", ewp)
 
     # 説明欄（TextMeshPro が描いている文字）
     def tmp(text):
@@ -387,6 +401,11 @@ class MemoryReaderTest(unittest.TestCase):
         self.assertTrue(view.cursor.named)
         self.assertEqual(view.cursor.display_name, "毒消しの腕輪")
 
+    def test_pot_contents_cursor(self):
+        # 壺の中の一覧が開いている時は、カーソルは壺の中の道具。閉じていれば持ち物の一覧のカーソル
+        self.assertEqual(FakeReader(build(index=0, pot_closed=0)).read_inventory_view().cursor.category, "udewa")
+        self.assertEqual(FakeReader(build(index=0, pot_closed=1)).read_inventory_view().cursor.category, "tue")
+
     def test_unpaid_shop_item_uses_row_buy_price(self):
         # 手に持った店の品物は、一覧のその行の右に出ている買値を使う
         view = FakeReader(build(first_row_price="\ue11e3,300", first_unpaid=True, index=0, panel=("\ue11f土塊の杖[3]", "売値", "\ue11e2,480"))).read_inventory_view()
