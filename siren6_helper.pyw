@@ -3662,15 +3662,15 @@ class MainWindow(MainWindowUI):
         text = unicodedata.normalize("NFKC", item_text or "")
         exact = re.search(r"\[(\d+)\]", text)
         used = re.search(r"\[-(\d+)\]", text)
-        # 武器・盾の強化値は名前にいつも出ている（数が無ければ +0）。値段だけから強化値を当てると、
-        # 印などで値段が変わった時に「+26」のような違う強化値が出る（2026-12-24 トドよけの盾 買値 5,200）
+        # 武器・盾は、名前に強化値が出ている時だけその強化値の候補に絞る。数が出ていない時は強化値が
+        # 分からない（店の品物など）ので、値段から強化値を当てる今までどおりにする
         plus = re.search(r"([+-]\d+)$", text.strip())
-        shown_plus = f"{'+' if not plus or plus.group(1).startswith('+') else ''}{int(plus.group(1)) if plus else 0}"
+        shown_plus = f"{'+' if plus.group(1).startswith('+') else ''}{int(plus.group(1))}" if plus else None
         kept = []
         for candidate in candidates:
             item, detail, _state = candidate
             if item.category.name in ("buki", "tate"):
-                if detail == shown_plus:
+                if shown_plus is None or detail == shown_plus:
                     kept.append(candidate)
                 continue
             if not exact and not used:
