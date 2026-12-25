@@ -25,6 +25,10 @@ from PIL import Image
 logger = get_logger(__name__)
 
 MERCHANT_TITLE_XYWH = (700, 5, 520, 90)
+# 題名の木の看板の、文字の左右の空いた所。買う・売るで背景の色は変わるが、看板の色は同じ
+TITLE_BOARD_XYWHS = ((750, 24, 75, 46), (1095, 24, 75, 46))
+# 看板とみなす、木の色の割合の下限（2026-12-26 実測: 行商人の画面は画質・明るさ・色味を変えても 0.99 以上、歩いている画面や床置きの店は 0.47 以下）
+TITLE_BOARD_MIN_RATIO = 0.8
 MERCHANT_HEADER_XYWH = (135, 160, 280, 60)
 # 左端の道具アイコンを文字として読まないよう、アイコンの右から切り出す
 MERCHANT_LIST_XYWH = (246, 215, 679, 700)
@@ -158,11 +162,29 @@ def _read_selected_price(screen, engine, list_xywh, center_y, scale, extract_pri
     return extract_price(texts[-1]) if texts else None
 
 
+def _has_title_board(screen, scale):
+    """題名の木の看板が出ているか。文字を読む前に色だけで見て、歩いている時などに毎回 OCR を動かさないために使う。
+
+    看板はほかの画面（あずかり屋など）でも出るので、行商人かどうかは続けて文字を読んで決める。
+    """
+    import numpy as np
+
+    for xywh in TITLE_BOARD_XYWHS:
+        _box, crop = crop_for_ocr(screen, _scaled(xywh, scale))
+        pixels = np.asarray(crop.convert("RGB"), dtype=np.int16)
+        r, g, b = pixels[..., 0], pixels[..., 1], pixels[..., 2]
+        if ((r > g + 20) & (g > b) & (r > 90)).mean() < TITLE_BOARD_MIN_RATIO:
+            return False
+    return True
+
+
 def read_merchant(screen, engine, extract_price, live_mode=None, sample_keeper=None):
     """行商人の画面なら MerchantList、そうでなければ None。"""
     if screen is None:
         return None
     scale = LIVE_MODE_SCALE[normalize_live_exploration_mode(live_mode)]
+    if not _has_title_board(screen, scale):
+        return None
     title_xywh = _scaled(MERCHANT_TITLE_XYWH, scale)
     header_xywh = _scaled(MERCHANT_HEADER_XYWH, scale)
     list_xywh = _scaled(MERCHANT_LIST_XYWH, scale)
