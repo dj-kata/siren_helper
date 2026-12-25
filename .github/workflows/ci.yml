@@ -1,0 +1,52 @@
+name: Windows CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      UV_PROJECT_ENVIRONMENT: .venv-win
+      PYTHONUTF8: '1'
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          architecture: x64
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --python 3.11
+      - run: uv run --locked python -B -m unittest discover -s misc -v
+        env:
+          QT_QPA_PLATFORM: offscreen
+      - name: Build, verify ZIP and run extracted exe
+        run: |
+          if ($env:RELEASE_VERSION) {
+            uv run --locked python scripts/package_windows.py --version "$env:RELEASE_VERSION"
+          } else {
+            uv run --locked python scripts/package_windows.py
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ github.sha }}
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            siren6_helper.zip
+            siren6_helper.zip.sha256
