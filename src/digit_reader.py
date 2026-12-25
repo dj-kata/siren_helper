@@ -14,7 +14,7 @@ from PIL import Image
 
 from src.logger import get_logger
 
-logger = get_logger(__name__)
+logger = get_logger(__name__, always_write=True)
 DIGIT_DIR = Path("data") / "digits"
 DIGIT_SIZE = (24, 32)  # 幅, 高さ
 MAX_DISTANCE = 0.13  # 見本との違いがこれを超えたら読まない。実物は 0.10 以下、似た見本どうし（3と8）は 0.16（2026-12-19 実測）。見本の無い 9 を 8 などと読まないための線
