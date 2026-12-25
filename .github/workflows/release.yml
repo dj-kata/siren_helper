@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: siren6-release-${{ inputs.version }}
   cancel-in-progress: false
@@ -28,7 +29,7 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -50,13 +51,14 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
-          name: windows-${{ github.sha }}
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          merge-multiple: true
           path: artifact
       - run: python3 scripts/release.py
         env:
