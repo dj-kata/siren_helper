@@ -3,6 +3,17 @@ Siren 6 Helper - メインプログラム
 OBS連携でゲーム画面を自動取得しながら識別情報を管理するための骨組み。
 """
 
+import sys
+from src import app_version
+
+if sys.argv[1:2] == ["--self-test"]:
+    import cv2
+    import onnxruntime
+    import SpoutGL
+    from PySide6.QtWidgets import QApplication
+    app = QApplication([sys.argv[0]])
+    sys.exit(0 if sys.argv[2:] == [app_version.current()] else 1)
+
 import asyncio
 import ctypes
 import datetime
@@ -186,12 +197,7 @@ def write_fatal_error(exc):
     except Exception:
         pass
 
-try:
-    with open("version.txt", "r", encoding="utf-8") as f:
-        tmp = f.readline()
-        SWVER = tmp.strip()[1:] if tmp.startswith("v") else tmp.strip()
-except Exception:
-    SWVER = "0.0.0"
+SWVER = app_version.current()
 
 ITEM_CATEGORIES = ["kusa", "makimono", "udewa", "tubo", "okou", "tue", "buki", "tate"]
 STAT_CATEGORIES = ["kusa", "makimono", "udewa", "tubo", "okou", "tue"]
@@ -4016,7 +4022,8 @@ def main():
         startup_trace("set window icon")
     window.show()
     startup_trace("showed MainWindow")
-    start_auto_update_check(window, SWVER)
+    if SWVER != app_version.DEV:
+        start_auto_update_check(window, SWVER)
     startup_trace("scheduled update check")
 
     sys.exit(app.exec())

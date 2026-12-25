@@ -217,7 +217,7 @@ executables = [
 # セットアップ
 setup(
     name="Siren6Helper",
-    version="1.0.0",
+    version=Path("version.txt").read_text(encoding="utf-8").strip(),
     description="OBS連携によるシレン6支援アプリケーション",
     options={
         "build_exe": build_exe_options,

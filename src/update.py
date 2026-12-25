@@ -223,7 +223,7 @@ def _fetch_latest_siren6_release() -> dict[str, object] | None:
         return None
 
     for release in releases:
-        if not isinstance(release, dict):
+        if not isinstance(release, dict) or release.get("draft") or release.get("prerelease"):
             continue
         tag_name = str(release.get("tag_name") or release.get("name") or "").strip()
         if _extract_prefixed_version(tag_name) is not None:
@@ -772,14 +772,9 @@ del "%~f0"
 
 
 def main():
-    try:
-        with open('version.txt', 'r') as f:
-            tmp = f.readline()
-            print(tmp)
-            SWVER = tmp.strip()[2:] if tmp.startswith('v') else tmp.strip()
-    except Exception:
-        logger.debug(traceback.format_exc())
-        SWVER = "0.0.0"
+    from src.app_version import current
+    SWVER = current()
+
     #SWVER='1.0.0' # for test
 
     updater = GitHubUpdater(
