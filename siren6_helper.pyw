@@ -140,7 +140,7 @@ startup_trace("imported src.obs_dialog")
 from src.obs_websocket_manager import OBSWebSocketManager
 startup_trace("imported src.obs_websocket_manager")
 from src.identification_book import IdentificationBook, capture_book_frame
-from src.shop_ocr import ShopOcrReader, ShopPriceResult, is_cut_price
+from src.shop_ocr import ShopOcrReader, is_cut_price
 from src.merchant_ocr import MerchantList
 startup_trace("imported src.shop_ocr")
 from src.status_ocr import StatusOcrReader
@@ -2539,12 +2539,8 @@ class MainWindow(MainWindowUI):
                 if self.auto_capture_enabled("adventure_result"):
                     result["adventure_result"] = detect_adventure_result(screen, live_mode)
             if self.config.shop_ocr_enabled and not book_mode:
-                if self.config.item_read_source == "memory":
-                    # 試験中: ゲームのメモリから、説明欄に今描いている名前と値段を読む（OCR を通さない）
-                    result["shop_result"] = self.read_shop_from_memory()
-                else:
-                    # 店の名前・価格は細かい文字なので、縮める前の画像で読む
-                    result["shop_result"] = self.read_shop_from_screen(frame.get("full") or screen, live_mode)
+                # 店の名前・価格は細かい文字なので、縮める前の画像で読む
+                result["shop_result"] = self.read_shop_from_screen(frame.get("full") or screen, live_mode)
             if self.config.dosukoi_alert_enabled:
                 result["manpuku_result"] = self.read_manpuku_from_screen(screen, live_mode)
             if live_exploration_mode_has_status(live_mode):
@@ -2667,11 +2663,6 @@ class MainWindow(MainWindowUI):
             shop_result = result.get("shop_result")
             if shop_result:
                 self.handle_shop_ocr_result(shop_result)
-            elif self.config.item_read_source == "memory" and getattr(self, "shop_price_source", "") == "memory":
-                # メモリ読み取りの候補は「読めない・画面が閉じている」がはっきり分かるので、猶予を置かずに消す
-                # （手動検索などメモリ以外で出した候補は、今までどおり猶予を置く）
-                self.hide_shop_price_state()
-                self.last_shop_result_signature = None
             else:
                 self.hide_shop_price_state_if_stale()
 
@@ -2797,71 +2788,6 @@ class MainWindow(MainWindowUI):
             self.handle_shop_ocr_result(result)
         else:
             self.hide_shop_price_state_if_stale()
-
-    def read_shop_from_memory(self):
-        """試験中: ゲームのメモリから、画面に描いている名前と値段だけを読んで ShopPriceResult にする。
-
-        本当の正体は src/memory_reader.py の中で落としてある。読めない時は理由をログに出して None（画像認識に戻さない）。
-        """
-        from src.memory_reader import MemoryReadError, ShirenMemoryReader
-
-        try:
-            if getattr(self, "memory_reader", None) is None:
-                self.memory_reader = ShirenMemoryReader()
-            view = self.memory_reader.read_inventory_view()
-        except MemoryReadError as exc:
-            logger.info("メモリ読み取り: 読めない（%s）", exc)
-            return None
-        except Exception:
-            logger.error(f"メモリ読み取りエラー: {traceback.format_exc()}")
-            return None
-        if view.place_name and not self.is_dungeon_place_name(view.place_name):
-            # ダンジョンの外（宿場町・あずかり屋など）は全部識別済みなので、値段から絞り込む意味がない
-            return None
-        if view.list_open and view.panel and view.panel.price and view.panel.price > 0 and view.panel.label in ("売値", "買値"):
-            cursor = view.cursor
-            if cursor is None:
-                # カーソルの道具が読めない時は、名前の色（名付け・未識別）が分からず識別済みと取り違えうるので出さない
-                logger.info("メモリ読み取り: カーソルの道具を読めないので出さない（%s）", view.panel.name)
-                return None
-            # 名前の色は画面の色と同じ意味（緑＝名前を付けた、黄＝未識別、白＝識別済み）
-            # 説明欄は店の外では前に見た道具の文字を残す。名前から分かる種類がカーソルの道具の種類と違えば、前の道具の説明欄なので出さない
-            shown_category = self.detect_shop_item_category(view.panel.name)
-            if shown_category and cursor.category and shown_category != cursor.category:
-                logger.info("メモリ読み取り: 説明欄の種類がカーソルの道具と違うので出さない（%s）", view.panel.name)
-                return None
-            color = "green" if cursor.named else ("yellow" if not cursor.identified else "white")
-            result = ShopPriceResult(
-                item_text=view.panel.name,
-                price=view.panel.price,
-                price_kind="sell" if view.panel.label == "売値" else "buy",
-                raw_texts=(view.panel.name, view.panel.label, str(view.panel.price)),
-                category_hint=cursor.category if cursor else None,
-                category_hint_score=1.0 if cursor and cursor.category else 0.0,
-                name_color=color,
-                source="memory",
-                jinki=view.panel.jinki,
-            )
-        elif view.floor_name and view.floor_price is not None:
-            submenu = view.submenu
-            if submenu is None:
-                logger.info("メモリ読み取り: 足元の道具を読めないので出さない（%s）", view.floor_name)
-                return None
-            result = ShopPriceResult(
-                item_text=view.floor_name,
-                price=view.floor_price,
-                price_kind="buy",
-                raw_texts=(view.floor_name, str(view.floor_price)),
-                category_hint=submenu.category,
-                category_hint_score=1.0 if submenu.category else 0.0,
-                name_color="green" if submenu.named else ("yellow" if not submenu.identified else "white"),
-                source="memory",
-                jinki=view.floor_jinki,
-            )
-        else:
-            return None
-        logger.info("メモリ読み取り: %s kind=%s price=%s category=%s color=%s", result.item_text, result.price_kind, result.price, result.category_hint, result.name_color)
-        return result
 
     def read_shop_from_screen(self, screen, live_mode=None):
         if not self.config.shop_ocr_enabled:
@@ -3173,7 +3099,6 @@ class MainWindow(MainWindowUI):
             result.price,
             getattr(result, "category_hint", None),
             getattr(result, "name_color", None),
-            getattr(result, "jinki", False),
             self.selected_dungeon_key,
             self.item_identification_revision,
         )
@@ -3200,8 +3125,6 @@ class MainWindow(MainWindowUI):
             self.last_shop_result_signature = (*signature[:-1], self.item_identification_revision)
 
     def apply_shop_price_result(self, result):
-        # 識別済み・命名済みの札は、未識別の道具の候補を並べる時だけ付け直す（前の候補の札を残さない）
-        self.shop_candidate_marks = {}
         exact = self.find_item_by_name(result.item_text, allow_partial=False)
         if not exact:
             # 名前の端が欠けた武器・盾の推定。値段が読めていて、その武器・盾の値段に合わない時は
@@ -3223,14 +3146,6 @@ class MainWindow(MainWindowUI):
             exact = None
         if exact:
             category, item = exact
-            if result.price is not None and getattr(result, "jinki", False) and category in ("buki", "tate"):
-                # 神器（青・金）は値段の決まりが普通と違い、値段から強化値を当てると「+26」のような外れた値になる。
-                # 強化値は出さず、神器だとだけ出す（2026-12-24 本人「+26 とかになるのは不快だから、それはやめろ」）
-                logger.info("店OCR: 神器なので強化値を出さない item=%s price=%s", item.name, result.price)
-                self.broadcast_shop_price_state(result, category, [(item, "（神器）", "")], exact_item=item)
-                price_label = "売値" if result.price_kind == "sell" else "買値"
-                self.show_shop_status_message(f"店OCR: {item.name}（神器） {price_label}{result.price}", 4000)
-                return
             if result.price is not None:
                 candidates = self.filter_candidates_by_shown_capacity(
                     self.find_item_price_candidates(item, result.price, result.price_kind), result.item_text
@@ -3344,14 +3259,10 @@ class MainWindow(MainWindowUI):
             logger.info("店OCR: 武器・盾の名前が一致しないため候補を出さない ocr=%r price=%s", result.item_text, result.price)
             self.hide_shop_price_state()
             return
-        marks = self.read_memory_kind_marks() if getattr(result, "source", "ocr") == "memory" else None
-        candidates = self.find_shop_price_candidates(
-            category, result.price, result.price_kind, include_identified=marks is not None
-        )
+        candidates = self.find_shop_price_candidates(category, result.price, result.price_kind)
         candidates = self.add_named_item_candidates(candidates, named_item, category, result.price, result.price_kind)
         # 名前の道具を足した後に、名前に出ている数で絞る（足した候補も同じ決まりで絞るため）
         candidates = self.filter_candidates_by_shown_capacity(candidates, result.item_text)
-        candidates = self.order_candidates_by_kind_marks(candidates, marks)
         self.remember_shop_price_candidates(result, category, candidates)
         self.broadcast_shop_price_state(result, category, candidates)
         logger.info(
@@ -3720,58 +3631,15 @@ class MainWindow(MainWindowUI):
             kept.append(candidate)
         return kept
 
-    def is_dungeon_place_name(self, place_name):
-        """画面左上の場所の名前が、ダンジョン名かダンジョンの中の場所の名前か（データの一覧で照らす）。"""
-        names = getattr(self, "_dungeon_place_names", None)
-        if names is None:
-            names = set()
-            for dungeon in self.dungeons:
-                names.add(dungeon["name"])
-                names.update(dungeon.get("place_names") or [])
-            self._dungeon_place_names = names
-        return place_name in names
-
-    def read_memory_kind_marks(self):
-        """ゲームのメモリから、この冒険で識別済みの種類の名前と、付けた名前を読む。読めない時は None（今までの並べ方）。"""
-        from src.memory_reader import MemoryReadError, ShirenMemoryReader
-
-        try:
-            if getattr(self, "memory_reader", None) is None:
-                self.memory_reader = ShirenMemoryReader()
-            return self.memory_reader.read_kind_marks()
-        except (MemoryReadError, OSError) as error:
-            logger.info("メモリ読み取り: 識別済み・命名済みを読めない（%s）", error)
-            return None
-
-    def order_candidates_by_kind_marks(self, candidates, marks):
-        """メモリ読み取りの時、候補を「どちらでもない → 命名済み → 識別済み」の順に並べ、印を覚える。
-
-        識別済み・命名済みはゲームのメモリ（この冒険の状態）から決め、ヘルパーの手の印は使わない。
-        命名済みは、ゲームで付けた名前が候補の名前と文字どおり同じ時だけ（名前を付ける一覧から選んだ名前）。
-        """
-        self.shop_candidate_marks = {}
-        if marks is None:
-            return candidates
-        identified, named = marks
-        rank = {"": 0, "named": 1, "identified": 2}
-        for item, _detail, _state in candidates:
-            if item.name in identified:
-                self.shop_candidate_marks[item.name] = "identified"
-            elif item.name in named:
-                self.shop_candidate_marks[item.name] = "named"
-        return sorted(candidates, key=lambda candidate: rank[self.shop_candidate_marks.get(candidate[0].name, "")])
-
-    def find_shop_price_candidates(self, category, price, price_kind, include_identified=False):
+    def find_shop_price_candidates(self, category, price, price_kind):
         candidates = []
         for item in self.get_target_items(category):
-            if item.default_get or (item.get and not include_identified):
+            if item.get or item.default_get:
                 continue
             candidates.extend(self.find_item_price_candidates(item, price, price_kind))
         return self.sort_shop_price_candidates(candidates)
 
     def find_manual_shop_price_candidates(self, category, price, price_kind):
-        # 手での検索には、メモリの識別済み・命名済みの札を付けない（前の検索の札を残さない）
-        self.shop_candidate_marks = {}
         candidates = []
         seen = set()
         price_kinds = ("buy", "sell") if price_kind == "manual" else (price_kind,)
@@ -4090,7 +3958,6 @@ class MainWindow(MainWindowUI):
             "sell": item.sell,
             "detail": detail,
             "price_state": price_state,
-            "kind_mark": getattr(self, "shop_candidate_marks", {}).get(item.name, ""),
             "label": self.format_shop_candidate(candidate),
         }
 
@@ -4107,11 +3974,8 @@ class MainWindow(MainWindowUI):
                 price_label = "売値"
         else:
             price_label = "買取価格" if result.price_kind == "sell" else "販売価格"
-        if getattr(result, "source", "ocr") == "memory":
-            price_label = f"{price_label}（メモリ・試験中）"
         category_label = ITEM_CATEGORY_LABELS.get(category, category or "判定不可")
         self.shop_price_visible = True
-        self.shop_price_source = "manual" if getattr(result, "manual", False) else getattr(result, "source", "ocr")
         self.last_shop_price_visible_time = time.monotonic()
         payload = {
             "visible": True,
@@ -4133,8 +3997,6 @@ class MainWindow(MainWindowUI):
             candidate_names = []
             for candidate in candidates:
                 name = candidate[0].name
-                if getattr(self, "shop_candidate_marks", {}).get(name) == "identified":
-                    continue
                 if name not in candidate_names:
                     candidate_names.append(name)
             self.voice_guidance.announce(
