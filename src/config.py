@@ -128,6 +128,8 @@ class Config:
         self.debug_mode = False
         self.dungeon_ocr_enabled = True
         self.shop_ocr_enabled = True
+        # 店・持ち物の読み方: "ocr"（画面の文字読み取り・今まで）/ "memory"（ゲームのメモリ・試験中）
+        self.item_read_source = "ocr"
         self.dosukoi_alert_enabled = False
         self.alert_output = ALERT_OUTPUT_SOUND
         self.dosukoi_alert_volume = 100
@@ -267,6 +269,8 @@ class Config:
             self.dungeon_ocr_enabled = bool(
                 config_data.get("dungeon_ocr_enabled", self.dungeon_ocr_enabled)
             )
+            item_read_source = config_data.get("item_read_source", self.item_read_source)
+            self.item_read_source = item_read_source if item_read_source in ("ocr", "memory") else "ocr"
             self.shop_ocr_enabled = bool(
                 config_data.get("shop_ocr_enabled", self.shop_ocr_enabled)
             )
@@ -412,6 +416,7 @@ class Config:
             "debug_mode": self.debug_mode,
             "dungeon_ocr_enabled": self.dungeon_ocr_enabled,
             "shop_ocr_enabled": self.shop_ocr_enabled,
+            "item_read_source": self.item_read_source,
             "dosukoi_alert_enabled": self.dosukoi_alert_enabled,
             "alert_output": self.alert_output,
             "dosukoi_alert_volume": self.dosukoi_alert_volume,
