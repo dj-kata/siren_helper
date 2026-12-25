@@ -25,3 +25,4 @@ src/*.egg-info/*
 
 # Local Windows task transport
 .windows-bridge/
+siren6_helper.zip.sha256
