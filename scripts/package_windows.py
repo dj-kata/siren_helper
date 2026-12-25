@@ -16,6 +16,8 @@ APP = "siren6_helper"
 REQUIRED = {
     APP + ".exe", "version.txt", "qt.conf", "icon.ico", "src/icon.ico",
     "data/6_define.json", "data/6_items.json", "data/monster_icon_filenames.json",
+    "data/6_dungeons/batsu_sakyu.json", "data/icons/monster_001.jpg",
+    "data/category/kusa_det.png", "data/sound/Warning-Siren04-02(Low-Long).mp3",
     "template/overlay.html", "template/vertical_overlay.html",
     "template/shop_price_candidates.html", "template/monster_icons.html",
     "template/browser_viewer.html", "lib/PySide6/plugins/platforms/qwindows.dll",
@@ -31,8 +33,17 @@ def inputs():
         ["git", "ls-files", "-z", "--", "data", "template", "src",
          "setup.py", APP + ".pyw", "icon.ico", "qt.conf"], cwd=ROOT
     ).decode().rstrip("\0").split("\0")
-    return {f for f in files if f.endswith((".py", ".pyw", ".ico", ".conf",
-                                            ".html", ".png", ".jpg", ".mp3", ".json"))}
+    patterns = ("src/*.py", "template/*.html", "data/6_dungeons/*.json",
+                "data/category/*.png", "data/icons/monster_*.jpg", "data/icons/monster_*.png")
+    selected = set()
+    for name in files:
+        path = PurePosixPath(name)
+        if (name in REQUIRED or name in ("setup.py", APP + ".pyw")
+                or any(path.match(pattern) for pattern in patterns)):
+            if (ROOT / name).is_symlink():
+                raise ValueError(f"Unexpected symlink: {name}")
+            selected.add(name)
+    return selected
 
 
 def verify(archive, version, resources):

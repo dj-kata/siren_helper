@@ -39,6 +39,12 @@ class Versions(unittest.TestCase):
 
 
 class Distribution(unittest.TestCase):
+    def test_source_selection(self):
+        paths = ["data/config.json", "data/user.jpg", "src/.env", "template/saved.json",
+                 "data/6_items.json", "data/6_dungeons/sample.json"]
+        with patch.object(package.subprocess, "check_output", return_value="\0".join(paths).encode()):
+            self.assertEqual(package.inputs(), set(paths[-2:]))
+
     def test_archive(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "test.zip"
@@ -101,6 +107,12 @@ class Publication(unittest.TestCase):
             with self.assertRaises(ValueError):
                 release.release(self.env)
             self.upload.assert_not_called()
+
+    def test_wrong_target(self):
+        self.api.side_effect = [[], [], {"draft": True, "target_commitish": "other"}]
+        with self.assertRaises(ValueError):
+            release.release(self.env)
+        self.upload.assert_not_called()
 
     def test_failed_upload(self):
         self.upload.side_effect = RuntimeError
