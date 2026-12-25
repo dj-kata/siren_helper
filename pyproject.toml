@@ -1,5 +1,6 @@
 [project]
 name = "siren6-helper"
+# uv virtual project metadata only. Distribution versions come from version.txt.
 version = "0.1.0"
 description = "siren6 helper"
 readme = "README.md"

@@ -46,12 +46,7 @@ try {
         'sync' { & $uvPath sync }
         'run' { & $uvPath run python siren6_helper.pyw }
         'build' {
-            & $uvPath run python setup.py build
-            if ($LASTEXITCODE -eq 0) {
-                Get-ChildItem -Path 'siren6_helper/lib/PySide6/Qt6WebEngine*.dll' -ErrorAction SilentlyContinue |
-                    Remove-Item -Force
-                New-Item -Path 'siren6_helper/.built' -ItemType File -Force | Out-Null
-            }
+            & $uvPath run --locked python scripts/package_windows.py
         }
     }
     $result = $LASTEXITCODE

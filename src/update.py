@@ -216,24 +216,31 @@ def _run_qt_update_script(script_path_text: str) -> None:
 
 
 def _fetch_latest_siren6_release() -> dict[str, object] | None:
-    _write_update_trace(f"fetch releases: {GITHUB_REPOSITORY}")
-    releases = _fetch_json(f"https://api.github.com/repos/{GITHUB_REPOSITORY}/releases")
-    if not isinstance(releases, list):
-        _write_update_trace(f"unexpected releases response: {type(releases).__name__}")
-        return None
+    # Select before checking assets: never offer an older ZIP if the newest is incomplete.
+    latest = None
+    highest = None
+    page = 1
+    while True:
+        releases, has_next = _fetch_release_page(page)
+        if not isinstance(releases, list):
+            raise ValueError("Unexpected GitHub releases response")
+        for release in releases:
+            if not isinstance(release, dict) or release.get("draft") or release.get("prerelease"):
+                continue
+            tag = release.get("tag_name")
+            if not isinstance(tag, str):
+                continue
+            candidate = _extract_prefixed_version(tag)
+            if candidate is not None and (highest is None or candidate > highest):
+                latest, highest = release, candidate
+        if not has_next:
+            return latest
+        page += 1
 
-    for release in releases:
-        if not isinstance(release, dict):
-            continue
-        tag_name = str(release.get("tag_name") or release.get("name") or "").strip()
-        if _extract_prefixed_version(tag_name) is not None:
-            _write_update_trace(f"use release: {tag_name}")
-            return release
-        _write_update_trace(f"skip non-{RELEASE_TAG_PREFIX} release: {tag_name}")
-    return None
 
-
-def _fetch_json(url: str) -> object:
+def _fetch_release_page(page: int) -> tuple[object, bool]:
+    _write_update_trace(f"fetch releases: {GITHUB_REPOSITORY}, page={page}")
+    url = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/releases?per_page=100&page={page}"
     request = urllib.request.Request(
         url,
         headers={
@@ -242,7 +249,8 @@ def _fetch_json(url: str) -> object:
         },
     )
     with urllib.request.urlopen(request, timeout=10) as response:
-        return json.loads(response.read().decode("utf-8"))
+        links = response.headers.get("Link", "")
+        return json.loads(response.read().decode("utf-8")), 'rel="next"' in links
 
 
 def _download_file(url: str, destination: Path) -> None:
@@ -355,7 +363,8 @@ def _write_qt_update_script(source_dir: Path, target_dir: Path, executable: Path
 
 
 def _extract_prefixed_version(tag: str):
-    match = re.fullmatch(rf"{re.escape(RELEASE_TAG_PREFIX)}[_\-.](.+)", (tag or "").strip())
+    pattern = rf"{re.escape(RELEASE_TAG_PREFIX)}[_\-.]((?:v\.?)?[0-9]+\.[0-9]+\.[0-9]+)"
+    match = re.fullmatch(pattern, (tag or "").strip())
     if not match:
         return None
     return _parse_version(match.group(1))
@@ -772,14 +781,9 @@ del "%~f0"
 
 
 def main():
-    try:
-        with open('version.txt', 'r') as f:
-            tmp = f.readline()
-            print(tmp)
-            SWVER = tmp.strip()[2:] if tmp.startswith('v') else tmp.strip()
-    except Exception:
-        logger.debug(traceback.format_exc())
-        SWVER = "0.0.0"
+    from src.app_version import current
+    SWVER = current()
+
     #SWVER='1.0.0' # for test
 
     updater = GitHubUpdater(

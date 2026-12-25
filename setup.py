@@ -1,5 +1,5 @@
 """
-IIDX Helper - cx_Freeze ビルド設定（PySide6対応版）
+Siren6 Helper - cx_Freeze ビルド設定（PySide6対応版）
 """
 
 import sys
@@ -25,15 +25,6 @@ try:
     if translations_dir.exists():
         include_files.append((str(translations_dir), "lib/PySide6/translations"))
     
-    # Qt.conf（プラグインパスを指定）
-    qt_conf_content = """[Paths]
-Prefix = .
-Binaries = .
-Plugins = lib/PySide6/plugins
-"""
-    # Qt.confを一時的に作成
-    with open("qt.conf", "w") as f:
-        f.write(qt_conf_content)
     include_files.append(("qt.conf", "qt.conf"))
 
 except ImportError:
@@ -45,8 +36,6 @@ for source, target in [
     ("data", "data"),
     ("template", "template"),
     ("version.txt", "version.txt"),
-    ("stat.html", "stat.html"),
-    ("soubi.html", "soubi.html"),
     ("icon.ico", "icon.ico"),
 ]:
     if os.path.exists(source):
@@ -217,7 +206,7 @@ executables = [
 # セットアップ
 setup(
     name="Siren6Helper",
-    version="1.0.0",
+    version=Path("version.txt").read_text(encoding="utf-8").strip(),
     description="OBS連携によるシレン6支援アプリケーション",
     options={
         "build_exe": build_exe_options,

@@ -1,0 +1,69 @@
+name: Windows Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: X.Y.Z (例 2.6.0)
+        required: true
+        type: string
+      mode:
+        type: choice
+        options: [build-only, draft, publish]
+        default: draft
+        required: true
+      title:
+        description: タイトル補足
+        type: string
+      prerelease:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: siren6-release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - env:
+          VERSION: ${{ inputs.version }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          python3 -c 'import os; from src.app_version import validate; validate(os.environ["VERSION"])'
+          [[ "$MODE" == build-only || ("$GITHUB_REF" == refs/heads/main && "$MODE" =~ ^(draft|publish)$) ]]
+  build:
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ inputs.version }}
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' && (inputs.mode == 'draft' || inputs.mode == 'publish')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          merge-multiple: true
+          path: artifact
+      - run: python3 scripts/release.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          MODE: ${{ inputs.mode }}
+          TITLE: ${{ inputs.title }}
+          PRERELEASE: ${{ inputs.prerelease }}

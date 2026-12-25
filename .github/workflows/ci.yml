@@ -1,0 +1,81 @@
+name: Windows CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      artifact_id:
+        value: ${{ jobs.windows.outputs.artifact_id }}
+    inputs:
+      version:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+    timeout-minutes: 45
+    env:
+      UV_PROJECT_ENVIRONMENT: .venv-win
+      PYTHONUTF8: '1'
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          architecture: x64
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked --python 3.11
+      - run: uv run --locked python -B -m unittest discover -s misc -v
+        env:
+          QT_QPA_PLATFORM: offscreen
+      - name: Exercise numbered build before rebuilding as development
+        if: github.event_name == 'pull_request'
+        run: uv run --locked python scripts/package_windows.py --version 2.10.0
+      - name: Build, verify ZIP and run extracted exe
+        run: |
+          if ($env:RELEASE_VERSION) {
+            uv run --locked python scripts/package_windows.py --version "$env:RELEASE_VERSION"
+          } else {
+            uv run --locked python scripts/package_windows.py
+          }
+      - id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-${{ github.sha }}
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            siren6_helper.zip
+            siren6_helper.zip.sha256
+      - name: Retrieve uploaded artifact by ID with bounded retries
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($delay in 0, 5, 15, 30) {
+            Start-Sleep -Seconds $delay
+            gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts/$env:ARTIFACT_ID/zip" > retrieved.zip
+            if ($LASTEXITCODE -eq 0) { break }
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Artifact download failed" }
+          Expand-Archive retrieved.zip -DestinationPath retrieved
+      - name: Compare retrieved ZIP with verified build
+        run: |
+          $hash = (Get-FileHash retrieved/siren6_helper.zip).Hash
+          if ($hash -ne (Get-FileHash siren6_helper.zip).Hash) { throw "ZIP changed" }
+          if ((Get-Content retrieved/siren6_helper.zip.sha256) -ne "$hash  siren6_helper.zip") { throw "Bad checksum" }
+          "ZIP SHA256: $hash" >> $env:GITHUB_STEP_SUMMARY

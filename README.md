@@ -146,3 +146,10 @@ https://github.com/dj-kata/siren_helper/releases/tag/v.1.0.1
 # 連絡先
 HN: かた  
 Twitter: @cold_planet_
+
+## Windows版のビルドとリリース
+
+[Windows CI](https://github.com/dj-kata/siren_helper/actions/workflows/ci.yml) の成功した実行から
+`windows-<SHA>` をダウンロードし、中の `siren6_helper.zip` を新しいフォルダに展開すると開発版を試せます。
+開発版の自動更新は無効です。正式版の作成、過去版の再ビルド、失敗時の対応は
+[リリース手順](docs/release.md)を参照してください。
