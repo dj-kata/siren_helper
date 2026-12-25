@@ -3608,6 +3608,8 @@ class MainWindow(MainWindowUI):
         text = unicodedata.normalize("NFKC", item_text or "")
         exact = re.search(r"\[(\d+)\]", text)
         used = re.search(r"\[-(\d+)\]", text)
+        # 「[-2]」の括弧が欠けて「杖-2」と読まれることがある。数字があるのに回数として読めない時は、振っていない杖とみなさない
+        unclear_count = not exact and not used and re.search(r"\d", text)
         # 武器・盾は、名前に強化値が出ている時だけその強化値の候補に絞る。数が出ていない時は強化値が
         # 分からない（店の品物など）ので、値段から強化値を当てる今までどおりにする
         plus = re.search(r"([+-]\d+)$", text.strip())
@@ -3619,7 +3621,7 @@ class MainWindow(MainWindowUI):
                 if shown_plus is None or detail == shown_plus:
                     kept.append(candidate)
                 continue
-            if not exact and not used and item.category.name != "tue":
+            if not exact and not used and (item.category.name != "tue" or unclear_count):
                 kept.append(candidate)
                 continue
             match = re.fullmatch(r"\[(\d+)\]", detail or "")

@@ -202,6 +202,10 @@ class ShopPriceTest(unittest.TestCase):
         # 4 回振った杖なら、初めが 4〜6 回の一時しのぎの杖の残り [1] はありうる
         _category, names = self.apply("桜の杖[-4]", 1100, "tue")
         self.assertIn("一時しのぎの杖[1]", names)
+        # 「[-2]」の括弧が欠けて読まれた時は、振っていない杖とみなさず絞らない
+        for text in ("桜の杖-2", "桜の杖-1]"):
+            _category, names = self.apply(text, 1100, "tue")
+            self.assertIn("一時しのぎの杖[1]", names)
 
     def test_partial_equipment_name_is_used_when_price_matches(self):
         category, names = self.apply("ドレイ", 3600, "tue")
