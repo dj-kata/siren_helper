@@ -31,7 +31,8 @@ def release(env):
     checksum = archive.with_suffix(".zip.sha256")
     with archive.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    if checksum.read_text().strip() != f"{digest}  {archive.name}":
+    checksum_bytes = checksum.read_bytes()
+    if checksum_bytes.decode("ascii").strip() != f"{digest}  {archive.name}":
         raise ValueError("Artifact checksum mismatch")
     if any(r["tag_name"] == tag for r in api("releases?per_page=100")):
         raise ValueError("Existing release or draft")
@@ -44,13 +45,14 @@ def release(env):
         prerelease=env["PRERELEASE"] == "true"))
     if not draft["draft"] or draft["target_commitish"] != sha or draft["tag_name"] != tag:
         raise ValueError("Unexpected draft")
-    for file in (archive, checksum):
+    checksum_digest = hashlib.sha256(checksum_bytes).hexdigest()
+    for file, expected in ((archive, digest), (checksum, checksum_digest)):
         asset = json.loads(subprocess.check_output([
             "gh", "api", draft["upload_url"].split("{")[0] + "?name=" + file.name,
             "-H", "Content-Type: application/octet-stream", "--input", str(file)]))
-        if (asset["state"] != "uploaded" or asset["size"] != file.stat().st_size
-                or (file == archive and asset["digest"] != "sha256:" + digest)):
-            raise ValueError("Invalid asset")
+        if (asset.get("state") != "uploaded" or asset.get("size") != file.stat().st_size
+                or asset.get("digest") != "sha256:" + expected):
+            raise ValueError(f"Invalid asset: {file.name}")
     print(draft["html_url"])
     if mode == "publish":
         created = api("git/refs", dict(ref=ref, sha=sha))
