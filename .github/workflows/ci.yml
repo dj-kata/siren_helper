@@ -35,6 +35,9 @@ jobs:
       - run: uv run --locked python -B -m unittest discover -s misc -v
         env:
           QT_QPA_PLATFORM: offscreen
+      - name: Exercise numbered build before rebuilding as development
+        if: github.event_name == 'pull_request'
+        run: uv run --locked python scripts/package_windows.py --version 2.10.0
       - name: Build, verify ZIP and run extracted exe
         run: |
           if ($env:RELEASE_VERSION) {
@@ -50,3 +53,13 @@ jobs:
           path: |
             siren6_helper.zip
             siren6_helper.zip.sha256
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-${{ github.sha }}
+          path: retrieved
+      - name: Compare retrieved ZIP with verified build
+        run: |
+          $hash = (Get-FileHash retrieved/siren6_helper.zip).Hash
+          if ($hash -ne (Get-FileHash siren6_helper.zip).Hash) { throw "ZIP changed" }
+          if ((Get-Content retrieved/siren6_helper.zip.sha256) -ne "$hash  siren6_helper.zip") { throw "Bad checksum" }
+          "ZIP SHA256: $hash" >> $env:GITHUB_STEP_SUMMARY

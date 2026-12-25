@@ -47,7 +47,7 @@ def verify(archive, version, resources):
                         "credentials.py", "credentials.pyc"} & set(path.parts)
                     or path.suffix == ".log"
                     or (path.suffix == ".json" and path.parts[1] != "lib"
-                        and entry.filename.split("/", 1)[1] not in resources)):
+                        and entry.filename.split("/", 1)[1] not in (resources | REQUIRED))):
                 raise ValueError(entry.filename)
             if entry.file_size:
                 files.add(entry.filename.split("/", 1)[1])
