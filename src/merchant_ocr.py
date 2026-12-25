@@ -10,6 +10,7 @@
 from dataclasses import dataclass, field
 
 from src.define import (
+    BASE_CAPTURE_SIZE,
     LIVE_EXPLORATION_MODE_1,
     LIVE_EXPLORATION_MODE_2,
     LIVE_EXPLORATION_MODE_3,
@@ -25,13 +26,15 @@ from PIL import Image
 logger = get_logger(__name__)
 
 MERCHANT_TITLE_XYWH = (700, 5, 520, 90)
-# 題名の木の看板の、文字の左右の空いた所。買う・売るで背景の色は変わるが、看板の色は同じ
-TITLE_BOARD_XYWHS = ((750, 24, 75, 46), (1095, 24, 75, 46))
-# 看板とみなす、木の色の割合の下限（2026-12-26 実測: 行商人の画面は画質・明るさ・色味を変えても 0.99 以上、歩いている画面や床置きの店は 0.47 以下）
-TITLE_BOARD_MIN_RATIO = 0.8
 MERCHANT_HEADER_XYWH = (135, 160, 280, 60)
 # 左端の道具アイコンを文字として読まないよう、アイコンの右から切り出す
 MERCHANT_LIST_XYWH = (246, 215, 679, 700)
+# 一覧の窓と、その中で名前と値段の間の何も書かれていない縦長の所
+LIST_PANEL_XYWH = (135, 160, 790, 760)
+LIST_BLANK_XYWH = (590, 222, 120, 690)
+LIST_PANEL_SAMPLE = 5  # 何ドットおきに見るか
+# 平らな行の割合の下限（2026-12-26 実測: 行商人の画面は明るさ・色味・画質を変えた48条件で 0.87 以上、歩いている画面・店・持ち物は 0.28 以下）
+LIST_PANEL_MIN_FLAT = 0.6
 ROW_ICON_X = (205, 250)
 # 右下の説明欄の名前。カーソルを当てた行の名前が、一覧と同じ色（識別済み=白・未識別=黄・名前を付けた=緑）で出る
 DETAIL_NAME_XYWH = (1013, 603, 507, 32)
@@ -39,6 +42,8 @@ DETAIL_NAME_XYWH = (1013, 603, 507, 32)
 DETAIL_ICON_XYWH = (980, 608, 28, 24)
 ROW_ICON_HEIGHT = 30
 ROW_MERGE_PIXELS = 25
+ROW_PITCH = 57.6  # 行と行の間隔
+SELECTED_ROW_MIN_CONTRAST = 0.3
 LIVE_MODE_SCALE = {
     LIVE_EXPLORATION_MODE_NONE: 1.0,
     LIVE_EXPLORATION_MODE_1: 0.75,
@@ -107,17 +112,32 @@ def _is_blue_icon(screen, center_y, scale):
     return bool(cyan.mean() > 0.08)
 
 
-def _is_selected_row(screen, list_xywh, center_y, scale):
-    """カーソルが当たっている行か。選んでいる行は黄色い帯で塗られる。"""
+def _selected_row_index(screen, list_xywh, centers, scale):
+    """カーソルが当たっている行の番号。分からなければ None。
+
+    選んでいる行だけに明るい帯が付く。帯の色は画面の取り込み方や明るさの設定で変わるので決め打ちせず、
+    行の真ん中と、行と行の間の明るさの差がいちばん大きい行を選ぶ。
+    """
     import numpy as np
 
-    height = 16 * scale
-    xywh = (list_xywh[0], center_y - height / 2, list_xywh[2], height)
-    _box, crop = crop_for_ocr(screen, tuple(round(value) for value in xywh))
-    pixels = np.asarray(crop.convert("RGB"), dtype=np.int16).reshape(-1, 3)
-    r, g, b = pixels[:, 0], pixels[:, 1], pixels[:, 2]
-    yellow = (r > 190) & (g > 150) & (b < 120)
-    return bool(yellow.mean() > 0.25)
+    _box, area = crop_for_ocr(screen, tuple(round(value) for value in list_xywh))
+    gray = np.asarray(area.convert("L"), dtype=np.float32)
+    # 画面全体の暗さ・薄さに合わせるため、一覧の中のいちばん明るい所（文字）と暗い所（背景）の幅で割る
+    dark, bright = np.percentile(gray, (5, 99.5))
+    if not centers or bright - dark < 1:
+        return None
+
+    def level(center_y, height):
+        xywh = (list_xywh[0], center_y - height / 2, list_xywh[2], height)
+        _box, crop = crop_for_ocr(screen, tuple(round(value) for value in xywh))
+        return float(np.median(np.asarray(crop.convert("L"), dtype=np.float32)))
+
+    contrasts = []
+    for center_y in centers:
+        gap = min(level(center_y + side * ROW_PITCH * scale / 2, 6 * scale) for side in (-1, 1))
+        contrasts.append((level(center_y, 16 * scale) - gap) / (bright - dark))
+    best = max(range(len(contrasts)), key=contrasts.__getitem__)
+    return best if contrasts[best] >= SELECTED_ROW_MIN_CONTRAST else None
 
 
 def merchant_detail_icon_xywh(live_mode=None):
@@ -162,20 +182,31 @@ def _read_selected_price(screen, engine, list_xywh, center_y, scale, extract_pri
     return extract_price(texts[-1]) if texts else None
 
 
-def _has_title_board(screen, scale):
-    """題名の木の看板が出ているか。文字を読む前に色だけで見て、歩いている時などに毎回 OCR を動かさないために使う。
+def _has_list_panel(screen, scale):
+    """一覧の窓が出ているか。歩いている時などに題名の文字認識を毎回動かさないため、先にこれだけを見る。
 
-    看板はほかの画面（あずかり屋など）でも出るので、行商人かどうかは続けて文字を読んで決める。
+    色や明るさは取り込み方で変わるので使わず、名前と値段の間に、上から下まで平らな所が続くかだけを見る。
+    同じ形の窓はほかの画面（あずかり屋など）でも出るので、行商人かどうかは続けて題名を読んで決める。
     """
     import numpy as np
 
-    for xywh in TITLE_BOARD_XYWHS:
-        _box, crop = crop_for_ocr(screen, _scaled(xywh, scale))
-        pixels = np.asarray(crop.convert("RGB"), dtype=np.int16)
-        r, g, b = pixels[..., 0], pixels[..., 1], pixels[..., 2]
-        if ((r > g + 20) & (g > b) & (r > 90)).mean() < TITLE_BOARD_MIN_RATIO:
-            return False
-    return True
+    x, y, width, height = _scaled(LIST_PANEL_XYWH, scale)
+    ratio_x, ratio_y = screen.width / BASE_CAPTURE_SIZE[0], screen.height / BASE_CAPTURE_SIZE[1]
+    sample = screen.resize(
+        (LIST_PANEL_XYWH[2] // LIST_PANEL_SAMPLE, LIST_PANEL_XYWH[3] // LIST_PANEL_SAMPLE),
+        Image.Resampling.NEAREST,
+        box=(x * ratio_x, y * ratio_y, (x + width) * ratio_x, (y + height) * ratio_y),
+    )
+    gray = np.asarray(sample.convert("L"), dtype=np.float32)
+    dark, bright = np.percentile(gray, (5, 99.5))
+    if bright - dark < 1:
+        return False
+    left, top = ((LIST_BLANK_XYWH[i] - LIST_PANEL_XYWH[i]) // LIST_PANEL_SAMPLE for i in (0, 1))
+    blank = gray[
+        top: top + LIST_BLANK_XYWH[3] // LIST_PANEL_SAMPLE, left: left + LIST_BLANK_XYWH[2] // LIST_PANEL_SAMPLE
+    ]
+    flat = np.abs(blank - np.median(blank)) <= (bright - dark) * 0.06
+    return bool((flat.mean(axis=1) >= 0.95).mean() >= LIST_PANEL_MIN_FLAT)
 
 
 def read_merchant(screen, engine, extract_price, live_mode=None, sample_keeper=None):
@@ -183,7 +214,7 @@ def read_merchant(screen, engine, extract_price, live_mode=None, sample_keeper=N
     if screen is None:
         return None
     scale = LIVE_MODE_SCALE[normalize_live_exploration_mode(live_mode)]
-    if not _has_title_board(screen, scale):
+    if not _has_list_panel(screen, scale):
         return None
     title_xywh = _scaled(MERCHANT_TITLE_XYWH, scale)
     header_xywh = _scaled(MERCHANT_HEADER_XYWH, scale)
@@ -217,7 +248,8 @@ def read_merchant(screen, engine, extract_price, live_mode=None, sample_keeper=N
 
     rows = []
     list_y = list_xywh[1]
-    for line in lines:
+    selected_index = _selected_row_index(screen, list_xywh, [list_y + line["y"] for line in lines], scale)
+    for index, line in enumerate(lines):
         items = sorted(line["items"])
         raw = tuple(text for _x, text in items)
         # 右寄せの値段は一覧の右側、名前は左側
@@ -237,7 +269,7 @@ def read_merchant(screen, engine, extract_price, live_mode=None, sample_keeper=N
             price = extract_price(price_texts[-1]) if price_texts else None
         if not name:
             continue
-        selected = _is_selected_row(screen, list_xywh, list_y + line["y"], scale)
+        selected = index == selected_index
         if selected:
             reread = _read_selected_price(screen, engine, list_xywh, list_y + line["y"], scale, extract_price)
             if reread is not None:
