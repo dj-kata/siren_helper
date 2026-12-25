@@ -218,6 +218,7 @@ class ShopOcrReader:
                     has_detail_text=has_detail_text,
                     category_hint=category_hint,
                     category_hint_score=category_hint_score,
+                    name_color=name_color,
                 )
             if detail_item_text:
                 logger.info(

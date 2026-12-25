@@ -3601,6 +3601,9 @@ class MainWindow(MainWindowUI):
 
         「[3]」のように数が出ていれば、その数の候補だけ。「[-2]」なら 2 回使った後の残りなので、
         最初の数の上限から 2 を引いた数まで。「[?]」や数の無い名前は絞らない。
+        杖は、初めの回数がその杖ごとの幅（Wiki の表の下限〜上限）に入るので、「[?]」や数の無い名前（まだ振っていない）は
+        その幅の中だけ、「[-2]」は幅から 2 を引いた中だけにする（2026-12-25 本人の指摘。買値 1100 の杖で、
+        初めが 4〜6 回の一時しのぎの杖・5〜7 回の痛み分けの杖の「[1]」が候補に出ていた）。
         """
         text = unicodedata.normalize("NFKC", item_text or "")
         exact = re.search(r"\[(\d+)\]", text)
@@ -3616,7 +3619,7 @@ class MainWindow(MainWindowUI):
                 if shown_plus is None or detail == shown_plus:
                     kept.append(candidate)
                 continue
-            if not exact and not used:
+            if not exact and not used and item.category.name != "tue":
                 kept.append(candidate)
                 continue
             match = re.fullmatch(r"\[(\d+)\]", detail or "")
@@ -3625,6 +3628,12 @@ class MainWindow(MainWindowUI):
                 continue
             capacity = int(match.group(1))
             if exact and capacity != int(exact.group(1)):
+                continue
+            if not exact and item.category.name == "tue" and hasattr(item, "capa_min"):
+                spent = int(used.group(1)) if used else 0
+                if not max(0, item.capa_min - spent) <= capacity <= item.capa_max - spent:
+                    continue
+                kept.append(candidate)
                 continue
             if used and capacity > getattr(item, "capa_max", capacity) - int(used.group(1)):
                 continue

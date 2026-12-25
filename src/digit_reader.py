@@ -6,12 +6,16 @@
 呼び出し側は今までの OCR に任せる。
 """
 
+import re
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-DIGIT_DIR = Path(__file__).resolve().parent.parent / "data" / "digits"
+from src.logger import get_logger
+
+logger = get_logger(__name__)
+DIGIT_DIR = Path("data") / "digits"
 DIGIT_SIZE = (24, 32)  # 幅, 高さ
 MAX_DISTANCE = 0.13  # 見本との違いがこれを超えたら読まない。実物は 0.10 以下、似た見本どうし（3と8）は 0.16（2026-12-19 実測）。見本の無い 9 を 8 などと読まないための線
 _templates = None
@@ -70,7 +74,13 @@ def load_templates():
                 char = "," if path.stem == "comma" else path.stem
                 with Image.open(path) as image:
                     templates[char] = np.asarray(image.convert("L"), dtype=np.float32) / 255.0
-        _templates = templates
+        missing = sorted(set("0123456789") - templates.keys())
+        if missing:
+            logger.warning("数字の見本が不足（%s）: %s。見本を使わずOCRで読みます", ", ".join(missing), DIGIT_DIR)
+            _templates = {}
+        else:
+            logger.info("数字の見本を%d枚読み込みました: %s", len(templates), DIGIT_DIR)
+            _templates = templates
     return _templates
 
 
@@ -93,7 +103,10 @@ def read_price_digits(image):
         if distance > MAX_DISTANCE:
             return None
         text += char
-    digits_only = text.replace(",", "")
-    if not digits_only:
+    if "," in text:
+        if not re.fullmatch(r"\d{1,3}(,\d{3})+", text):
+            return None
+        text = text.replace(",", "")
+    if not text.isdecimal():
         return None
-    return int(digits_only)
+    return int(text)

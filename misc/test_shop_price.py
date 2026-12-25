@@ -4,13 +4,18 @@ import importlib.machinery
 import importlib.util
 import os
 from pathlib import Path
+import shutil
+import tempfile
 import time
 import unittest
 from unittest.mock import Mock, patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from src.define import PosMyItemPrice, PosShopItemPrice
+from PIL import Image
+
+from src import digit_reader
+from src.define import BASE_CAPTURE_SIZE, PosMyItemPrice, PosShopItemPrice
 from src.shop_ocr import ShopOcrReader, ShopOcrText, ShopPriceResult
 
 APP_PATH = Path(__file__).resolve().parents[1] / "siren6_helper.pyw"
@@ -43,6 +48,77 @@ def read_shop(shop_texts, my_texts=("ドレインバスター",)):
         ),
     ):
         return reader.read(object())
+
+
+def price_image(text):
+    width, height = digit_reader.DIGIT_SIZE
+    image = Image.new("RGB", ((width + 3) * len(text), height))
+    cyan = (80, 220, 255)
+    for index, char in enumerate(text):
+        x = index * (width + 3)
+        if char == ",":
+            image.paste(cyan, (x, height - 5, x + 3, height))
+        else:
+            with Image.open(Path("data/digits") / f"{char}.png") as template:
+                mask = template.convert("L").point(lambda value: 255 if value >= 128 else 0)
+                image.paste(cyan, (x, 0, x + width, height), mask)
+    return image
+
+
+def read_shop_image(digits, ocr_price, name="ドレインバスター", color=None):
+    screen = Image.new("RGB", BASE_CAPTURE_SIZE)
+    x, y, width, height = PosShopItemPrice.get(None)
+    if digits:
+        image = price_image(digits)
+        screen.paste(image, (x + width - image.width, y + (height - image.height) // 2))
+    reader = ShopOcrReader()
+    with (
+        patch("src.shop_ocr.read_book", return_value=None),
+        patch("src.shop_ocr.read_merchant", return_value=None),
+        patch.object(reader, "_engine", return_value=None),
+        patch.object(reader, "detect_shop_message_state", return_value=(True, True)),
+        patch.object(reader, "detect_item_category", return_value=(None, 0.0)),
+        patch.object(reader, "_text_color", return_value=color),
+        patch.object(reader, "_read_crop", side_effect=[
+            [ShopOcrText(name, 1.0, None)],
+            [ShopOcrText("買値", 1.0, None), ShopOcrText(ocr_price, 1.0, None)],
+        ]),
+    ):
+        return reader.read(screen)
+
+
+class DigitReaderTest(unittest.TestCase):
+    def test_price_digits(self):
+        for text, expected in (
+            ("3,600", 3600), (",600", None), (",160", None),
+            ("1,44", None), ("1,440", 1440), ("600", 600),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(digit_reader.read_price_digits(price_image(text)), expected)
+
+    def test_missing_template_disables_digits(self):
+        image = price_image("600")
+        with tempfile.TemporaryDirectory() as temp:
+            for digit in range(9):
+                shutil.copyfile(Path("data/digits") / f"{digit}.png", Path(temp) / f"{digit}.png")
+            with (
+                patch.object(digit_reader, "DIGIT_DIR", Path(temp)),
+                patch.object(digit_reader, "_templates", None),
+                self.assertLogs("src.digit_reader", level="WARNING") as logs,
+            ):
+                self.assertIsNone(digit_reader.read_price_digits(image))
+                self.assertIsNone(digit_reader.read_price_digits(image))
+            self.assertEqual(len(logs.records), 1)
+            message = logs.records[0].getMessage()
+            self.assertIn(temp, message)
+            self.assertIn("9", message.replace(temp, ""))
+            self.assertIn("OCR", message)
+
+    def test_package_includes_all_digits(self):
+        from scripts.package_windows import inputs
+
+        expected = {f"data/digits/{digit}.png" for digit in range(10)}
+        self.assertEqual(expected - inputs(), set())
 
 
 class ShopPriceTest(unittest.TestCase):
@@ -112,9 +188,48 @@ class ShopPriceTest(unittest.TestCase):
         self.assertEqual(category, "makimono")
         self.assertIn("真空斬りの巻物", names)
 
+    def test_unused_staff_counts_stay_in_initial_range(self):
+        # まだ振っていない杖（数の出ていない名前）は、その杖の初めの回数の幅の中だけ
+        _category, names = self.apply("桜の杖", 1100, "tue")
+        self.assertIn("鈍足の杖[4]", names)
+        self.assertIn("かなしばりの杖[6]", names)
+        self.assertNotIn("一時しのぎの杖[1]", names)
+        self.assertNotIn("痛み分けの杖[1]", names)
+        # 1 回振った杖は、幅から 1 を引いた中だけ（鈍足 4〜6 → 3〜5 なので [4] はありうる・[1] はありえない）
+        _category, names = self.apply("桜の杖[-1]", 1100, "tue")
+        self.assertIn("鈍足の杖[4]", names)
+        self.assertNotIn("一時しのぎの杖[1]", names)
+        # 4 回振った杖なら、初めが 4〜6 回の一時しのぎの杖の残り [1] はありうる
+        _category, names = self.apply("桜の杖[-4]", 1100, "tue")
+        self.assertIn("一時しのぎの杖[1]", names)
+
     def test_partial_equipment_name_is_used_when_price_matches(self):
         category, names = self.apply("ドレイ", 3600, "tue")
         self.assertEqual((category, names), ("buki", ["ドレインバスター+0"]))
+
+    def test_cut_digits_fall_back_to_ocr(self):
+        result = read_shop_image(",600", "3,600")
+        self.assertEqual((result.price, result.price_kind), (3600, "buy"))
+
+    def test_cut_digits_and_ocr_keep_candidates(self):
+        self.window.handle_shop_ocr_result(read_shop_image("3,600", "3,600"))
+        self.assertTrue(self.window.shop_price_visible)
+        result = read_shop_image(",600", ",600")
+        self.assertEqual((result.price, result.price_kind, result.raw_texts[-1]), (None, "buy", ",600"))
+        self.window.handle_shop_ocr_result(result)
+        self.assertTrue(self.window.shop_price_visible)
+        self.assertEqual(self.shown, [("buki", ["ドレインバスター+0"])])
+        self.window.hide_shop_price_state.assert_not_called()
+
+    def test_cut_price_keeps_green_name_unidentified(self):
+        name = "値切りの腕輪"
+        _, item = self.window.find_item_by_name(name, allow_partial=False)
+        self.assertFalse(self.window.shop_price_visible)
+        self.assertFalse(item.get)
+        result = read_shop_image(None, ",500", name, "green")
+        self.assertEqual((result.price, result.price_kind, result.raw_texts[-1]), (None, "buy", ",500"))
+        self.window.handle_shop_ocr_result(result)
+        self.assertEqual((result.name_color, item.get), ("green", False))
 
     def test_shop_price_with_missing_digits_is_returned_as_buy(self):
         result = read_shop(("ドレインバスター", ",600"))
