@@ -293,6 +293,9 @@ class MissingNameTest(unittest.TestCase):
         self.assertEqual((result.item_text, result.price), ("すばやさ草", 25))
         self.assertEqual(sizes, [580, 696])
 
+    def test_item_name_containing_price_letter_is_kept(self):
+        self.assertEqual(self.read("値切りの腕輪")[0].item_text, "値切りの腕輪")
+
     def test_price_alone_does_not_give_other_items(self):
         # 名前が「売値」のまま値段だけで探すと、同じ値段の「めぐすり草」などが候補に出ていた
         self.assertIsNone(self.read("")[0])

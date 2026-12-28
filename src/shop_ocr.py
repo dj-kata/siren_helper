@@ -304,7 +304,7 @@ class ShopOcrReader:
             return texts
         x, y, width, height = crop_xywh
         names = self._read_crop(screen, (x, y, round(width * 0.6), height), "PosMyItemName", enlarge=2)
-        names = [text for text in names if not any(mark in text.text for mark in ("値", "值"))]
+        names = [text for text in names if not is_price_label(text.text)]
         if not names:
             return texts
         logger.info("店OCR: 名前を取りこぼしたので左側で読み直した name=%r", names[0].text)
