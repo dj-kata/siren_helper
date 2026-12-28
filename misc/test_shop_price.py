@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
@@ -15,7 +16,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PIL import Image
 
 from src import digit_reader
-from src.define import BASE_CAPTURE_SIZE, PosMyItemPrice, PosShopItemPrice
+from src.define import BASE_CAPTURE_SIZE, LIVE_EXPLORATION_MODE_1, PosMyItemPrice, PosShopItemPrice
 from src.shop_ocr import ShopOcrReader, ShopOcrText, ShopPriceResult
 
 APP_PATH = Path(__file__).resolve().parents[1] / "siren6_helper.pyw"
@@ -260,6 +261,41 @@ class ShopPriceTest(unittest.TestCase):
         self.window.handle_shop_ocr_result(read_shop(("ドレインバスター", "3,600")))
         self.window.handle_shop_ocr_result(read_shop(("見切りの盾", ",600"), my_texts=("見切りの盾",)))
         self.assertFalse(self.window.shop_price_visible)
+
+
+class MissingNameTest(unittest.TestCase):
+    """持ち物の欄で名前だけ読み落とし、「売値」と値段だけになった時。"""
+
+    def read(self, retry):
+        reader = ShopOcrReader()
+        sizes = []
+
+        def ocr(image, cls=False):
+            sizes.append(image.shape[1])
+            if image.shape[1] == 580:
+                return [[(box(392), ("売值", 0.8)), (box(540), ("25", 1.0))]]
+            return [[(box(0), (retry, 0.98))]] if retry else [None]
+
+        def box(x):
+            return [[x, 8], [x + 40, 8], [x + 40, 40], [x, 40]]
+
+        with (
+            patch("src.shop_ocr.read_book", return_value=None),
+            patch("src.shop_ocr.read_merchant", return_value=None),
+            patch.object(reader, "_engine", return_value=SimpleNamespace(ocr=ocr)),
+            patch.object(reader, "detect_shop_message_state", return_value=(False, True)),
+            patch.object(reader, "detect_item_category", return_value=("kusa", 0.95)),
+        ):
+            return reader.read(Image.new("RGB", (1920, 1080)), LIVE_EXPLORATION_MODE_1), sizes, reader
+
+    def test_name_is_read_again_enlarged(self):
+        result, sizes, _reader = self.read("すばやさ草")
+        self.assertEqual((result.item_text, result.price), ("すばやさ草", 25))
+        self.assertEqual(sizes, [580, 696])
+
+    def test_price_alone_does_not_give_other_items(self):
+        # 名前が「売値」のまま値段だけで探すと、同じ値段の「めぐすり草」などが候補に出ていた
+        self.assertIsNone(self.read("")[0])
 
 
 if __name__ == "__main__":

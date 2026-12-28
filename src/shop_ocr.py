@@ -55,6 +55,12 @@ def _price_tokens(text: str) -> list[str]:
     return re.sub(r"[^0-9,.]", " ", text).split()
 
 
+def is_price_label(text):
+    """道具の名前でなく、値段の前の「売値」「買値」だけの文字か（簡体字で読まれることもある）。"""
+    text = str(text)
+    return len(text) <= 3 and any(mark in text for mark in ("値", "值"))
+
+
 def is_cut_price(text: str) -> bool:
     """先頭の桁が欠けた価格（「,160」など）か。"""
     tokens = _price_tokens(text)
@@ -133,6 +139,10 @@ class ShopOcrReader:
         my_texts = self._read_crop(screen, PosMyItemPrice.get(live_mode), "PosMyItemPrice")
         my_texts = self._fill_missing_name(screen, PosMyItemPrice.get(live_mode), my_texts)
         logger.info("店OCR: 手持ち欄 text_count=%s", len(my_texts))
+        if my_texts and is_price_label(my_texts[0].text):
+            # 名前が読めないまま値段だけで候補を探すと、同じ値段の別の道具が出る。次の画面で読み直す
+            logger.info("店OCR: 名前を読めないので候補を出さない raw=%s", tuple(text.text for text in my_texts))
+            return None
         name_color = self._text_color("PosMyItemPrice", my_texts[0].box) if my_texts else None
         if name_color:
             logger.info("店OCR: 説明欄の名前の色=%s item=%r", name_color, my_texts[0].text)
@@ -287,12 +297,13 @@ class ShopOcrReader:
 
     def _fill_missing_name(self, screen, crop_xywh, texts):
         """欄全体を読むと名前を取りこぼし「売値」と値段だけになることがある（2026-12-22「かなしばりの杖[-4]」）。
-        その時は名前の部分（欄の左側）だけで読み直し、読めた名前を先頭に足す。左側は欄と同じ左上から切るので、
-        読めた位置はそのまま欄全体の画像の位置として使える（名前の色の判定用）。"""
-        if not texts or not any(mark in texts[0].text for mark in ("値", "值")) or len(texts[0].text) > 3:
+        その時は名前の部分（欄の左側）だけを2倍に広げて読み直し、読めた名前を先頭に足す。左側は欄と同じ左上から切るので、
+        読めた位置はそのまま欄全体の画像の位置として使える（名前の色の判定用）。
+        元の大きさのままでは、はっきり写っている「すばやさ草」「ドラゴンキラー+4」も読めなかった（2026-12-28）。"""
+        if not texts or not is_price_label(texts[0].text):
             return texts
         x, y, width, height = crop_xywh
-        names = self._read_crop(screen, (x, y, round(width * 0.6), height), "PosMyItemName")
+        names = self._read_crop(screen, (x, y, round(width * 0.6), height), "PosMyItemName", enlarge=2)
         names = [text for text in names if not any(mark in text.text for mark in ("値", "值"))]
         if not names:
             return texts
@@ -334,7 +345,7 @@ class ShopOcrReader:
         except Exception:
             logger.exception("行商人OCR: 数字の見本用の画像を残せませんでした")
 
-    def _read_crop(self, screen, crop_xywh, label) -> list[ShopOcrText]:
+    def _read_crop(self, screen, crop_xywh, label, enlarge=1) -> list[ShopOcrText]:
         import cv2
         import numpy as np
 
@@ -342,6 +353,8 @@ class ShopOcrReader:
         self._save_debug_crop(label, crop)
         self._last_crops[label] = crop
         image = cv2.cvtColor(np.array(crop), cv2.COLOR_RGB2BGR)
+        if enlarge != 1:
+            image = cv2.resize(image, None, fx=enlarge, fy=enlarge, interpolation=cv2.INTER_CUBIC)
         result = self._engine().ocr(image, cls=False)
         texts = []
         for page in result or []:
@@ -353,6 +366,8 @@ class ShopOcrReader:
                 text, score = text_score
                 text = str(text).strip()
                 if text:
+                    if enlarge != 1:
+                        ocr_box = [[value / enlarge for value in point] for point in ocr_box]
                     texts.append(ShopOcrText(text=text, score=float(score), box=ocr_box))
         texts = sorted(texts, key=lambda data: _box_left(data.box))
         logger.info(
