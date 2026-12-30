@@ -34,7 +34,7 @@ def inputs():
          "setup.py", APP + ".pyw", "icon.ico", "qt.conf"], cwd=ROOT
     ).decode().rstrip("\0").split("\0")
     patterns = ("src/*.py", "template/*.html", "data/6_dungeons/*.json",
-                "data/category/*.png", "data/icons/monster_*.jpg", "data/icons/monster_*.png")
+                "data/category/*.png", "data/digits/*.png", "data/icons/monster_*.jpg", "data/icons/monster_*.png")
     selected = set()
     for name in files:
         path = PurePosixPath(name)

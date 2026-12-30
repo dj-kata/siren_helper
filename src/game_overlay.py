@@ -34,18 +34,23 @@ OVERLAY_RECTS = {
     LIVE_EXPLORATION_MODE_NONE: {
         "monsters": (0, 133, 1227, 93),
         "shop_price": (1147, 241, 755, 419),
+        "merchant": (933, 127, 560, 453),
     },
     LIVE_EXPLORATION_MODE_1: {
         "monsters": (0, 100, 918, 70),
         "shop_price": (861, 181, 565, 313),
+        # ナゾの行商人: 普通の店と同じ表示を、一覧の右・強さ欄と詳細欄の上の空いた所に置く（2026-12-19 の実画面から）
+        "merchant": (700, 95, 420, 340),
     },
     LIVE_EXPLORATION_MODE_2: {
         "monsters": (0, 111, 1002, 78),
         "shop_price": (937, 201, 617, 349),
+        "merchant": (747, 101, 448, 363),
     },
     LIVE_EXPLORATION_MODE_3: {
         "monsters": (0, 123, 1125, 86),
         "shop_price": (1052, 223, 692, 387),
+        "merchant": (840, 114, 504, 408),
     },
 }
 
@@ -562,11 +567,14 @@ class GameOverlay:
             if self.shop_window is None:
                 self.shop_window = ShopPriceOverlayWindow()
             self.shop_window.set_data(shop_data)
-            shop_rect = shop_price_overlay_rect(
-                mode,
-                self.config.game_overlay_shop_price_size,
-            )
-            self.shop_window.present(scaled_right_anchored_rect(shop_rect, bbox))
+            if shop_data.get("category") == "merchant":
+                self.shop_window.present(scaled_rect(overlay_rect(mode, "merchant"), bbox))
+            else:
+                shop_rect = shop_price_overlay_rect(
+                    mode,
+                    self.config.game_overlay_shop_price_size,
+                )
+                self.shop_window.present(scaled_right_anchored_rect(shop_rect, bbox))
         elif self.shop_window is not None:
             self.shop_window.hide()
 
